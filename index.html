@@ -90,6 +90,26 @@ input.txt::placeholder{color:rgba(255,255,255,.35)}
 .devach li.got{opacity:1}.devach li>span:first-child{display:flex;flex-direction:column;min-width:0}.devach small{font-size:12px;color:var(--ink-dim)}
 .devach-st{font-size:12px;text-align:right;color:var(--ink-dim);white-space:nowrap}.devach li.got .devach-st{color:var(--gold)}
 .devraw{max-height:240px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.3);padding:8px;border-radius:6px}
+.home.tabletop{display:flex;flex-direction:column;align-items:stretch;gap:14px;max-width:640px;margin:0 auto;width:100%}
+.tabletop .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}.tabletop .topbar .tag{margin:0;text-align:center}
+.tabletop .topbar .btn{padding:7px 12px;font-size:15px}
+.ttboard{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.ttboard li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;background:var(--panel-lo);border-radius:8px;padding:7px 10px}
+.ttboard li.out{opacity:.45;text-decoration:line-through}.ttboard li.dealer{box-shadow:inset 3px 0 0 var(--gold)}
+.ttboard small{grid-column:1/-1;font-size:12px;color:var(--ink-dim)}.ttboard .ttwarn{color:var(--red)}
+.ttscore{font-size:22px}.ttdeal{display:inline-block!important;margin-left:6px;font-size:12px;color:var(--gold)!important}
+.tth{margin:8px 0 4px;font-size:17px}.ttcaller{flex-wrap:wrap}.seg.ttcaller button{width:auto;min-width:44px;max-width:100%;padding:0 14px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttvals{display:flex;flex-direction:column;gap:6px}
+.ttval{display:grid;grid-template-columns:1fr 90px auto;align-items:center;gap:8px}.ttval .txt{padding:8px;text-align:center}
+.ttcount{padding:7px 10px;font-size:14px}.ttstar{color:var(--gold)}
+.ttrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.ttrows li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2px 10px;background:var(--panel-lo);border-radius:8px;padding:7px 10px}
+.ttrows li.w{box-shadow:inset 3px 0 0 var(--gold)}.ttrows li.o{box-shadow:inset 3px 0 0 var(--red)}.ttrows small{grid-column:1/-1;font-size:13px;color:var(--gold)}
+.ttnames{display:flex;flex-direction:column;gap:6px}.ttnum{width:22px;text-align:center;color:var(--ink-dim)}
+.ttkeys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.ttkeys .btn{display:flex;flex-direction:column;align-items:center;padding:8px 0;font-size:20px}
+.ttkeys small{font-size:11px;opacity:.7}.ttsum{margin:4px 0 0;min-height:1.4em;font-size:15px}.ttsumv{margin:0;font-size:22px}
+.ui-felt .ttboard li,.ui-felt .ttrows li{background:rgba(0,0,0,.3)}
+@media (max-width:420px){ .ttval{grid-template-columns:1fr 70px auto} .ttkeys{grid-template-columns:repeat(5,1fr)} }
 .tablekind{margin:0;font-weight:700;color:var(--ink-dim)}.tablekind.std{color:var(--gold)}
 .rgrid input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;vertical-align:-3px}
 .rgrid .switch{display:flex;align-items:center;gap:6px;justify-self:end;font-size:13px;color:var(--ink-dim)}
@@ -676,8 +696,10 @@ html.compact:not(.skin-classic) .screen{padding-block:6px}
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.9.0';
+const VERSION='1.10.0';
 const DEVLOG=[
+  {v:'1.10.0',d:'17-11-2026',en:['Tabletop scorekeeper: play with real cards and let the app keep score and apply the rules','Card counter: tap the cards in a hand and it adds them up'],
+                            nl:['Puntentelling aan tafel: speel met echte kaarten en laat de app de stand bijhouden en de regels toepassen','Kaartenteller: tik de kaarten in een hand aan en hij telt ze op']},
   {v:'1.9.0',d:'11-11-2026',en:['Match log: your last 5 online matches on your account screen','Steadier connection: a dropped connection at a table is noticed and restored by itself','Turn timer: when your time runs out, the game plays your turn as a Hard bot (it never calls Balls)','Three timeouts in a row and you are removed from the match; your cards go to the discard pile'],
                             nl:['Potjeslog: je laatste 5 online potjes op je accountscherm','Stabielere verbinding: als je verbinding aan tafel wegvalt, merkt het spel dat en herstelt het hem zelf','Beurttimer: als je tijd op is, speelt het spel je beurt als een moeilijke bot (die nooit Balzak roept)','Drie keer achter elkaar te laat en je wordt uit het potje gehaald; je kaarten gaan naar de aflegstapel']},
   {v:'1.8.0',d:'11-11-2026',en:['When you create a table you choose Standard or Custom','Standard tables count for win/loss and achievements; Custom tables let you set every rule'],
@@ -856,17 +878,22 @@ function doDraw(s,id,src,card){
 }
 function doBalls(s,id){
   if(!canCall(s,id)) return L('You can call Balls at the start of your turn with 5 or less, after holding it for a turn.','Je mag Balzak roepen aan het begin van je beurt met 5 of minder, nadat je een beurt hebt gespeeld.');
-  const ci=s.players.findIndex(p=>p.id===id);
   const vals={}; for(const p of aliveList(s)) vals[p.id]=handVal(s.hands[p.id]);
+  scoreRound(s,id,vals,{hands:s.hands});
+}
+/* score a round from each player's hand value. Used by the game itself and by the tabletop scorekeeper.
+   overCall: the caller had more than the Balls limit (only possible at a real table), which counts as false Balls. */
+function scoreRound(s,id,vals,{hands=null,overCall=false}={}){
+  const ci=s.players.findIndex(p=>p.id===id);
   const cv=vals[id]; const beaters=[]; let j=ci;
   for(let k=0;k<s.players.length;k++){
     j=nextAlive(s,j); if(j===ci) break;
     const pid=s.players[j].id;
     if(vals[pid]<=cv) beaters.push(pid);
   }
-  const falseB=beaters.length>0;
-  // one player ties/beats the caller: they win the round. Two or more: nobody wins.
-  const winner = !falseB ? id : beaters.length===1 ? beaters[0] : null;
+  const falseB=beaters.length>0||overCall;
+  // one player ties/beats the caller: they win the round. Two or more (or a call over the limit): nobody wins.
+  const winner = overCall ? null : !falseB ? id : beaters.length===1 ? beaters[0] : null;
   const rows=[];
   for(const p of s.players){
     if(p.out) continue;
@@ -876,7 +903,7 @@ function doBalls(s,id){
     if(RULES.resets[after]!==undefined){ notes.push(`${after} → ${RULES.resets[after]}`); after=RULES.resets[after]; }
     if(after>=RULES.elimAt){ p.out=true; notes.push('Eliminated'); }
     p.score=after;
-    rows.push({id:p.id, hand:sortHand(s.hands[p.id]), v, gain, before, after, notes});
+    rows.push({id:p.id, hand:hands?sortHand(hands[p.id]):[], v, gain, before, after, notes});
   }
   let coin=false;
   if(winner!==null) s.dealer=s.players.findIndex(p=>p.id===winner);
@@ -1641,6 +1668,152 @@ function timeLeft(){ if(!S||S.phase!=='play'||!RULES.turnTimer||!roundLive(S)) r
 setInterval(()=>{ const el=document.getElementById('tt'); if(!el) return; const t=timeLeft(); if(t===null){ el.hidden=true; return; } el.hidden=false; el.textContent=t+'s'; el.classList.toggle('low',t<=5); },250);
 
 /* ---- local ---- */
+/* ================= TABLETOP: score keeper for a game with real cards =================
+   Everyone plays with a real deck; after each Balls call you type in who called and what everyone holds.
+   The app applies the rules (false Balls, winner, score resets, eliminations, next dealer) with the same
+   scoring code as the online game. Saved in this browser, so a refresh doesn't lose the game. */
+const TT_KEY='balls.tabletop', TT_RULES=['callMax','falsePenalty','elimAt','jokerVal','jackVal'];
+let ttSetup=null, ttEntry={caller:null,vals:{}}, ttCounter=null, ttErr='';
+function ttSave(){ try{ if(mode==='tabletop'&&S) localStorage.setItem(TT_KEY,JSON.stringify({...S,undo:(S.undo||[]).slice(-10)})); }catch(e){} }
+function ttLoad(){ try{ const t=JSON.parse(localStorage.getItem(TT_KEY)||'null'); return t&&t.tt&&t.players?t:null; }catch(e){ return null; } }
+function ttClear(){ try{ localStorage.removeItem(TT_KEY); }catch(e){} }
+function openTabletop(resume){
+  mode='tabletop'; me=null; stopChat(); showInfo=false; ttErr=''; ttCounter=null; ttEntry={caller:null,vals:{}};
+  const saved=resume?ttLoad():null;
+  if(saved){ S=saved; ttSetup=null; }
+  else { S=null; ttSetup={names:[(acct?acct.name:myName).trim()||'',''],rules:{...localRules()},dealer:-1}; }
+  render();
+}
+function ttStart(){
+  const names=ttSetup.names.map(n=>n.trim().slice(0,14)).filter(Boolean);
+  if(names.length<2){ ttErr=L('Add at least 2 players.','Voeg minstens 2 spelers toe.'); render(); return; }
+  if(new Set(names.map(n=>n.toLowerCase())).size!==names.length){ ttErr=L('Every player needs a different name.','Elke speler heeft een andere naam nodig.'); render(); return; }
+  const players=names.map((n,i)=>({id:'t'+i,name:n,score:0,out:false}));
+  const dealer=ttSetup.dealer>=0&&ttSetup.dealer<players.length?ttSetup.dealer:Math.floor(Math.random()*players.length);
+  S={tt:true,v:1,phase:'play',players,rules:ttSetup.rules,round:1,dealer,history:[],stats:{},log:[],result:null,undo:[],coinStart:ttSetup.dealer<0};
+  ttSetup=null; ttErr=''; ttEntry={caller:null,vals:{}}; ttSave(); render();
+}
+function ttScore(){
+  useRules(S);
+  const alive=aliveList(S), e=ttEntry;
+  if(!e.caller){ ttErr=L('Pick who called Balls.','Kies wie Balzak riep.'); render(); return; }
+  for(const p of alive){ const v=e.vals[p.id]; if(v===''||v==null||!Number.isFinite(+v)){ ttErr=L(`Fill in what ${p.name} has in hand.`,`Vul in wat ${p.name} in zijn hand heeft.`); render(); return; } }
+  const vals=Object.fromEntries(alive.map(p=>[p.id,Math.round(+e.vals[p.id])]));
+  const overCall=vals[e.caller]>RULES.callMax;
+  S.undo=[...(S.undo||[]),JSON.stringify({...S,undo:[]})].slice(-10);
+  scoreRound(S,e.caller,vals,{overCall});
+  S.result.overCall=overCall;
+  delete S.revealAt; delete S.overAt;   /* no automatic next round or return to a lobby here */
+  ttErr=''; ttEntry={caller:null,vals:{}}; ttSave(); render();
+}
+function ttNext(){ S.round=(S.round||1)+1; S.phase='play'; S.result=null; ttSave(); render(); }
+function ttUndo(){ const u=S.undo||[]; if(!u.length) return; const prev=JSON.parse(u[u.length-1]); prev.undo=u.slice(0,-1); S=prev; ttEntry={caller:null,vals:{}}; ttErr=''; ttSave(); render(); }
+/* card counter: tap the cards someone holds and it adds them up with this table's card values */
+const TT_CARDS=['A','2','3','4','5','6','7','8','9','10','J','Q','K','X'];
+const ttCardVal=r=>r==='X'?RULES.jokerVal:r==='J'?RULES.jackVal:r==='A'?1:(r==='Q'||r==='K')?10:+r;
+function renderTabletop(){
+  if(ttSetup) return renderTTSetup();
+  useRules(S);
+  const R=RULES, alive=aliveList(S), place=placings(S), res=S.result;
+  const dealerName=(S.players[S.dealer]||{}).name||'';
+  const board=`<ul class="ttboard">${S.players.map(p=>{
+      const warn=!p.out&&R.elimAt-p.score<=25?`<small class="ttwarn">${L(`${R.elimAt-p.score} to go`,`nog ${R.elimAt-p.score}`)}</small>`:'';
+      return `<li class="${p.out?'out':''} ${S.players[S.dealer]===p&&S.phase==='play'?'dealer':''}"><span class="ttname">${p.out?'':rankBadge(S,p.id)} ${esc(p.name)}${S.players[S.dealer]===p&&S.phase==='play'?`<small class="ttdeal">${L('deals','deelt')}</small>`:''}</span><b class="ttscore">${p.score}</b>${p.out?`<small>${L('out','uit')}</small>`:warn}</li>`; }).join('')}</ul>`;
+  let main='';
+  if(S.phase==='play'){
+    const e=ttEntry;
+    main=`<div class="panel">
+      <h2>${L(`Round ${S.round}`,`Ronde ${S.round}`)}</h2>
+      <p class="note">${S.round===1&&S.coinStart?L(`The coin flip says ${esc(dealerName)} deals first.`,`De munt zegt: ${esc(dealerName)} deelt eerst.`):L(`${esc(dealerName)} deals. Play the round with your cards, and when someone calls Balls, fill this in.`,`${esc(dealerName)} deelt. Speel de ronde met je kaarten en vul dit in als iemand Balzak roept.`)}</p>
+      <h3 class="tth">${L('Who called Balls?','Wie riep Balzak?')}</h3>
+      <div class="seg ttcaller" role="group" aria-label="${L('Who called Balls?','Wie riep Balzak?')}">${alive.map(p=>`<button data-ttcall="${p.id}" aria-pressed="${e.caller===p.id}">${esc(p.name)}</button>`).join('')}</div>
+      <h3 class="tth">${L('What does everyone have in hand?','Wat heeft iedereen in de hand?')}</h3>
+      <div class="ttvals">${alive.map(p=>`<label class="ttval"><span>${esc(p.name)}${e.caller===p.id?' <b class="ttstar">★</b>':''}</span>
+        <input class="txt" type="number" inputmode="numeric" data-ttv="${p.id}" value="${e.vals[p.id]??''}" placeholder="${L('points','punten')}" aria-label="${L('Hand value of ','Handwaarde van ')}${esc(p.name)}">
+        <button class="btn ghost ttcount" data-ttcount="${p.id}" aria-label="${L('Count cards for ','Kaarten tellen voor ')}${esc(p.name)}">${L('Count cards','Tel kaarten')}</button></label>`).join('')}</div>
+      <p class="note">${L(`Card values here: Jack ${R.jackVal}, Ace 1, Queen and King 10, Joker ${R.jokerVal}. Balls at ${R.callMax} or less.`,`Kaartwaarden hier: boer ${R.jackVal}, aas 1, vrouw en heer 10, joker ${R.jokerVal}. Balzak bij ${R.callMax} of minder.`)}</p>
+      ${ttErr?`<p class="err" role="alert">${esc(ttErr)}</p>`:''}
+      <div class="row"><button class="btn grow" id="tt-score">${L('Score this round','Ronde tellen')}</button></div>
+    </div>`;
+  } else {
+    const caller=(S.players.find(p=>p.id===res.caller)||{}).name, win=(S.players.find(p=>p.id===res.winner)||{}).name;
+    const head=res.overCall?L(`${esc(caller)} called Balls with ${res.cv}, above ${R.callMax}: false Balls.`,`${esc(caller)} riep Balzak met ${res.cv}, boven de ${R.callMax}: valse Balzak.`)
+      :res.falseB?(res.winner?L(`False Balls! ${esc(win)} had the same or less and wins the round.`,`Valse Balzak! ${esc(win)} had evenveel of minder en wint de ronde.`):L('False Balls! Two or more players had the same or less, so nobody wins the round.','Valse Balzak! Twee of meer spelers hadden evenveel of minder, dus niemand wint de ronde.'))
+      :L(`${esc(caller)} wins the round with ${res.cv}.`,`${esc(caller)} wint de ronde met ${res.cv}.`);
+    const over=S.phase==='over', champ=aliveList(S)[0];
+    main=`<div class="panel">
+      <h2>${over?L(`${esc(champ?champ.name:'')} wins the game!`,`${esc(champ?champ.name:'')} wint het spel!`):L(`Round ${S.round} scored`,`Ronde ${S.round} geteld`)}</h2>
+      <p class="sub">${head}${res.falseB?L(` ${esc(caller)} gets +${R.falsePenalty}.`,` ${esc(caller)} krijgt +${R.falsePenalty}.`):''}</p>
+      <ul class="ttrows">${res.rows.map(r=>{ const p=S.players.find(x=>x.id===r.id); return `<li class="${r.id===res.winner?'w':''} ${r.notes.includes('Eliminated')?'o':''}"><span>${esc(p.name)}${r.id===res.caller?(res.falseB?' ✗':' ★'):''}</span><span class="note">${L('hand','hand')} ${r.v}</span><b>${r.before} ${r.gain>=0?'+':'−'} ${Math.abs(r.gain)} = ${r.after}</b>${r.notes.length?`<small>${r.notes.map(n=>n==='Eliminated'?L('out!','uit!'):n).join(' · ')}</small>`:''}</li>`; }).join('')}</ul>
+      ${!over?`<p class="note">${res.coin?L(`Nobody won the round, so a coin flip picks the next dealer: ${esc(dealerName)}.`,`Niemand won de ronde, dus de munt kiest de volgende deler: ${esc(dealerName)}.`):L(`${esc(dealerName)} won the round and deals next.`,`${esc(dealerName)} won de ronde en deelt nu.`)}</p>`:''}
+      <div class="row">${over?`<button class="btn grow" id="tt-again">${L('Play again, same players','Nog een potje, zelfde spelers')}</button>`:`<button class="btn grow" id="tt-next">${L('Next round','Volgende ronde')}</button>`}</div>
+    </div>`;
+  }
+  app.innerHTML=`<div class="screen home tabletop">
+    <div class="topbar"><button class="btn ghost" id="tt-home">${L('Home','Start')}</button><span class="tag">${L('Tabletop scorekeeper','Puntentelling aan tafel')}</span>${(S.undo||[]).length?`<button class="btn ghost" id="tt-undo">${L('Undo last round','Laatste ronde terug')}</button>`:'<span></span>'}</div>
+    <div class="panel"><h2>${L('Scores','Stand')}</h2>${board}<p class="note">${L(`Out at ${R.elimAt}.`,`Uit bij ${R.elimAt}.`)}${R.resets&&Object.keys(R.resets).length?' '+Object.entries(R.resets).map(([a,b])=>`${a} → ${b}`).join(' · '):''}</p></div>
+    ${main}
+    ${(S.history||[]).length?`<div class="panel"><details class="rules" ${S.phase==='over'?'open':''}><summary>${L('Round by round','Ronde voor ronde')}</summary>${historyHTML()}</details></div>`:''}
+  </div>`;
+  if(ttCounter) renderTTCounter();
+  $('#tt-home').onclick=()=>{ ttSave(); mode=null; S=null; render(); };
+  const u=$('#tt-undo'); if(u) u.onclick=ttUndo;
+  if(S.phase==='play'){
+    app.querySelectorAll('[data-ttcall]').forEach(b=>b.onclick=()=>{ ttEntry.caller=b.dataset.ttcall; ttErr=''; render(); });
+    app.querySelectorAll('[data-ttv]').forEach(i=>i.oninput=()=>{ ttEntry.vals[i.dataset.ttv]=i.value; });
+    app.querySelectorAll('[data-ttcount]').forEach(b=>b.onclick=()=>{ ttCounter={id:b.dataset.ttcount,cards:[]}; render(); });
+    $('#tt-score').onclick=ttScore;
+  } else {
+    const n=$('#tt-next'); if(n) n.onclick=ttNext;
+    const a=$('#tt-again'); if(a) a.onclick=()=>{ ttSetup={names:S.players.map(p=>p.name),rules:S.rules,dealer:-1}; ttStart(); };
+  }
+}
+function renderTTCounter(){
+  const p=S.players.find(x=>x.id===ttCounter.id), sum=ttCounter.cards.reduce((a,r)=>a+ttCardVal(r),0);
+  const nm=r=>r==='X'?'Joker':r==='J'?L('Jack','Boer'):r==='Q'?L('Queen','Vrouw'):r==='K'?L('King','Heer'):r==='A'?L('Ace','Aas'):r;
+  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${L('Count cards','Kaarten tellen')}">
+    <h3>${L(`Cards of ${esc(p.name)}`,`Kaarten van ${esc(p.name)}`)}</h3>
+    <div class="ttkeys">${TT_CARDS.map(r=>`<button class="btn ghost" data-ttk="${r}">${r==='X'?'🃏':r}<small>${ttCardVal(r)}</small></button>`).join('')}</div>
+    <p class="ttsum">${ttCounter.cards.length?ttCounter.cards.map(nm).join(' + '):L('Tap the cards in this hand.','Tik de kaarten in deze hand aan.')}</p>
+    <p class="ttsumv">= <b>${sum}</b></p>
+    <div class="row"><button class="btn ghost" id="tk-back" ${ttCounter.cards.length?'':'disabled'}>${L('Remove last','Laatste weg')}</button><button class="btn ghost" id="tk-cancel">${L('Cancel','Annuleren')}</button><button class="btn grow" id="tk-ok">${L('Use','Gebruik')} ${sum}</button></div>
+  </div></div>`;
+  const close=()=>{ ttCounter=null; render(); };
+  layer.querySelectorAll('[data-ttk]').forEach(b=>b.onclick=()=>{ ttCounter.cards.push(b.dataset.ttk); render(); });
+  $('#tk-back').onclick=()=>{ ttCounter.cards.pop(); render(); };
+  $('#tk-cancel').onclick=close; $('#ov').onclick=e=>{ if(e.target.id==='ov') close(); };
+  $('#tk-ok').onclick=()=>{ ttEntry.vals[ttCounter.id]=String(sum); close(); };
+}
+function renderTTSetup(){
+  const t=ttSetup, r=deriveRules(t.rules);
+  app.innerHTML=`<div class="screen home tabletop">
+    <div class="topbar"><button class="btn ghost" id="tt-home">${L('Home','Start')}</button><span class="tag">${L('Tabletop scorekeeper','Puntentelling aan tafel')}</span><span></span></div>
+    <div class="panel">
+      <h2>${L('Who is playing?','Wie spelen er mee?')}</h2>
+      <p class="note">${L('Play with a real deck. Put the players in seating order, going round the table.','Speel met een echt kaartspel. Zet de spelers in de volgorde waarin ze aan tafel zitten.')}</p>
+      <div class="ttnames">${t.names.map((n,i)=>`<div class="row"><span class="ttnum">${i+1}</span><input class="txt grow" maxlength="14" data-ttn="${i}" value="${esc(n)}" placeholder="${L('Name','Naam')}" aria-label="${L('Player ','Speler ')}${i+1}">${t.names.length>2?`<button class="btn ghost" data-ttdel="${i}" aria-label="${L('Remove player ','Speler weghalen ')}${i+1}">✕</button>`:''}</div>`).join('')}</div>
+      ${t.names.length<8?`<div class="row"><button class="btn ghost grow" id="tt-add">${L('+ Add player','+ Speler toevoegen')}</button></div>`:''}
+      <label class="lbl" for="tt-dealer">${L('Who deals first?','Wie deelt eerst?')}</label>
+      <select id="tt-dealer" class="txt"><option value="-1">${L('Flip a coin','Munt opgooien')}</option>${t.names.map((n,i)=>`<option value="${i}" ${t.dealer===i?'selected':''}>${esc(n.trim()||L('Player ','Speler ')+(i+1))}</option>`).join('')}</select>
+    </div>
+    <div class="panel">
+      <h2>${L('Scoring rules','Telregels')}</h2>
+      ${rulesFormHTML(r,{editable:true,tabletop:true})}
+      <div class="row"><button class="btn ghost grow" id="tt-std">${L('Use standard rules','Standaardregels gebruiken')}</button></div>
+    </div>
+    ${ttErr?`<p class="err" role="alert">${esc(ttErr)}</p>`:''}
+    <div class="row"><button class="btn alt grow" id="tt-start">${L('Start keeping score','Begin met tellen')}</button></div>
+  </div>`;
+  const keep=()=>{ app.querySelectorAll('[data-ttn]').forEach(i=>t.names[+i.dataset.ttn]=i.value); const d=$('#tt-dealer'); if(d) t.dealer=+d.value; };
+  $('#tt-home').onclick=()=>{ mode=null; S=null; ttSetup=null; render(); };
+  app.querySelectorAll('[data-ttn]').forEach(i=>i.oninput=keep);
+  app.querySelectorAll('[data-ttdel]').forEach(b=>b.onclick=()=>{ keep(); t.names.splice(+b.dataset.ttdel,1); if(t.dealer>=t.names.length) t.dealer=-1; render(); });
+  const add=$('#tt-add'); if(add) add.onclick=()=>{ keep(); t.names.push(''); render(); };
+  $('#tt-dealer').onchange=keep;
+  wireRulesForm(app, r, nr=>{ keep(); t.rules=nr; render(); });
+  $('#tt-std').onclick=()=>{ keep(); t.rules=standardize(t.rules); render(); };
+  $('#tt-start').onclick=()=>{ keep(); ttStart(); };
+}
 function startLocal(){
   mode='local'; me='me'; seenHand.clear(); lastSplash=null; stopChat(); showInfo=false;
   const names=shuffle(BOT_NAMES).slice(0,botCount);
@@ -1837,6 +2010,7 @@ function renderInner(){
   layer.innerHTML='';
   useRules(S);
   if(!mode){ renderHome(); if(showRules) renderRulesSheet(); else if(showAcct) renderAcctSheet(); else if(showCreate) renderCreateSheet(); else if(showDev) renderDevSheet(); return; }
+  if(mode==='tabletop') return renderTabletop();
   if(mode==='online' && !S) { app.innerHTML=`<div class="screen home"><div class="logo ${lang}">${L('BALLS!','BALZAKKEN!')}</div><p class="tag">${L('Sitting down at table','Aanschuiven bij tafel')} ${esc(roomCode)}…</p><button class="btn ghost" id="b-leave">${L('Back','Terug')}</button></div>`; $('#b-leave').onclick=()=>leaveTable(); return; }
   if(S.phase==='lobby') return renderLobby();
   renderGame();
@@ -1932,6 +2106,11 @@ function renderHome(){
       <div class="row"><button class="btn ghost" id="b-rules">${L('Table rules','Tafelregels')}</button><button class="btn alt grow" id="b-local">${L('Deal me in','Delen maar')}</button></div>
       <p class="note">${rulesSummary(localRules())}</p>
     </div>
+    <div class="panel">
+      <h2>${L('Playing with real cards?','Spelen met echte kaarten?')}</h2>
+      <p class="note">${L('Keep score at the table: type in who called Balls and what everyone holds, and the app does the rest.','Hou de stand bij aan tafel: vul in wie Balzak riep en wat iedereen heeft, de app doet de rest.')}</p>
+      <div class="row">${ttLoad()?`<button class="btn ghost" id="b-tt-new">${L('New game','Nieuw spel')}</button><button class="btn grow" id="b-tt">${L(`Continue (round ${ttLoad().round})`,`Verder (ronde ${ttLoad().round})`)}</button>`:`<button class="btn grow" id="b-tt-new">${L('Start scorekeeper','Puntentelling starten')}</button>`}</div>
+    </div>
     ${onlineOK?`<div class="panel"><h2>${L('Open tables','Open tafels')}</h2><div id="open-list">${openTablesHTML()}</div></div>`:''}
     <div class="panel">
       <h2>${L('Look','Uiterlijk')}</h2>${settingsHTML()}
@@ -1947,6 +2126,9 @@ function renderHome(){
   const ab=$('#b-acct'); if(ab) ab.onclick=()=>{ showAcct=true; acctErr=''; render(); };
   app.querySelectorAll('[data-bots]').forEach(b=>b.onclick=()=>{ botCount=+b.dataset.bots; store('balls.bots',String(botCount)); render(); });
   $('#b-local').onclick=()=>{ homeErr=''; startLocal(); };
+  const ttc=$('#b-tt'); if(ttc) ttc.onclick=()=>openTabletop(true);
+  /* a saved game needs a second tap before it's thrown away */
+  $('#b-tt-new').onclick=e=>{ const b=e.currentTarget; if(ttLoad()&&!b.dataset.sure){ b.dataset.sure='1'; b.textContent=L('Sure? Tap again','Zeker? Tik nog eens'); return; } ttClear(); openTabletop(false); };
   $('#b-rules').onclick=()=>{ showRules=true; render(); };
   app.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{ const r=localRules(); r.botLevel=b.dataset.lvl; saveLocalRules(r); render(); });
   wireOpenTables(app);
@@ -2111,13 +2293,16 @@ const RULE_FIELDS=[
   ['speed',()=>L('Game speed','Spelsnelheid'),['relaxed','normal','fast'],null,v=>({relaxed:L('Relaxed','Rustig'),normal:L('Normal','Normaal'),fast:L('Fast','Snel')})[v]],
   ['turnTimer',()=>L('Turn timer','Beurttimer'),[0,15,30,60],null,v=>v?v+L(' seconds',' seconden'):L('Off','Uit')],
 ];
-function rulesFormHTML(r,{editable=true,online=false,standard=false}={}){
+function rulesFormHTML(r,{editable=true,online=false,standard=false,tabletop=false}={}){
   const dis=editable?'':'disabled';
   const sel=([k,lab,opts,only,fmt])=>{ if(only==='online'&&!online) return ''; if(only==='local'&&online) return '';
     const list=opts.includes(r[k])?opts:[...opts,r[k]];
     return `<label for="ru-${k}">${lab()}</label><select id="ru-${k}" data-rule="${k}" ${dis}>${list.map(v=>`<option value="${v}" ${v===r[k]?'selected':''}>${fmt?fmt(v):v}</option>`).join('')}</select>`; };
   const reset=(key,lab)=>`<label class="rreset"><input type="checkbox" id="ru-${key}-on" ${r[key].on?'checked':''} ${dis}> ${lab}</label>
     <span class="rreset-n">${L('exactly','precies')} <input type="number" inputmode="numeric" id="ru-${key}-from" value="${r[key].from}" ${dis}> → <input type="number" inputmode="numeric" id="ru-${key}-to" value="${r[key].to}" ${dis}></span>`;
+  if(tabletop) return `<div class="rgrid rules-form">${RULE_FIELDS.filter(f=>TT_RULES.includes(f[0])).map(sel).join('')}
+    ${reset('resetA',L('Score reset 1','Score-reset 1'))}
+    ${reset('resetB',L('Score reset 2','Score-reset 2'))}</div>`;
   return `<div class="rgrid rules-form">
     <label for="ru-autoNext">${L('Next round','Volgende ronde')}</label><label class="switch"><input type="checkbox" id="ru-autoNext" ${r.autoNext?'checked':''} ${dis}> <span>${r.autoNext?L('Starts by itself after 5s','Start vanzelf na 5 s'):L('Host deals','Host deelt')}</span></label>
     ${online?`<label for="ru-pub">${L('Public table','Openbare tafel')}</label><label class="switch"><input type="checkbox" id="ru-pub" ${r.pub?'checked':''} ${dis}> <span>${r.pub?L('Listed in Open tables','Zichtbaar bij Open tafels'):L('Code only','Alleen met code')}</span></label>`:''}
