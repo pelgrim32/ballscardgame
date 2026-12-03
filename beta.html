@@ -710,6 +710,33 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 .hometop{display:flex;justify-content:flex-end;width:100%;max-width:780px;margin-bottom:-8px}
 .homecog{display:inline-flex;align-items:center;gap:6px;font-size:15px;padding:7px 12px}
 .homecog svg{width:18px;height:18px;flex:none}
+
+/* home: compact, and on a desktop everything fits on one screen */
+.home.main{gap:10px}
+.home.main .panel{padding:12px;gap:9px}
+.home.main .panel h2{font-size:18px}
+.homecog{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:15px;padding:6px 12px;border-radius:8px;cursor:pointer;background:var(--panel);color:var(--ink);border:2px solid var(--gold);box-shadow:0 3px 0 var(--panel-lo)}
+.homecog:hover{filter:brightness(1.12)}.homecog:active{transform:translateY(2px);box-shadow:none}
+.homecog svg{width:18px;height:18px;flex:none}
+.homecog .ii{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;font:italic 700 12px/1 Georgia,serif;box-sizing:border-box}
+.hometop{display:flex;justify-content:flex-end;gap:8px;width:100%;max-width:780px;margin-bottom:-4px}
+.helptabs{align-self:flex-start;margin-bottom:4px}
+.helpsheet .howto{max-height:none}
+.helpsheet .version{margin:4px 0 0}
+@media (min-width:900px){
+  .home.main{grid-template-columns:repeat(3,minmax(0,352px));grid-template-areas:"logo logo logo" "tag tag tag" "name online real" "bots online look";align-items:stretch;align-content:center;gap:10px 12px;position:relative}
+  .home.main.has-open{grid-template-areas:"logo logo logo" "tag tag tag" "name online real" "bots open look"}
+  .home.main .hometop{position:absolute;top:10px;right:16px;width:auto;margin:0;z-index:2}
+  .home.main .logo{grid-area:logo;font-size:clamp(52px,9.5vh,92px);margin:0}
+  .home.main .tag{grid-area:tag;max-width:none;margin:-2px 0 4px}
+  .home.main .p-name{grid-area:name}.home.main .p-online{grid-area:online}.home.main .p-real{grid-area:real}
+  .home.main .p-bots{grid-area:bots}.home.main .p-open{grid-area:open}.home.main .p-look{grid-area:look}
+  .home.main .panel{max-width:none}
+  .home.main .p-bots .row{flex-wrap:wrap;gap:6px}
+  .home.main .p-bots .seg{flex-wrap:nowrap;gap:5px}
+  .home.main .p-bots [data-bots]{width:36px;min-width:0;padding:0}
+  .home.main .p-bots [data-lvl]{padding:0 10px!important}
+}
 </style>
 
 </head><body style="margin:0">
@@ -725,8 +752,8 @@ const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
 const VERSION='1.11.0';
 const DEVLOG=[
-  {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Settings are split: Look has dropdowns for the theme, suit colours, card back, table and name colour, plus a preview; language, sounds and alerts are under the Settings cog at the top','Thrown cards land with a small bump','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
-                            nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Instellingen zijn gesplitst: Uiterlijk heeft keuzelijsten voor thema, kleuren, achterkant, tafel en naamkleur, plus een voorbeeld; taal, geluid en meldingen staan onder het tandwiel Instellingen bovenaan','Gegooide kaarten landen met een klein tikje','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
+  {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Settings are split: Look has dropdowns for the theme, suit colours, card back, table and name colour, plus a preview; language, sounds and alerts are under the Settings cog at the top','Thrown cards land with a small bump','A more compact home screen that fits a desktop screen without scrolling; How to play and What\'s new are under the Info button at the top','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
+                            nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Instellingen zijn gesplitst: Uiterlijk heeft keuzelijsten voor thema, kleuren, achterkant, tafel en naamkleur, plus een voorbeeld; taal, geluid en meldingen staan onder het tandwiel Instellingen bovenaan','Gegooide kaarten landen met een klein tikje','Een compacter startscherm dat op een computerscherm past zonder scrollen; Zo speel je en Wat is er nieuw staan onder de knop Info bovenaan','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
   {v:'1.10.0',d:'17-11-2026',en:['Tabletop scorekeeper: play with real cards and let the app keep score and apply the rules','Card counter: tap the cards in a hand and it adds them up'],
                             nl:['Puntentelling aan tafel: speel met echte kaarten en laat de app de stand bijhouden en de regels toepassen','Kaartenteller: tik de kaarten in een hand aan en hij telt ze op']},
   {v:'1.9.0',d:'11-11-2026',en:['Match log: your last 5 online matches on your account screen','Steadier connection: a dropped connection at a table is noticed and restored by itself','Turn timer: when your time runs out, the game plays your turn as a Hard bot (it never calls Balls)','Three timeouts in a row and you are removed from the match; your cards go to the discard pile'],
@@ -2201,7 +2228,7 @@ function renderInner(){
   if(!mode||!S||S.phase==='lobby') clearFit();
   layer.innerHTML='';
   useRules(S);
-  if(!mode){ renderHome(); if(showSys) renderSysSheet(); else if(showLook) renderLookSheet(); else if(showRules) renderRulesSheet(); else if(showDaily) renderDailySheet(); else if(showAcct) renderAcctSheet(); else if(showCreate) renderCreateSheet(); else if(showDev) renderDevSheet(); return; }
+  if(!mode){ renderHome(); if(showHelp) renderHelpSheet(); else if(showSys) renderSysSheet(); else if(showLook) renderLookSheet(); else if(showRules) renderRulesSheet(); else if(showDaily) renderDailySheet(); else if(showAcct) renderAcctSheet(); else if(showCreate) renderCreateSheet(); else if(showDev) renderDevSheet(); return; }
   if(mode==='tabletop') return renderTabletop();
   if(mode==='online' && !S) { app.innerHTML=`<div class="screen home"><div class="logo ${lang}">${L('BALLS!','BALZAKKEN!')}</div><p class="tag">${L('Sitting down at table','Aanschuiven bij tafel')} ${esc(roomCode)}…</p><button class="btn ghost" id="b-leave">${L('Back','Terug')}</button></div>`; $('#b-leave').onclick=()=>leaveTable(); return; }
   if(S.phase==='lobby') return renderLobby();
@@ -2276,24 +2303,24 @@ const HOWTO_NL=`<h4>Doel</h4>
       <p class="credit">Pixellettertype “balatro” door localthunk, SIL Open Font License 1.1.</p>`;
 function renderHome(){
   const onlineOK = !!db || serverMode;
-  app.innerHTML=`<div class="screen home">
-    <div class="hometop"><button class="btn ghost homecog" id="b-sys" aria-label="${L('Settings: language, sounds and alerts','Instellingen: taal, geluid en meldingen')}">${ICON.settings}<span>${L('Settings','Instellingen')}</span></button></div>
+  app.innerHTML=`<div class="screen home main ${onlineOK?'has-open':''}">
+    <div class="hometop"><button class="homecog" id="b-help" aria-label="${L('How to play and what\'s new','Zo speel je en wat is er nieuw')}"><b class="ii" aria-hidden="true">i</b><span>${L('Info','Info')}</span></button><button class="homecog" id="b-sys" aria-label="${L('Settings: language, sounds and alerts','Instellingen: taal, geluid en meldingen')}">${ICON.settings}<span>${L('Settings','Instellingen')}</span></button></div>
     <div class="logo ${lang}">${L('BALLS!','BALZAKKEN!')}</div>
     <p class="tag">${L('Get your hand to 5 or less, hold it a turn, and call it before anyone else does.','Krijg je hand op 5 of minder, houd hem een beurt vast en roep het voordat een ander het doet.')}</p>
-    <div class="panel">
+    <div class="panel p-name">
       <label class="lbl" for="in-name">${L('Your name','Jouw naam')}</label>
       ${acct?`<div class="acctrow"><div><b>${acct.dev?`<span class="devname">${esc(acct.name)}</span>${devTag()}`:esc(acct.name)}</b><span class="note">${recordLine(acct)} · ★ ${achCount(acct)}/${ACH.length}</span>${levelHTML(acct.xp)}</div><button class="btn ghost" id="b-acct">${L('Account','Account')}</button></div>`:
       `<input class="txt" id="in-name" maxlength="14" placeholder="${L('Your nickname here…','Jouw bijnaam hier…')}" value="${esc(myName)}" autocomplete="nickname">
       ${serverMode?`<div class="row acctrow"><span class="note">${L('Want to keep a win/loss record?','Wil je je winst en verlies bijhouden?')}</span><button class="btn ghost" id="b-acct">${L('Log in','Inloggen')}</button></div>`:''}`}
       ${homeErr?`<p class="err" role="alert">${esc(homeErr)}</p>`:''}
     </div>
-    <div class="panel">
+    <div class="panel p-online">
       <h2>${L('Play online','Online spelen')}</h2>
       <div class="row"><button class="btn grow" id="b-create" ${onlineOK?'':'disabled'}>${L('Create table','Tafel maken')}</button></div>
       <div class="row"><input class="txt grow" id="in-code" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em;flex:1;min-width:0" value="${esc(load('balls.room')||'')}" aria-label="${L('Table code','Tafelcode')}"><button class="btn alt" id="b-join" ${onlineOK?'':'disabled'}>${L('Join','Meedoen')}</button></div>
       ${onlineOK?`<p class="note">${L('Share the 4-letter code with friends who have this page open.','Deel de code van 4 letters met vrienden die deze pagina open hebben.')}</p>`:`<p class="note">${dbChecked?L('Online tables are not available in this view. You can still play against bots.','Online tafels werken niet in deze weergave. Je kunt wel tegen bots spelen.'):L('Connecting to online tables…','Verbinden met online tafels…')}</p>`}
     </div>
-    <div class="panel">
+    <div class="panel p-bots">
       <h2>${L('Practice vs bots','Oefenen tegen bots')}</h2>
       <div class="row" style="justify-content:space-between"><span class="note">Bots</span><div class="seg" role="group" aria-label="${L('Number of bots','Aantal bots')}">${[1,2,3,4,5,6,7].map(n=>`<button data-bots="${n}" aria-pressed="${n===botCount}">${n}</button>`).join('')}</div></div>
       <div class="row" style="justify-content:space-between"><span class="note">${L('Difficulty','Moeilijkheid')}</span><div class="seg" role="group" aria-label="${L('Bot difficulty','Moeilijkheid bots')}">${BOT_LEVELS.map(v=>`<button data-lvl="${v}" aria-pressed="${localRules().botLevel===v}" style="width:auto;padding:0 12px">${lvlName(v)}</button>`).join('')}</div></div>
@@ -2301,26 +2328,22 @@ function renderHome(){
       <p class="note">${rulesSummary(localRules())}</p>
       <div class="row"><button class="btn ghost" id="b-learn">${L('Learn to play','Leer spelen')}</button>${serverMode?`<button class="btn ghost grow" id="b-daily">${myDaily()?L(`Daily deal: ${myDaily().p} pts`,`Deal van de dag: ${myDaily().p} pnt`):L('Daily deal','Deal van de dag')}</button>`:''}</div>
     </div>
-    <div class="panel">
+    <div class="panel p-real">
       <h2>${L('Playing with real cards?','Spelen met echte kaarten?')}</h2>
       <p class="note">${L('Keep score at the table: type in who called Balls and what everyone holds, and the app does the rest.','Hou de stand bij aan tafel: vul in wie Balzak riep en wat iedereen heeft, de app doet de rest.')}</p>
       <div class="row">${ttLoad()?`<button class="btn ghost" id="b-tt-new">${L('New game','Nieuw spel')}</button><button class="btn grow" id="b-tt">${L(`Continue (round ${ttLoad().round})`,`Verder (ronde ${ttLoad().round})`)}</button>`:`<button class="btn grow" id="b-tt-new">${L('Start scorekeeper','Puntentelling starten')}</button>`}</div>
     </div>
-    ${onlineOK?`<div class="panel"><h2>${L('Open tables','Open tafels')}</h2><div id="open-list">${openTablesHTML()}</div></div>`:''}
-    <div class="panel">
+    ${onlineOK?`<div class="panel p-open"><h2>${L('Open tables','Open tafels')}</h2><div id="open-list">${openTablesHTML()}</div></div>`:''}
+    <div class="panel p-look">
       <h2>${L('Look','Uiterlijk')}</h2>${lookHTML()}
     </div>
-    <details class="rules"><summary>${L('How to play','Zo speel je')}</summary><div class="howto">
-      ${lang==='nl'?HOWTO_NL:HOWTO_EN}
-    </div></details>
-    <details class="rules devlog"><summary>${L('What\'s new','Wat is er nieuw')}</summary><div class="howto">${devlogHTML()}</div></details>
-    <p class="version">${GAME()} · ${L('version','versie')} ${VERSION} · <a href="privacy.html">${L('Privacy','Privacy')}</a></p>
   </div>`;
   const nameIn=$('#in-name');
   if(nameIn) nameIn.oninput=()=>{ myName=nameIn.value.slice(0,14); store('balls.name',myName); };
   const ab=$('#b-acct'); if(ab) ab.onclick=()=>{ showAcct=true; acctErr=''; render(); };
   $('#b-learn').onclick=()=>startTutorial();
   $('#b-sys').onclick=()=>{ showSys=true; render(); };
+  $('#b-help').onclick=()=>{ showHelp=true; render(); };
   const dl=$('#b-daily'); if(dl) dl.onclick=()=>{ showDaily=true; dailyBoard=null; render(); loadDailyBoard(); };
   app.querySelectorAll('[data-bots]').forEach(b=>b.onclick=()=>{ botCount=+b.dataset.bots; store('balls.bots',String(botCount)); render(); });
   $('#b-local').onclick=()=>{ homeErr=''; startLocal(); };
@@ -2862,6 +2885,18 @@ function wireSettings(root){
     if(mode==='local'&&S&&!myName){ const p=S.players.find(x=>x.id==='me'); if(p) p.name=L('You','Jij'); }
     render(); });
   root.querySelectorAll('[data-sfx]').forEach(b=>b.onclick=()=>{ sfxOn=b.dataset.sfx==='1'; store('balls.sfx',sfxOn?'1':'0'); render(); if(sfxOn){ const a=audio(); if(a&&a.state==='suspended') a.resume().then(()=>SFX.play()).catch(()=>{}); else SFX.play(); } });
+}
+/* info: how to play and what's new, in one pop-up with two tabs */
+let showHelp=false, helpTab='how';
+function renderHelpSheet(){
+  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet helpsheet" role="dialog" aria-label="${L('Info','Info')}">
+    <div class="seg helptabs" role="tablist">${[['how',L('How to play','Zo speel je')],['new',L('What\'s new','Wat is er nieuw')]].map(([k,t])=>`<button role="tab" data-help="${k}" aria-pressed="${helpTab===k}" aria-selected="${helpTab===k}" style="width:auto;padding:0 14px">${t}</button>`).join('')}</div>
+    <div class="howto ${helpTab==='new'?'devlog':''}">${helpTab==='how'?(lang==='nl'?HOWTO_NL:HOWTO_EN):devlogHTML()}</div>
+    <p class="version">${GAME()} · ${L('version','versie')} ${VERSION} · <a href="privacy.html">${L('Privacy','Privacy')}</a></p>
+    <button class="btn" id="b-close">${L('Close','Sluiten')}</button></div></div>`;
+  layer.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{ helpTab=b.dataset.help; renderHelpSheet(); });
+  const close=()=>{ showHelp=false; render(); };
+  $('#b-close').onclick=close; $('#ov').onclick=e=>{ if(e.target.id==='ov') close(); };
 }
 /* system settings: language, sounds and turn alerts, kept apart from the look */
 let showSys=false;
