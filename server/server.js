@@ -11,6 +11,51 @@ const AWAY_PLAY_MS=30000, AWAY_LOBBY_MS=60000, EMPTY_CLOSE_MS=10*60000, CHAT_KEE
 const ID_RE=/^[A-Za-z0-9_-]{4,40}$/;
 const sid=()=>Math.random().toString(36).slice(2,10);
 const clean=(t,n)=>String(t==null?'':t).replace(/[\u0000-\u001f]/g,'').trim().slice(0,n);
+
+/* ---------- chat filter: swearing is fine, slurs are not ----------
+   Each word is lowercased, accents and look-alike digits are undone (n1gg3r -> nigger), letters typed one at a time
+   ("n i g g e r") are joined, and then checked against the patterns below. A hit is replaced by asterisks.
+   Add a pattern here to block another word; ALLOW lists normal words that would otherwise trip a pattern. */
+const SLURS=[
+  /^n+i+g{2,}(a|ah|as|az|er|ers|uh|ur|ers|s)?$/, /n+i+g{2,}(a|er)s?$/, /^negro(e?s)?$/,
+  /^fag{1,2}(s|ot|ots|got|gots|gy|gie)?$/, /^dykes?$/, /^trann(y|ie|ies)$/, /^retard(s|ed|ead)?$/,
+  /^spics?$/, /^chinks?$/, /^gooks?$/, /^kikes?$/, /^wetbacks?$/, /^coons?$/, /^pakis?$/, /^(rag|towel)heads?$/, /^beaners?$/,
+  /neger(s|in|tje|tjes)?$/, /^nikkers?$/, /^roetmop(pen)?$/, /^zwartjoekels?$/, /^flikkers$/, /^mongo(o|o)?l(en|tje|tjes)?$/, /^makak(en)?$/, /^makaken$/,
+  /^(kanker|tering|tyfus|vuile?)(jood|joden|neger|negers|nikker|nikkers|mongool|mongolen|homo|homos|marokkaan|marokkanen|turk|turken)$/,
+];
+const SLUR_PHRASES=[/sieg\s*heil/, /heil\s*hitler/, /white\s*power/, /\b1488\b/, /\b14\s*88\b/];
+const ALLOW=new Set(['snigger','sniggers','sniggered','sniggering','niggle','niggles','niggling','negeren','negeer','genegeerd','fagin']);
+const LEET={'0':'o','1':'i','!':'i','|':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t','9':'g','6':'g','8':'b','+':'t'};
+const norm=w=>w.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[0-9!|@$+]/g,c=>LEET[c]||c).replace(/[^a-z]/g,'').replace(/(.)\1{2,}/g,'$1$1');
+const slurWord=w=>{ const n=norm(w); return n.length>1&&!ALLOW.has(n)&&SLURS.some(r=>r.test(n)); };
+/* returns {text, hit}: the text with slurs masked */
+function filterChat(text){
+  let hit=false;
+  const raw=String(text);
+  if(SLUR_PHRASES.some(r=>r.test(raw.toLowerCase().normalize('NFKD')))){ return {text:'*'.repeat(Math.min(raw.length,12)),hit:true}; }
+  const parts=raw.split(/(\s+)/);
+  const words=parts.map((t,i)=>({t,i,sp:/^\s+$/.test(t)})).filter(x=>!x.sp&&x.t);
+  const mask=i=>{ parts[i]=parts[i].replace(/[^\s]/g,'*'); hit=true; };
+  for(let k=0;k<words.length;k++){
+    const w=words[k];
+    /* "flikker op" is swearing (get lost), "flikker" on its own is the slur */
+    if(norm(w.t)==='flikker'){ const nx=words[k+1]; if(!nx||norm(nx.t)!=='op') mask(w.i); continue; }
+    if(slurWord(w.t)){ mask(w.i); continue; }
+  }
+  /* letters typed one by one: n i g g e r */
+  for(let k=0;k<words.length;){
+    let j=k; while(j<words.length&&norm(words[j].t).length===1) j++;
+    if(j-k>=3){ const joined=words.slice(k,j).map(x=>x.t).join(''); if(slurWord(joined)) for(let q=k;q<j;q++) mask(words[q].i); }
+    k=Math.max(j,k+1);
+  }
+  /* whole message squashed together, for things like n.i.g.g.e.r */
+  if(!hit&&words.length===1&&slurWord(raw)) return {text:'*'.repeat(Math.min(raw.length,12)),hit:true};
+  return {text:parts.join(''),hit};
+}
+/* names are short, so the strongest slurs are also looked for anywhere inside them (n1gga_x, xXfaggotXx) */
+const NAME_STEMS=['nigg','nigr','faggot','fagg','tranny','retard','nikker','neger','flikker','mongool','roetmop','zwartjoekel','hitler','siegheil','kike'];
+const badName=n=>{ n=String(n||''); const z=norm(n); if(!ALLOW.has(z)&&!/^snigg/.test(z)&&NAME_STEMS.some(x=>z.includes(x))) return true;
+  return filterChat(n).hit||slurWord(n.replace(/[^A-Za-z]/g,''))||n.split(/[_\-0-9]+/).some(x=>x&&slurWord(x)); };
 /* the daily deal runs on UTC days */
 const dayKey=(off=0)=>new Date(Date.now()+off*864e5).toISOString().slice(0,10);
 let dailyCache=null;
@@ -132,6 +177,8 @@ const ACH_IDS=['a69','a69x2','a100','w0','w1','w2','w3','w4','j1','j2','j4','t3j
   'win1','balls1','quick','gotcha','oops','comeback','survivor','m10','m50',
   's5','s10','s25','out1','vsdev','beatdev','poker','t4j','early','all'];
 /* poker hands to collect (best hand you hold). Jokers aren't wild: two Jokers are a pair, but they never make a straight or flush */
+/* accounts from before levels start with XP for what they already did */
+const xpOf=u=>u.xp!=null?u.xp:(u.played||0)*120+(u.wins||0)*100+Object.keys(u.ach||{}).length*XP.ach;
 const POKER=['pair','twopair','trips','straight','flush','fullhouse','quads','straightflush','royal'];
 function pokerHand(hand){
   const cs=(hand||[]).filter(c=>rank(c)!=='X'), by={}, su={};
@@ -167,13 +214,15 @@ export class Accounts {
     let b={}; try{ b=await req.json()||{}; }catch(e){}
     const out=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json'}});
     const no=(code,status=400)=>out({error:code},status);
-    const pub=u=>({name:u.name,wins:u.wins||0,losses:u.losses||0,played:u.played||0,since:u.created,ach:u.ach||{},dev:u.role==='dev',streak:u.streak||0,best:u.best||0,poker:u.poker||{},log:u.log||[],st:u.st||{}});
+    const pub=u=>({name:u.name,wins:u.wins||0,losses:u.losses||0,played:u.played||0,since:u.created,ach:u.ach||{},dev:u.role==='dev',streak:u.streak||0,best:u.best||0,poker:u.poker||{},log:u.log||[],st:u.st||{},xp:xpOf(u)});
     /* unlock achievements; "all" follows once every other one is in (the dev can't play against himself) */
     const grant=(u,ids)=>{
       u.ach=u.ach||{}; const fr=[];
+      const x0=xpOf(u);
       for(const a of ids) if(ACH_IDS.includes(a)&&a!=='all'&&!u.ach[a]){ u.ach[a]=Date.now(); fr.push(a); }
       const need=ACH_IDS.filter(a=>a!=='all'&&!(u.role==='dev'&&(a==='vsdev'||a==='beatdev')));
       if(!u.ach.all&&need.every(a=>u.ach[a])){ u.ach.all=Date.now(); fr.push('all'); }
+      u.xp=x0+fr.length*XP.ach;
       return fr;
     };
     const keyOf=n=>'u:'+String(n||'').toLowerCase();
@@ -189,6 +238,7 @@ export class Accounts {
       case 'register': {
         const name=String(b.name||'').trim();
         if(!NAME_RE.test(name)) return no('name');
+        if(badName(name)) return no('badname');
         if(!pwOk(b.password)) return no('pw');
         if(await st.get(keyOf(name))) return no('taken',409);
         const salt=b64u(crypto.getRandomValues(new Uint8Array(16)));
@@ -223,7 +273,7 @@ export class Accounts {
         u.salt=b64u(crypto.getRandomValues(new Uint8Array(16))); u.hash=await pwHash(b.next,u.salt);
         await st.put(keyOf(u.name),u); return out({ok:true});
       }
-      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev',ach:Object.keys(u.ach||{}).length}):no('auth',401); }
+      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev',ach:Object.keys(u.ach||{}).length,xp:xpOf(u)}):no('auth',401); }
       /* ---- daily deal: one secret seed per day, one go per account ---- */
       case 'daily-seed': {
         const day=dayKey(), d=await dailyDay(st,day);
@@ -266,7 +316,7 @@ export class Accounts {
       case 'admin-save': {
         const u=await st.get(keyOf(b.name)); if(!u) return no('nouser',404);
         const p=b.patch||{}, int=v=>Math.max(0,Math.min(1e6,Math.floor(Number(v)||0)));
-        for(const k of ['wins','losses','played','streak','best']) if(k in p) u[k]=int(p[k]);
+        for(const k of ['wins','losses','played','streak','best','xp']) if(k in p) u[k]=int(p[k]);
         if(p.ach&&typeof p.ach==='object'){ const a={}; for(const id of ACH_IDS) if(p.ach[id]) a[id]=u.ach&&u.ach[id]||Date.now(); u.ach=a; }
         if(p.poker&&typeof p.poker==='object'){ const a={}; for(const h of POKER) if(p.poker[h]) a[h]=u.poker&&u.poker[h]||Date.now(); u.poker=a; }
         await st.put(keyOf(u.name),u);
@@ -294,13 +344,14 @@ export class Accounts {
             for(const [n,a] of [[5,'s5'],[10,'s10'],[25,'s25']]) if(u.streak>=n) ids.push(a);
             fr=grant(u,ids);
           }
+          if(r.xp>0){ const before=lvlInfo(xpOf(u)).lv; u.xp=xpOf(u)+Math.min(2000,Math.round(Number(r.xp)||0)); r.lvUp=lvlInfo(u.xp).lv>before?lvlInfo(u.xp).lv:0; }
           /* play stats from Standard tables: calls, false calls, hand when calling, rounds won, what you throw */
           if(r.st&&typeof r.st==='object'){ const t=u.st=u.st||{}, n=v=>Math.max(0,Math.min(1e5,Math.round(Number(v)||0)));
             for(const k of ['calls','falseB','callSum','rw','rounds']) t[k]=(t[k]||0)+(k==='callSum'?Math.round(Number(r.st[k])||0):n(r.st[k]));
             t.thr=t.thr||{}; for(const [k,v] of Object.entries(r.st.thr||{})) if(/^(A|[2-9]|10|J|Q|K|X)$/.test(k)) t.thr[k]=(t.thr[k]||0)+n(v); }
           /* match log: the last 5 online matches, counted or not */
           if(r.entry&&typeof r.entry==='object') u.log=[r.entry,...(u.log||[])].slice(0,5);
-          await st.put(keyOf(u.name),u); done[u.uid]=pub(u); fresh[u.uid]=fr;
+          await st.put(keyOf(u.name),u); done[u.uid]={...pub(u),gained:r.xp>0?Math.round(r.xp):0,lvUp:r.lvUp||0}; fresh[u.uid]=fr;
         }
         return out({users:done,fresh});
       }
@@ -387,7 +438,7 @@ export class Table {
 
   async hello(ws,m){
     const id=String(m.id||''), secret=String(m.secret||'');
-    let name=clean(m.name,14)||'Player';
+    let name=clean(m.name,14)||'Player'; if(badName(name)) name='Player';
     if(!ID_RE.test(id)||secret.length<8) return this.err(ws,'Bad hello.');
     let account=null;
     if(m.token){ try{ const r=await this.acctStub().fetch('https://acct/verify',{method:'POST',body:JSON.stringify({token:String(m.token)})}); if(r.ok) account=await r.json(); }catch(e){} }
@@ -425,8 +476,8 @@ export class Table {
     }
     this.sec[id]=secret; delete this.meta.away[id]; if(p.left){ delete p.left; }
     this.meta.acct=this.meta.acct||{};
-    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name}; p.name=account.name; p.acct=true; if(account.dev) p.dev=true; else delete p.dev; if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; } }
-    else if(s.phase==='lobby'){ delete this.meta.acct[id]; delete p.acct; delete p.dev; }
+    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name,ach:account.ach||0}; p.name=account.name; p.acct=true; p.lv=lvlInfo(account.xp||0).lv; if(account.dev) p.dev=true; else delete p.dev; if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),account.ach||0)) p.nc=String(m.nc); else delete p.nc; } }
+    else if(s.phase==='lobby'){ delete this.meta.acct[id]; delete p.acct; delete p.dev; delete p.lv; }
     ws.serializeAttachment({id,lang:m.lang==='nl'?'nl':'en'});
     await this.save();
     this.sendTo(ws,{t:'chatlog',list:this.chat});
@@ -434,13 +485,19 @@ export class Table {
   }
 
   async chatMsg(ws,a,m){
-    const t=clean(m.text,140); if(!t) return;
+    let t=clean(m.text,140); if(!t) return;
     const k=m.k==='r'?'r':'m';
     const p=this.s.players.find(x=>x.id===a.id); if(!p) return;
+    const strikes=(this.meta.slur=this.meta.slur||{});
+    if(strikes[a.id]>=3) return this.err(ws,L('Your chat is off at this table.','Je chat staat uit aan deze tafel.'));
+    if(k==='m'){ const f=filterChat(t); if(f.hit){ t=f.text; strikes[a.id]=(strikes[a.id]||0)+1;
+      if(strikes[a.id]===3){ this.err(ws,L('That was the third slur. Your chat is off at this table.','Dat was de derde keer. Je chat staat uit aan deze tafel.'));
+        try{ await this.acctStub().fetch('https://acct/report',{method:'POST',body:JSON.stringify({r:{code:this.s.code||this.meta.code,by:'Chat filter',byAcct:false,who:p.name,whoAcct:!!p.acct,why:'slurs',lines:[m.text].map(x=>clean(x,140))}})}); }catch(e){} }
+      else this.err(ws,L('Slurs are blocked here.','Scheldwoorden over afkomst, geloof, geaardheid of beperking worden hier geblokkeerd.')); } }
     const now=Date.now();
     if(this.meta.lastChat&&this.meta.lastChat[a.id]&&now-this.meta.lastChat[a.id]<400) return;
     (this.meta.lastChat=this.meta.lastChat||{})[a.id]=now;
-    const msg={k,id:a.id,n:p.name,t,at:now,key:now.toString(36)+sid()}; if(p.dev) msg.dev=true;
+    const msg={k,id:a.id,n:p.name,t,at:now,key:now.toString(36)+sid()}; if(p.dev) msg.dev=true; if(p.nc) msg.nc=p.nc;
     if(k==='m'){ this.chat.push(msg); if(this.chat.length>CHAT_KEEP) this.chat=this.chat.slice(-CHAT_KEEP); await this.save(); }
     for(const w of this.sockets()) if(this.att(w).id&&w.readyState===1) this.sendTo(w,{t:'chat',m:msg});
   }
@@ -491,6 +548,10 @@ export class Table {
         if(s.players.length>deriveRules(r).maxPlayers) err=L('There are already more players than that.','Er zitten al meer spelers aan tafel.');
         else { s.rules=r; this.meta.sum=clean(m.sum,80); s.players.forEach(p=>{ if(p.id!==s.host) p.ready=false; }); }
         break; }
+      /* card back and name colour, checked against the achievements this account had when it sat down */
+      case 'look': { const ac=(this.meta.acct||{})[id]; if(!ac||!me) return; const n=ac.ach||0;
+        if(m.back&&m.back!=='std'&&backOK(String(m.back),n)) me.back=String(m.back); else delete me.back;
+        if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),n)) me.nc=String(m.nc); else delete me.nc; break; }
       case 'ready': { if(s.phase!=='lobby'||!me||host) return; me.ready=!!m.on; break; }
       case 'next': { if(s.phase!=='reveal'||!host||s.daily) return; s.v_round=(s.v_round||0)+1; startRound(s); break; }
       case 'toLobby': { if(s.phase!=='over'||!me||s.daily) return; this.toLobby(); break; }
@@ -604,7 +665,10 @@ export class Table {
       if(s.daily) entry.daily=true;
       const t=(s.stats||{})[p.id]||{};
       const st=this.isStd()?{calls:(t.balls||0)+(t.falseB||0),falseB:t.falseB||0,callSum:t.callSum||0,rw:t.wins||0,rounds:s.round,thr:(this.meta.thr||{})[p.id]||{}}:null;
-      results.push({uid:a.uid,name:a.name,win:place[p.id]===1,counted:!!s.ranked,entry,st}); byUid[a.uid]=p.id; }
+      /* XP on Standard tables: rounds you played, rounds you won, good calls, finishing, winning, the daily deal */
+      const played=(s.history||[]).filter(h=>h.rows&&h.rows[p.id]).length, stayed=!p.kicked&&!p.left;
+      const xp=this.isStd()?played*XP.round+(t.wins||0)*XP.roundWin+(t.balls||0)*XP.call+(stayed?XP.finish:0)+(stayed&&place[p.id]===1&&!s.daily?XP.win:0)+(s.daily?XP.daily:0):0;
+      results.push({uid:a.uid,name:a.name,win:place[p.id]===1,counted:!!s.ranked,entry,st,xp}); byUid[a.uid]=p.id; }
     if(!results.length) return;
     try{
       const r=await this.acctStub().fetch('https://acct/result',{method:'POST',body:JSON.stringify({results})});

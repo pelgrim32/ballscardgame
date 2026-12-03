@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#16573a">
 <script>/* the beta installs as its own app */ if(/beta\.html$/.test(location.pathname)){ document.querySelector('link[rel=manifest]').href='beta.webmanifest'; }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Lilita+One&family=Libre+Baskerville:wght@700&family=Nunito:wght@600;800;900&family=Alfa+Slab+One&family=Lora:wght@500;700&family=Cabin+Sketch:wght@700&family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&family=Patrick+Hand&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Lilita+One&family=Libre+Baskerville:wght@700&family=Nunito:wght@600;800;900&family=Alfa+Slab+One&family=Lora:wght@500;700&family=Cabin+Sketch:wght@700&family=Rajdhani:wght@500;700&family=Patrick+Hand&family=Permanent+Marker&display=swap">
 <style>
 /* "balatro" font by localthunk, SIL Open Font License 1.1 (embedded) */
 @font-face{font-family:"BalatroPx";src:url(data:font/otf;base64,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BCcAAQAAAAAAEwApBDgAAQAAAAABAAAMBGEAAwABBAkAAAAyBG0AAwABBAkAAQAOBJ8AAwABBAkAAgAOBK0AAwABBAkAAwAOBLsAAwABBAkABAAeBMkAAwABBAkABQAWBOcAAwABBAkABgAOBP0AAwABBAkABwBWBQsAAwABBAkACAAsBWEAAwABBAkACQAUBY0AAwABBAkACgBIBaEAAwABBAkACwB0BekAAwABBAkADAB4Bl0AAwABBAkADQAiBtUAAwABBAkAEwBSBvcAAwABBAkBAAAYB0kAQwBvAHAAeQByAGkAZwBoAHQAIABsAG8AYwBhAGwAdABoAHUAbgBrACAAMgAwADIAMwBiAGEAbABhAHQAcgBvAFIAZQBnAHUAbABhAHIAYgBhAGwAYQB0AHIAbwBiAGEAbABhAHQAcgBvACAAUgBlAGcAdQBsAGEAcgBWAGUAcgBzAGkAbwBuACAAMQAuADAAYgBhAGwAYQB0AHIAbwBGAG8AbgB0AFMAdAByAHUAYwB0ACAAaQBzACAAYQAgAHQAcgBhAGQAZQBtAGEAcgBrACAAbwBmACAARgBvAG4AdABTAHQAcgB1AGMAdAAuAGMAbwBtAGgAdAB0AHAAcwA6AC8ALwBmAG8AbgB0AHMAdAByAHUAYwB0AC4AYwBvAG0AbABvAGMAYQBsAHQAaAB1AG4AayAcAGIAYQBsAGEAdAByAG8gHQAgAHcAYQBzACAAYgB1AGkAbAB0ACAAdwBpAHQAaAAgAEYAbwBuAHQAUwB0AHIAdQBjAHQACgBoAHQAdABwAHMAOgAvAC8AZgBvAG4AdABzAHQAcgB1AGMAdAAuAGMAbwBtAC8AZgBvAG4AdABzAHQAcgB1AGMAdABpAG8AbgBzAC8AcwBoAG8AdwAvADIAMwAyADYANAAyADAALwBiAGEAbABhAHQAcgBvAGgAdAB0AHAAcwA6AC8ALwBmAG8AbgB0AHMAdAByAHUAYwB0AC4AYwBvAG0ALwBmAG8AbgB0AHMAdAByAHUAYwB0AG8AcgBzAC8AcwBoAG8AdwAvADIAMwAxADYAMQA4ADIALwBsAG8AYwBhAGwAdABoAHUAbgBrAE8AcABlAG4AIABGAG8AbgB0ACAATABpAGMAZQBuAHMAZQBGAGkAdgBlACAAYgBpAGcAIABxAHUAYQBjAGsAaQBuAGcAIAB6AGUAcABoAHkAcgBzACAAagBvAGwAdAAgAG0AeQAgAHcAYQB4ACAAYgBlAGQAQQBBAG8ASwBjADEAMQBtAFgAZwA9AD1Db3B5cmlnaHQgbG9jYWx0aHVuayAyMDIzYmFsYXRyb1JlZ3VsYXJiYWxhdHJvYmFsYXRybyBSZWd1bGFyVmVyc2lvbiAxLjBiYWxhdHJvRm9udFN0cnVjdCBpcyBhIHRyYWRlbWFyayBvZiBGb250U3RydWN0LmNvbWh0dHBzOi8vZm9udHN0cnVjdC5jb21sb2NhbHRodW5r0mJhbGF0cm/TIHdhcyBidWlsdCB3aXRoIEZvbnRTdHJ1Y3RodHRwczovL2ZvbnRzdHJ1Y3QuY29tL2ZvbnRzdHJ1Y3Rpb25zL3Nob3cvMjMyNjQyMC9iYWxhdHJvaHR0cHM6Ly9mb250c3RydWN0LmNvbS9mb250c3RydWN0b3JzL3Nob3cvMjMxNjE4Mi9sb2NhbHRodW5rT3BlbiBGb250IExpY2Vuc2VGaXZlIGJpZyBxdWFja2luZyB6ZXBoeXJzIGpvbHQgbXkgd2F4IGJlZEFBb0tjMTFtWGc9PQBDAG8AcAB5AHIAaQBnAGgAdAAgAGwAbwBjAGEAbAB0AGgAdQBuAGsAIAAyADAAMgAzAGIAYQBsAGEAdAByAG8AUgBlAGcAdQBsAGEAcgBiAGEAbABhAHQAcgBvAGIAYQBsAGEAdAByAG8AIABSAGUAZwB1AGwAYQByAFYAZQByAHMAaQBvAG4AIAAxAC4AMABiAGEAbABhAHQAcgBvAEYAbwBuAHQAUwB0AHIAdQBjAHQAIABpAHMAIABhACAAdAByAGEAZABlAG0AYQByAGsAIABvAGYAIABGAG8AbgB0AFMAdAByAHUAYwB0AC4AYwBvAG0AaAB0AHQAcABzADoALwAvAGYAbwBuAHQAcwB0AHIAdQBjAHQALgBjAG8AbQBsAG8AYwBhAGwAdABoAHUAbgBrIBwAYgBhAGwAYQB0AHIAbyAdACAAdwBhAHMAIABiAHUAaQBsAHQAIAB3AGkAdABoACAARgBvAG4AdABTAHQAcgB1AGMAdAAKAGgAdAB0AHAAcwA6AC8ALwBmAG8AbgB0AHMAdAByAHUAYwB0AC4AYwBvAG0ALwBmAG8AbgB0AHMAdAByAHUAYwB0AGkAbwBuAHMALwBzAGgAbwB3AC8AMgAzADIANgA0ADIAMAAvAGIAYQBsAGEAdAByAG8AaAB0AHQAcABzADoALwAvAGYAbwBuAHQAcwB0AHIAdQBjAHQALgBjAG8AbQAvAGYAbwBuAHQAcwB0AHIAdQBjAHQAbwByAHMALwBzAGgAbwB3AC8AMgAzADEANgAxADgAMgAvAGwAbwBjAGEAbAB0AGgAdQBuAGsATwBwAGUAbgAgAEYAbwBuAHQAIABMAGkAYwBlAG4AcwBlAEYAaQB2AGUAIABiAGkAZwAgAHEAdQBhAGMAawBpAG4AZwAgAHoAZQBwAGgAeQByAHMAIABqAG8AbAB0ACAAbQB5ACAAdwBhAHgAIABiAGUAZABBAEEAbwBLAGMAMQAxAG0AWABnAD0APQAAAwAAAAAAAADIAGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAA) format("opentype");font-display:swap}
@@ -211,7 +211,7 @@ html .deck .card{position:absolute;left:0;top:0}
 :root{--turn:#f5c34b}
 .ui-felt{--turn:#ffcf2e}
 .skin-classic{--turn:#f0c56a}
-.skin-neon{--turn:#00e5ff}
+
 .skin-sketch{--turn:#f2b33d}
 .hand .card::before,.availrow .card::before,#b-deck .card:last-child::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;transition:opacity .12s;pointer-events:none;z-index:5}
 @media (hover:hover){
@@ -267,63 +267,33 @@ html .deck .card{position:absolute;left:0;top:0}
 .skin-pixel .card.small.joker .tl{font-size:5px}
 
 /* ---------- cards: the classic deck, shared by the Classic, Neon and Sketch themes ---------- */
-.skin-classic .card,.skin-neon .card,.skin-sketch .card{--c:#1b1b1b;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.09);background:#fffdf7;border:1px solid #cfc8b8;box-sizing:border-box;position:relative;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.35);user-select:none;color:var(--c);font-family:"Libre Baskerville",Georgia,"Times New Roman",serif;overflow:hidden}
-.skin-classic .card.red,.skin-neon .card.red,.skin-sketch .card.red{--c:#c4161c}
-.skin-classic .card .idx,.skin-neon .card .idx,.skin-sketch .card .idx{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:.95;font-weight:700;font-size:calc(var(--cw)*.19);letter-spacing:-.04em;z-index:2}
-.skin-classic .card .idx i,.skin-neon .card .idx i,.skin-sketch .card .idx i{font-style:normal;font-size:calc(var(--cw)*.16);letter-spacing:0}
-.skin-classic .card .tl,.skin-neon .card .tl,.skin-sketch .card .tl{left:5%;top:4%}.skin-classic .card .br{right:5%;bottom:4%;transform:rotate(180deg)}
-.skin-classic .card .pips,.skin-neon .card .pips,.skin-sketch .card .pips{position:absolute;inset:11% 21%}
-.skin-classic .card .pips i,.skin-neon .card .pips i,.skin-sketch .card .pips i{position:absolute;font-style:normal;font-size:calc(var(--cw)*.2);line-height:1;transform:translate(-50%,-50%)}
-.skin-classic .card .pips i.f,.skin-neon .card .pips i.f,.skin-sketch .card .pips i.f{transform:translate(-50%,-50%) rotate(180deg)}
-.skin-classic .card .pips i.ace,.skin-neon .card .pips i.ace,.skin-sketch .card .pips i.ace{font-size:calc(var(--cw)*.55)}
-.skin-classic .card .court,.skin-neon .card .court,.skin-sketch .card .court{position:absolute;inset:12% 18%;border:1.5px solid var(--c);border-radius:3px;background:linear-gradient(#fff6dd,#f3e3b6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%}
-.skin-classic .card .court svg,.skin-neon .card .court svg,.skin-sketch .card .court svg{width:78%;height:auto}
-.skin-classic .card .court b,.skin-neon .card .court b,.skin-sketch .card .court b{font-size:calc(var(--cw)*.3);line-height:1}
-.skin-classic .card.joker .idx,.skin-neon .card.joker .idx,.skin-sketch .card.joker .idx{font-size:calc(var(--cw)*.11);letter-spacing:0;line-height:1.02}
-.skin-classic .card.joker .art,.skin-neon .card.joker .art,.skin-sketch .card.joker .art{position:absolute;inset:11% 14% 9%;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px #2b2d42}
-.skin-classic .card.joker .art svg,.skin-neon .card.joker .art svg,.skin-sketch .card.joker .art svg{width:100%;height:100%;display:block}
-.skin-classic .card.back,.skin-neon .card.back,.skin-sketch .card.back{background:#fffdf7}
-.skin-classic .card.back .lattice,.skin-neon .card.back .lattice,.skin-sketch .card.back .lattice{position:absolute;inset:calc(var(--cw)*.06);border-radius:calc(var(--cw)*.05);background-color:#8e1b22;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 1.5px,transparent 1.5px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 1.5px,transparent 1.5px 7px);box-shadow:inset 0 0 0 2px #8e1b22,inset 0 0 0 3.5px rgba(255,255,255,.5)}
-.skin-classic .card.back .lattice::after,.skin-neon .card.back .lattice::after,.skin-sketch .card.back .lattice::after{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);background:#8e1b22;border:2px solid rgba(255,255,255,.6)}
-.skin-classic .card.new,.skin-neon .card.new,.skin-sketch .card.new{animation:deal2 .35s ease-out}
+.skin-classic .card,.skin-sketch .card{--c:#1b1b1b;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.09);background:#fffdf7;border:1px solid #cfc8b8;box-sizing:border-box;position:relative;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.35);user-select:none;color:var(--c);font-family:"Libre Baskerville",Georgia,"Times New Roman",serif;overflow:hidden}
+.skin-classic .card.red,.skin-sketch .card.red{--c:#c4161c}
+.skin-classic .card .idx,.skin-sketch .card .idx{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:.95;font-weight:700;font-size:calc(var(--cw)*.19);letter-spacing:-.04em;z-index:2}
+.skin-classic .card .idx i,.skin-sketch .card .idx i{font-style:normal;font-size:calc(var(--cw)*.16);letter-spacing:0}
+.skin-classic .card .tl,.skin-sketch .card .tl{left:5%;top:4%}.skin-classic .card .br{right:5%;bottom:4%;transform:rotate(180deg)}
+.skin-classic .card .pips,.skin-sketch .card .pips{position:absolute;inset:11% 21%}
+.skin-classic .card .pips i,.skin-sketch .card .pips i{position:absolute;font-style:normal;font-size:calc(var(--cw)*.2);line-height:1;transform:translate(-50%,-50%)}
+.skin-classic .card .pips i.f,.skin-sketch .card .pips i.f{transform:translate(-50%,-50%) rotate(180deg)}
+.skin-classic .card .pips i.ace,.skin-sketch .card .pips i.ace{font-size:calc(var(--cw)*.55)}
+.skin-classic .card .court,.skin-sketch .card .court{position:absolute;inset:12% 18%;border:1.5px solid var(--c);border-radius:3px;background:linear-gradient(#fff6dd,#f3e3b6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%}
+.skin-classic .card .court svg,.skin-sketch .card .court svg{width:78%;height:auto}
+.skin-classic .card .court b,.skin-sketch .card .court b{font-size:calc(var(--cw)*.3);line-height:1}
+.skin-classic .card.joker .idx,.skin-sketch .card.joker .idx{font-size:calc(var(--cw)*.11);letter-spacing:0;line-height:1.02}
+.skin-classic .card.joker .art,.skin-sketch .card.joker .art{position:absolute;inset:11% 14% 9%;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px #2b2d42}
+.skin-classic .card.joker .art svg,.skin-sketch .card.joker .art svg{width:100%;height:100%;display:block}
+.skin-classic .card.back,.skin-sketch .card.back{background:#fffdf7}
+.skin-classic .card.back .lattice,.skin-sketch .card.back .lattice{position:absolute;inset:calc(var(--cw)*.06);border-radius:calc(var(--cw)*.05);background-color:#8e1b22;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 1.5px,transparent 1.5px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 1.5px,transparent 1.5px 7px);box-shadow:inset 0 0 0 2px #8e1b22,inset 0 0 0 3.5px rgba(255,255,255,.5)}
+.skin-classic .card.back .lattice::after,.skin-sketch .card.back .lattice::after{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);background:#8e1b22;border:2px solid rgba(255,255,255,.6)}
+.skin-classic .card.new,.skin-sketch .card.new{animation:deal2 .35s ease-out}
 @keyframes deal2{from{transform:translateY(-40px) rotate(-8deg) scale(.8);opacity:0}}
-.skin-classic .card.small,.skin-neon .card.small,.skin-sketch .card.small{--cw:30px;height:42px}
-.skin-classic .card.small .pips,.skin-classic .card.small .court,.skin-classic .card.small .art,.skin-classic .card.small .br,.skin-neon .card.small .pips,.skin-neon .card.small .court,.skin-neon .card.small .art,.skin-neon .card.small .br,.skin-sketch .card.small .pips,.skin-sketch .card.small .court,.skin-sketch .card.small .art,.skin-sketch .card.small .br{display:none}
-.skin-classic .card.small .tl,.skin-neon .card.small .tl,.skin-sketch .card.small .tl{left:0;right:0;top:12%;font-size:11px}
-.skin-classic .card.small .tl i,.skin-neon .card.small .tl i,.skin-sketch .card.small .tl i{font-size:11px}
-.skin-classic .card.small.joker .tl,.skin-neon .card.small.joker .tl,.skin-sketch .card.small.joker .tl{font-size:5.5px}
-
-
-
+.skin-classic .card.small,.skin-sketch .card.small{--cw:30px;height:42px}
+.skin-classic .card.small .pips,.skin-classic .card.small .court,.skin-classic .card.small .art,.skin-classic .card.small .br,.skin-sketch .card.small .pips,.skin-sketch .card.small .court,.skin-sketch .card.small .art,.skin-sketch .card.small .br{display:none}
+.skin-classic .card.small .tl,.skin-sketch .card.small .tl{left:0;right:0;top:12%;font-size:11px}
+.skin-classic .card.small .tl i,.skin-sketch .card.small .tl i{font-size:11px}
+.skin-classic .card.small.joker .tl,.skin-sketch .card.small.joker .tl{font-size:5.5px}
 
 /* ---------- Neon theme: synthwave arcade ---------- */
-.skin-neon{--bg:#0b0420;--bg-deep:#06021a;--swirl-a:#3a0d6e;--swirl-b:#0b6b80;--panel:#140a33;--panel-hi:#24124f;--panel-lo:#07031a;--line:#8c2bff;--ink:#f4f0ff;--ink-dim:#b8a9e6;--red:#ff2bd6;--red-lo:#7a0f68;--blue:#00e5ff;--blue-lo:#00606e;--orange:#ffe600;--orange-lo:#6e6300;--gold:#ffe600;--px:"Orbitron","Rajdhani",system-ui,sans-serif}
-.skin-neon body{font-family:"Rajdhani",system-ui,sans-serif;font-weight:600;-webkit-font-smoothing:auto}
-.skin-neon .logo{font-family:"Orbitron",sans-serif;font-weight:800;color:#fff;animation:none;transform:rotate(-3deg);text-shadow:0 0 6px #ff2bd6,0 0 18px #ff2bd6,0 0 40px #8c2bff,3px 3px 0 #00e5ff}
-.skin-neon .panel,.skin-neon .opp,.skin-neon .sheet,.skin-neon .total,.skin-neon .top .pill,.skin-neon .top .icon{border-color:#8c2bff;box-shadow:0 0 0 1px rgba(140,43,255,.4),0 0 16px rgba(140,43,255,.35)}
-.skin-neon .opp.turn{border-color:#00e5ff;box-shadow:0 0 18px rgba(0,229,255,.6)}
-.skin-neon .panel h2,.skin-neon .sheet h3,.skin-neon .status,.skin-neon .code,.skin-neon details.rules summary{font-family:"Orbitron",sans-serif;font-weight:800;letter-spacing:.04em}
-.skin-neon .status{text-shadow:0 0 10px rgba(255,43,214,.6)}
-.skin-neon .btn,.skin-neon .balls{font-family:"Orbitron",sans-serif;font-weight:800;background:rgba(255,230,0,.08);color:var(--orange);border:2px solid var(--orange);box-shadow:0 0 14px rgba(255,230,0,.45),inset 0 0 10px rgba(255,230,0,.2);text-shadow:0 0 8px rgba(255,230,0,.8)}
-.skin-neon .btn.alt{background:rgba(0,229,255,.08);color:var(--blue);border-color:var(--blue);box-shadow:0 0 14px rgba(0,229,255,.45),inset 0 0 10px rgba(0,229,255,.2);text-shadow:0 0 8px rgba(0,229,255,.8)}
-.skin-neon .btn.ghost{background:transparent;color:#d9c8ff;border-color:#8c2bff;box-shadow:0 0 10px rgba(140,43,255,.4);text-shadow:none}
-.skin-neon .balls{background:rgba(255,43,214,.1);color:#ff6be4;border-color:#ff2bd6;box-shadow:0 0 16px rgba(255,43,214,.6),inset 0 0 10px rgba(255,43,214,.25);text-shadow:0 0 8px rgba(255,43,214,.9)}
-.skin-neon .btn:active,.skin-neon .balls:active{transform:translateY(2px)}
-.skin-neon .seg button[aria-pressed="true"]{background:#ff2bd6;border-color:#ff2bd6;box-shadow:0 0 12px rgba(255,43,214,.7)}
-.skin-neon .total b{color:#00e5ff;text-shadow:0 0 8px rgba(0,229,255,.7)}
-.skin-neon .splash span,.skin-neon .cd-round,.skin-neon .cd-num{font-family:"Orbitron",sans-serif;font-weight:800}
-.skin-neon .splash span,.skin-neon .cd-num{color:#fff;text-shadow:0 0 10px #ff2bd6,0 0 30px #ff2bd6,4px 4px 0 #00e5ff}
-.skin-neon .cd-round{color:#00e5ff;text-shadow:0 0 12px #00e5ff}
-.skin-neon .card{--c:#e9e4ff;background:#0e0b1f;border:1.5px solid #00e5ff;box-shadow:0 0 12px rgba(0,229,255,.4);font-family:"Orbitron",sans-serif}
-.skin-neon .card.red{--c:#ff4fa7}
-.skin-neon .card .idx,.skin-neon .card .pips i{text-shadow:0 0 6px var(--c)}
-.skin-neon .card .court{background:rgba(255,255,255,.04)}
-.skin-neon .card.back{background:#0e0b1f}
-.skin-neon .card.back .lattice{background-color:#12082e;background-image:repeating-linear-gradient(45deg,rgba(255,43,214,.55) 0 1px,transparent 1px 8px),repeating-linear-gradient(-45deg,rgba(0,229,255,.55) 0 1px,transparent 1px 8px);box-shadow:inset 0 0 0 1.5px #ff2bd6,0 0 10px rgba(255,43,214,.4)}
-.skin-neon .card.back .lattice::after{background:#12082e;border:2px solid #00e5ff;box-shadow:0 0 10px #00e5ff}
-.skin-neon .minifan i{background:#12082e;background-image:repeating-linear-gradient(45deg,rgba(255,43,214,.7) 0 1px,transparent 1px 4px);border-color:#00e5ff;box-shadow:0 0 6px rgba(0,229,255,.6)}
-.hc.skin-neon .card:not(.back){background:#0e0b1f;border-color:#fff}
-.hc.skin-neon .card.su-H{--c:#ff4f7a}.hc.skin-neon .card.su-D{--c:#ffb02e}.hc.skin-neon .card.su-C{--c:#3dff9a}.hc.skin-neon .card.su-S{--c:#b9c4ff}
 
 /* ---------- Sketch theme: doodled on notebook paper ---------- */
 .skin-sketch{--bg:#f7f2e4;--bg-deep:#f7f2e4;--panel:#fffdf6;--panel-hi:#efe8d6;--panel-lo:#ece4cf;--line:#22305c;--ink:#22305c;--ink-dim:#5d6683;--red:#e0453a;--red-lo:#22305c;--blue:#2f6fd6;--blue-lo:#22305c;--orange:#f6c453;--orange-lo:#22305c;--gold:#e8a31c;--px:"Patrick Hand","Comic Sans MS",cursive;--wob:255px 15px 225px 15px/15px 225px 15px 255px;color-scheme:light}
@@ -395,25 +365,6 @@ html .deck .card{position:absolute;left:0;top:0}
 .ui-felt .toast{background:#151515;border:0;border-radius:12px}
 
 /* ---------- cards: Party skin (bright toy cards, tilted oval) ---------- */
-.skin-uno .card{--c:#151515;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.13);background:#fff;box-sizing:border-box;position:relative;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.4);user-select:none}
-.skin-uno .card .face{position:absolute;inset:calc(var(--cw)*.06);border-radius:calc(var(--cw)*.09);background:var(--c);overflow:hidden}
-.skin-uno .card .oval{position:absolute;left:50%;top:50%;width:86%;height:66%;background:#fff;border-radius:50%;transform:translate(-50%,-50%) rotate(-28deg);display:grid;place-items:center}
-.skin-uno .card .big{transform:rotate(28deg);text-align:center;line-height:.86;font-family:"Lilita One","Trebuchet MS",sans-serif;color:var(--c);font-size:calc(var(--cw)*.42);text-shadow:1px 1px 0 rgba(0,0,0,.25)}
-.skin-uno .card .big em{display:block;font-style:normal;font-size:.55em;margin-top:2px}
-.skin-uno .card .ci{position:absolute;font-family:"Lilita One","Trebuchet MS",sans-serif;color:#fff;font-size:calc(var(--cw)*.2);line-height:1;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
-.skin-uno .card .tl{left:7%;top:5%}.skin-uno .card .br{right:7%;bottom:5%;transform:rotate(180deg)}
-.skin-uno .card.su-H{--c:#e8302a}.skin-uno .card.su-D{--c:#f58a1f}.skin-uno .card.su-C{--c:#2fa84f}.skin-uno .card.su-S{--c:#1f6fd1}
-.skin-uno .card.joker .face{background:conic-gradient(#e8302a 0 25%,#1f6fd1 0 50%,#2fa84f 0 75%,#ffcf2e 0)}
-.skin-uno .card.joker .big{color:#151515;font-size:calc(var(--cw)*.36)}
-.skin-uno .card.back .face{background:#151515}
-.skin-uno .card.back .oval{background:#e8302a}
-.skin-uno .card.back .big{color:#ffcf2e;font-size:calc(var(--cw)*.2);letter-spacing:.02em;text-shadow:1px 1px 0 #151515}
-.skin-uno .card.new{animation:deal2 .35s ease-out}
-.skin-uno .card.small{--cw:30px;height:43px}
-.skin-uno .card.small .ci{display:none}
-.skin-uno .card.small .big{font-size:13px}
-.skin-uno .minifan i{background:#151515;background-image:none;border:1.5px solid #fff;position:relative}
-.skin-uno .minifan i::after{content:"";position:absolute;inset:5px 3px;border-radius:50%;background:#e8302a;transform:rotate(-30deg)}
 
 /* ---------- Classic skin: corner-pub card table (baize under a lamp, walnut rail, brass, chalkboard scores) ---------- */
 .skin-classic{--wood:#4a2c18;--wood-lo:#2a170b;--brass:#d4a64e;--brass-lo:#8a6326;--cream:#f6e9cc;--baize:#1d5236;--baize-lo:#0c2a1a;--wine:#7d1f2b;--wine-lo:#4a0f17;--slate:#2b302d}
@@ -481,13 +432,11 @@ html .deck .card{position:absolute;left:0;top:0}
 .card.joker.joker .art svg,.card.joker.joker .art img{width:100%;height:100%;display:block}
 .skin-pixel .card.joker.joker .art{inset:13% 19%;box-shadow:0 0 0 2px #2b2d42}
 .skin-pixel .card.joker.joker .art img{image-rendering:pixelated;object-fit:fill}
-.skin-neon .card.joker.joker{--c:#ff6be4}
-.skin-neon .card.joker.joker .art{box-shadow:0 0 0 1.5px #ff2bd6,0 0 10px rgba(255,43,214,.6)}
+
 .skin-sketch .card.joker.joker .art{box-shadow:none;border:2px dashed #22305c;border-radius:6px 3px 7px 4px}
 .card.small.joker.joker .art{display:none}
 .card.small.joker.joker .idx .jw{display:none}
 .card.small.joker.joker .idx .js{display:block;font-size:14px;line-height:1}
-.skin-uno .card.joker .big em{font-size:.4em;letter-spacing:.02em}
 
 /* ---------- motion: flying cards and action bubbles ---------- */
 .flyer{position:fixed;left:0;top:0;z-index:15;pointer-events:none;will-change:transform}
@@ -536,7 +485,6 @@ html .deck .card{position:absolute;left:0;top:0}
 #b-ready[aria-pressed="true"]{border:2px solid #2fa84f}
 .skin-sketch .rdy{border:1.5px solid var(--line)}
 .skin-sketch .rdy.on{background:#9fe1a6;color:var(--ink)}
-.skin-neon .rdy.on{background:transparent;color:#3dff9a;box-shadow:0 0 0 1.5px #3dff9a,0 0 10px rgba(61,255,154,.5)}
 
 /* ---------- top bar icons, info pop-out, chat, round overview ---------- */
 .top{gap:6px}
@@ -574,11 +522,10 @@ html .deck .card{position:absolute;left:0;top:0}
 .ui-felt .bubble.say b{color:#ffcf2e}
 .skin-classic .bubble.say{--be:var(--brass);border-radius:8px}
 .skin-classic .bubble.say b{color:var(--brass)}
-.skin-neon .bubble.say{--be:#ff2bd6;box-shadow:0 0 12px rgba(255,43,214,.5)}
-.skin-neon .bubble.say b{color:#00e5ff}
+
 .skin-sketch .bubble.say{--be:var(--line);background:#fff}
 .skin-sketch .bubble.say b{color:var(--red)}
-.skin-pixel .bubble.say,html:not(.ui-felt):not(.skin-neon):not(.skin-sketch):not(.skin-classic) .bubble.say{border-radius:6px}
+.skin-pixel .bubble.say,html:not(.ui-felt):not(.skin-sketch):not(.skin-classic) .bubble.say{border-radius:6px}
 .skin-sketch #chatlayer{background:rgba(247,242,228,.7)}
 .skin-classic .chatlog,.skin-classic .reacts button{background:#1d110a}
 .ui-felt .chatlog,.ui-felt .reacts button{background:rgba(0,0,0,.3)}
@@ -699,8 +646,8 @@ html.compact:not(.skin-classic) .screen{padding-block:6px}
 .people{list-style:none;margin:6px 0 0;padding:0}.people li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0;border-top:1px solid var(--line)}
 .people li>span{flex:1;min-width:0;font-weight:700}.people .btn{padding:6px 10px;font-size:14px}.people .why{flex-basis:100%;gap:6px}
 .version a{color:inherit}
-html.four:not(.skin-uno) .card.su-D,html.four:not(.skin-uno) .card.su-D .idx,html.four:not(.skin-uno) .card.su-D .pips,html.four:not(.skin-uno) .card.su-D .court b{--c:#1b5fd0;color:#1b5fd0!important}
-html.four:not(.skin-uno) .card.su-C,html.four:not(.skin-uno) .card.su-C .idx,html.four:not(.skin-uno) .card.su-C .pips,html.four:not(.skin-uno) .card.su-C .court b{--c:#16823a;color:#16823a!important}
+html.four .card.su-D,html.four .card.su-D .idx,html.four .card.su-D .pips,html.four .card.su-D .court b{--c:#1b5fd0;color:#1b5fd0!important}
+html.four .card.su-C,html.four .card.su-C .idx,html.four .card.su-C .pips,html.four .card.su-C .court b{--c:#16823a;color:#16823a!important}
 html.bk-teal #b-deck,.opp[data-back=teal] .minifan{filter:hue-rotate(160deg)}
 html.bk-violet #b-deck,.opp[data-back=violet] .minifan{filter:hue-rotate(255deg) saturate(1.2)}
 html.bk-lime #b-deck,.opp[data-back=lime] .minifan{filter:hue-rotate(95deg) saturate(1.2)}
@@ -711,6 +658,43 @@ html.tb-ocean,html.tb-wine,html.tb-plum,html.tb-night{--tbl:transparent}
 html.tb-ocean{--tbl:#1f63b0}html.tb-wine{--tbl:#9c1f3a}html.tb-plum{--tbl:#6b2fa3}html.tb-night{--tbl:#3a4152}
 html.tb-ocean body::after,html.tb-wine body::after,html.tb-plum body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--tbl);mix-blend-mode:hue}
 html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--tbl);mix-blend-mode:multiply}
+
+/* your look: preview + swatches; locked options are grey but can still be previewed */
+.bkf-teal{filter:hue-rotate(160deg)}.bkf-violet{filter:hue-rotate(255deg) saturate(1.2)}.bkf-lime{filter:hue-rotate(95deg) saturate(1.2)}
+.bkf-mono{filter:grayscale(1) contrast(1.2)}.bkf-gold{filter:sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.05)}.bkf-rose{filter:hue-rotate(320deg) saturate(1.4)}
+.tint{position:absolute;inset:0;pointer-events:none;z-index:0}
+.lookprev>:not(.tint){position:relative;z-index:1}
+.tint.tbf-ocean,.tint.tbf-wine,.tint.tbf-plum{mix-blend-mode:hue}.tint.tbf-night{mix-blend-mode:multiply}
+.tint.tbf-ocean{background:#1f63b0}.tint.tbf-wine{background:#9c1f3a}.tint.tbf-plum{background:#6b2fa3}.tint.tbf-night{background:#3a4152}
+.lookprev{position:relative;isolation:isolate;overflow:hidden;height:170px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex-shrink:0}
+.lpcards{display:flex;justify-content:center;width:150px;height:96px;position:relative}
+.lpcards .card{position:absolute;width:64px;--cw:64px;top:0}
+.lpcards .card:nth-child(1){transform:translateX(-36px) rotate(-12deg)}.lpcards .card:nth-child(3){transform:translateX(36px) rotate(12deg)}
+.lpname{font-weight:800;font-size:18px;color:#fff;background:rgba(0,0,0,.45);padding:2px 12px;border-radius:99px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:74px;padding:8px 4px 6px;border-radius:10px;background:var(--panel-lo);border:2px solid transparent;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.sw[aria-pressed="true"]{border-color:var(--gold)}
+.sw.pv:not([aria-pressed="true"]){border-color:var(--line);border-style:dashed}
+.sw.locked>:not(.swl){filter:grayscale(1);opacity:.42}
+.swl{position:absolute;top:4px;right:4px;font-size:11px;font-weight:800;color:var(--ink-dim)}
+.swn{white-space:nowrap}
+.swback{display:block;width:40px}.swback .card{width:40px;--cw:40px;margin:0}
+.swtable{position:relative;isolation:isolate;overflow:hidden;display:block;width:52px;height:38px;border-radius:6px}
+.swname{display:flex;align-items:center;justify-content:center;width:52px;height:38px;border-radius:6px;background:rgba(0,0,0,.45);font-weight:800;font-size:18px;color:#fff}
+.nc.nc-red{color:#ff6b6b}.nc.nc-orange{color:#ffa94d}.nc.nc-green{color:#69db7c}.nc.nc-sky{color:#4dabf7}.nc.nc-violet{color:#b197fc}.nc.nc-pink{color:#f783ac}
+.skin-sketch .sheet .nc.nc-red,.skin-sketch .opp .nc.nc-red,.skin-sketch .plist .nc.nc-red{color:#c0392b}.skin-sketch .sheet .nc.nc-orange,.skin-sketch .opp .nc.nc-orange,.skin-sketch .plist .nc.nc-orange{color:#c25e00}
+.skin-sketch .sheet .nc.nc-green,.skin-sketch .opp .nc.nc-green,.skin-sketch .plist .nc.nc-green{color:#2b8a3e}.skin-sketch .sheet .nc.nc-sky,.skin-sketch .opp .nc.nc-sky,.skin-sketch .plist .nc.nc-sky{color:#1864ab}
+.skin-sketch .sheet .nc.nc-violet,.skin-sketch .opp .nc.nc-violet,.skin-sketch .plist .nc.nc-violet{color:#6741d9}.skin-sketch .sheet .nc.nc-pink,.skin-sketch .opp .nc.nc-pink,.skin-sketch .plist .nc.nc-pink{color:#c2255c}
+.skin-sketch .swname .nc,.skin-sketch .lpname .nc{filter:none}
+
+/* levels */
+.lvl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--ink-dim)}
+.lvl .lvn{font-weight:800;color:var(--ink);white-space:nowrap}
+.lvl .lvbar{flex:1;min-width:60px;height:8px;border-radius:99px;background:var(--panel-lo);border:1px solid var(--line);overflow:hidden}
+.lvl .lvbar i{display:block;height:100%;background:var(--gold)}
+.lvl .lvx{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lvl.big{font-size:15px;margin:2px 0 4px}.lvl.big .lvn{font-size:20px}.lvl.big .lvbar{height:12px}
+.lvt{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;font-size:11px;font-weight:800;line-height:16px;vertical-align:1px;background:var(--panel-lo);border:1px solid var(--line);color:var(--ink-dim)}
 </style>
 
 </head><body style="margin:0">
@@ -726,8 +710,8 @@ const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
 const VERSION='1.11.0';
 const DEVLOG=[
-  {v:'1.11.0',d:'03-12-2026',en:['Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs and table colours you unlock with achievements; other players see your card back','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
-                            nl:['Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten en tafelkleuren die je vrijspeelt met prestaties; anderen zien jouw achterkant','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
+  {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
+                            nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
   {v:'1.10.0',d:'17-11-2026',en:['Tabletop scorekeeper: play with real cards and let the app keep score and apply the rules','Card counter: tap the cards in a hand and it adds them up'],
                             nl:['Puntentelling aan tafel: speel met echte kaarten en laat de app de stand bijhouden en de regels toepassen','Kaartenteller: tik de kaarten in een hand aan en hij telt ze op']},
   {v:'1.9.0',d:'11-11-2026',en:['Match log: your last 5 online matches on your account screen','Steadier connection: a dropped connection at a table is noticed and restored by itself','Turn timer: when your time runs out, the game plays your turn as a Hard bot (it never calls Balls)','Three timeouts in a row and you are removed from the match; your cards go to the discard pile'],
@@ -787,6 +771,13 @@ const teamsOK = n => n>=4 && n%2===0;
 /* card backs: unlocked by the number of achievements; the server checks this before others see it */
 const BACKS=[['std',0],['teal',3],['violet',6],['lime',10],['mono',15],['gold',22],['rose',30]];
 const backOK=(b,n)=>BACKS.some(([k,need])=>k===b&&n>=need);
+/* name colours, unlocked the same way; gold stays for the dev */
+const NAMECOLS=[['std',0],['red',2],['orange',5],['green',8],['sky',12],['violet',18],['pink',25]];
+const ncOK=(c,n)=>NAMECOLS.some(([k,need])=>k===c&&n>=need);
+/* levels: level 1 to 2 takes 200 XP, and every level after that 100 more than the one before */
+function lvlInfo(xp){ let lv=1, need=200, rest=Math.max(0,Math.floor(xp||0)); while(rest>=need){ rest-=need; lv++; need=200+100*(lv-1); } return {lv,into:rest,need}; }
+/* XP for one online match on a Standard table */
+const XP={round:10,roundWin:25,call:15,finish:50,win:100,daily:50,ach:100};
 function assignTeams(s){ const on=deriveRules(s.rules).teams&&teamsOK(s.players.length), h=s.players.length/2; s.players.forEach((p,i)=>{ if(on) p.team=i%h; else delete p.team; }); }
 const sameTeam = (s,a,b) => { const A=s.players.find(p=>p.id===a), B=s.players.find(p=>p.id===b); return !!(A&&B&&A.team!=null&&A.team===B.team); };
 const partnerOf = (s,id) => { const A=s.players.find(p=>p.id===id); return A&&A.team!=null ? s.players.find(p=>p.id!==id&&p.team===A.team) : null; };
@@ -1112,7 +1103,6 @@ const SUITCACHE={};
 function suitSVG(s,cls=''){ const k=s+cls; return SUITCACHE[k]||(SUITCACHE[k]=sprite(SPR[s],{'#':'var(--c)','h':'rgba(255,255,255,.55)'},cls)); }
 const JOKER_PAL={
   def:[{bg1:'#3a6ea5',bg2:'#25476e',l:'#e5484d',r:'#2fb36d',m:'#f5c34b',o:'#2b2d42',face:'#fdf6e8'},{bg1:'#b33a46',bg2:'#7a1f2a',l:'#7d5bd6',r:'#f58a1f',m:'#f5c34b',o:'#2b2d42',face:'#fdf6e8'}],
-  neon:[{bg1:'#2a1066',bg2:'#12082e',l:'#ff2bd6',r:'#00e5ff',m:'#ffe600',o:'#07031a',face:'#f4f0ff'},{bg1:'#0b3f5c',bg2:'#081a33',l:'#00e5ff',r:'#ff2bd6',m:'#ffe600',o:'#07031a',face:'#f4f0ff'}],
   sketch:[{bg1:'#fdecb5',bg2:'#fffdf6',l:'#e0453a',r:'#2f6fd6',m:'#f6c453',o:'#22305c',face:'#ffffff'},{bg1:'#cfe0ff',bg2:'#fffdf6',l:'#2f6fd6',r:'#e0453a',m:'#f6c453',o:'#22305c',face:'#ffffff'}]
 };
 /* original jester: a tall portrait that fills the same framed panel the court cards use */
@@ -1166,17 +1156,9 @@ function buildPixelJokers(){
     }catch(e){ res(); }
   })));
 }
-function unoCard(c,cls,attrs){
-  if(c==='back') return `<div class="card back ${cls}" ${attrs}><div class="face"><div class="oval"><div class="big">BALLS</div></div></div></div>`;
-  const r=rank(c);
-  if(r==='X') return `<div class="card joker ${cls}" ${attrs}><div class="face"><span class="ci tl">★</span><div class="oval"><div class="big">★<em>JOKER</em></div></div><span class="ci br">★</span></div></div>`;
-  const s=suit(c);
-  return `<div class="card su-${s} ${cls}" ${attrs}><div class="face"><span class="ci tl">${r}</span><div class="oval"><div class="big">${r}<em>${SYM[s]}</em></div></div><span class="ci br">${r}</span></div></div>`;
-}
 function cardHTML(c,{cls='',attrs=''}={}){
-  if(skin==='uno') return unoCard(c,cls,attrs);
   if(c==='back') return `<div class="card back ${cls}" ${attrs}><div class="lattice"></div></div>`;
-  const r=rank(c), classic=['classic','neon','sketch'].includes(skin);
+  const r=rank(c), classic=['classic','sketch'].includes(skin);
   if(r==='X'){
     const n=+c.slice(2);
     const word='<b class="jw">J<br>O<br>K<br>E<br>R</b><b class="js">★</b>';
@@ -1292,11 +1274,12 @@ function splash(){ const d=document.createElement('div'); d.className='splash'; 
 /* ================= CONTROLLER ================= */
 let S=null, mode=null, me=null, myName=load('balls.name')||'', sel=new Set();
 let db=null, dbChecked=false, ref=null, unsub=null, busy=false, roomCode=null, loadTimer=null, lastSplash=null, botTimer=null, botKey=null;
-let skin=['pixel','classic','uno','neon','sketch'].includes(load('balls.skin'))?load('balls.skin'):'classic';
-function applySkin(){ const h=document.documentElement; h.classList.remove('skin-classic','skin-pixel','skin-uno','skin-neon','skin-sketch','ui-felt'); h.classList.add('skin-'+skin); if(skin==='classic'||skin==='uno') h.classList.add('ui-felt'); }
+/* Party and Neon were removed in 1.11: people who had them get Classic */
+let skin=['pixel','classic','sketch'].includes(load('balls.skin'))?load('balls.skin'):'classic';
+function applySkin(){ const h=document.documentElement; h.classList.remove('skin-classic','skin-pixel','skin-sketch','ui-felt'); h.classList.add('skin-'+skin); if(skin==='classic') h.classList.add('ui-felt'); }
 applySkin();
 /* look options that belong to you: four-colour suits, card back and table colour (unlocked with achievements) */
-let fourCol=load('balls.four')==='1', myBack=load('balls.back')||'std', myTable=load('balls.table')||'std', turnAlerts=load('balls.alerts')!=='0';
+let fourCol=load('balls.four')==='1', myBack=load('balls.back')||'std', myTable=load('balls.table')||'std', myNC=load('balls.nc')||'std', turnAlerts=load('balls.alerts')!=='0';
 const TABLES=[['std',0],['ocean',5],['wine',12],['plum',18],['night',26]];
 const achN=()=>acct?Object.keys(acct.ach||{}).length:0;
 const unlocked=(list,k)=>{ const e=list.find(x=>x[0]===k); return !!e&&achN()>=e[1]; };
@@ -1304,7 +1287,7 @@ function applyLook(){ const h=document.documentElement; h.classList.toggle('four
   for(const [k] of BACKS) h.classList.toggle('bk-'+k, k!=='std'&&k===myBack&&unlocked(BACKS,k));
   for(const [k] of TABLES) h.classList.toggle('tb-'+k, k!=='std'&&k===myTable&&unlocked(TABLES,k)); }
 let hc=false;
-function applyHC(){ document.documentElement.classList.toggle('hc',hc && skin!=='uno'); }
+function applyHC(){ document.documentElement.classList.toggle('hc',hc); }
 applyHC();
 let showSettings=false, showRules=false, showCreate=false;
 function localRules(){ try{ const r={...DEFAULT_RULES, ...(JSON.parse(load('balls.rules')||'{}')), pub:false};
@@ -1357,6 +1340,7 @@ const ACCT_ERR={
   name:()=>L('Names are 3–14 letters, numbers, _ or -.','Namen zijn 3–14 letters, cijfers, _ of -.'),
   pw:()=>L('Use a password of at least 8 characters.','Gebruik een wachtwoord van minstens 8 tekens.'),
   taken:()=>L('That name is already taken.','Die naam is al bezet.'),
+  badname:()=>L('That name isn\'t allowed. Pick another one.','Die naam mag niet. Kies een andere.'),
   login:()=>L('Wrong name or password.','Verkeerde naam of wachtwoord.'),
   locked:()=>L('Too many tries. Wait 5 minutes and try again.','Te vaak geprobeerd. Wacht 5 minuten en probeer het opnieuw.'),
   auth:()=>L('You were logged out. Log in again.','Je bent uitgelogd. Log opnieuw in.')
@@ -1416,7 +1400,7 @@ const ACH=[
 ];
 /* developer flair: gold name + DEV tag */
 const devTag=()=>`<span class="devtag" title="${L('Game developer','Maker van het spel')}">DEV</span>`;
-const nameHTML=p=>p&&p.dev?`<span class="devname">${esc(p.name)}</span>${devTag()}`:esc(p&&p.name||'');
+const nameHTML=p=>p&&p.dev?`<span class="devname">${esc(p.name)}</span>${devTag()}`:p&&p.nc?`<span class="nc nc-${esc(p.nc)}">${esc(p.name)}</span>`:esc(p&&p.name||'');
 const achName=id=>(ACH.find(a=>a[0]===id)||[id,id])[1];
 const achCount=u=>u&&u.ach?ACH.filter(a=>u.ach[a[0]]).length:0;
 /* match log: the last 5 online matches of an account */
@@ -1435,6 +1419,11 @@ const POKER=[['pair',L('Pair','Paar')],['twopair',L('Two pair','Twee paar')],['t
 const pokerCount=u=>u&&u.poker?POKER.filter(h=>u.poker[h[0]]).length:0;
 const streakTxt=u=>u&&u.streak>=2?L(` · streak ${u.streak}`,` · reeks ${u.streak}`):'';
 const recordLine=u=>L(`${u.wins} won · ${u.losses} lost · ${winPct(u)}`,`${u.wins} gewonnen · ${u.losses} verloren · ${winPct(u)}`)+streakTxt(u);
+/* level and progress to the next one */
+function levelHTML(xp,big=false){
+  const i=lvlInfo(xp||0), pct=Math.round(i.into/i.need*100);
+  return `<div class="lvl ${big?'big':''}"><span class="lvn">${L('Level','Level')} ${i.lv}</span><span class="lvbar" role="progressbar" aria-valuemin="0" aria-valuemax="${i.need}" aria-valuenow="${i.into}" aria-label="${L('XP to the next level','XP tot het volgende level')}"><i style="width:${pct}%"></i></span><span class="lvx">${i.into} / ${i.need} XP</span></div>${big?`<p class="note">${L('XP comes from online Standard tables (bots count too): 10 per round, 25 per round won, 15 per good Balls call, 50 for finishing, 100 for winning, 50 for the daily deal and 100 per achievement.','XP krijg je aan online standaardtafels (ook met bots): 10 per ronde, 25 per gewonnen ronde, 15 per goede Balzak, 50 voor uitspelen, 100 voor winnen, 50 voor de deal van de dag en 100 per prestatie.')}</p>`:''}`;
+}
 /* how you play, from Standard tables: kept by the server for your account */
 function playStatsHTML(st){
   st=st||{}; if(!st.rounds&&!st.calls) return '';
@@ -1444,7 +1433,7 @@ function playStatsHTML(st){
     st.calls?[L('Average hand when you call','Gemiddelde hand als je roept'),(st.callSum/st.calls).toFixed(1)]:null,
     st.calls?[L('False Balls','Valse Balzak'),L(`${st.falseB||0} of ${st.calls} calls`,`${st.falseB||0} van ${st.calls} keer`)]:null,
     st.rounds?[L('Rounds won','Rondes gewonnen'),L(`${st.rw||0} of ${st.rounds}`,`${st.rw||0} van ${st.rounds}`)]:null,
-    fav?[L('You throw most','Je gooit het vaakst'),`${RN[fav[0]]||fav[0]+'s'} (${fav[1]})`]:null,
+    fav?[L('You throw most','Je gooit het vaakst'),RN[fav[0]]?`${RN[fav[0]]} (${fav[1]}×)`:`${fav[0]}${L('s','')} (${fav[1]}×)`]:null,
   ].filter(Boolean);
   return `<h4 class="achh">${L('How you play','Hoe je speelt')} <small>${L('Standard tables','standaardtafels')}</small></h4><ul class="statlist">${rows.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
 }
@@ -1452,7 +1441,7 @@ function renderAcctSheet(){
   const busy=acctBusy?'disabled':'';
   layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet acctsheet" role="dialog" aria-label="${L('Account','Account')}">
     <h3>${L('Account','Account')}</h3>
-    ${acct?`
+    ${acct?`${levelHTML(acct.xp,true)}
       <div class="stiles">
         <div class="stile"><b>${acct.wins}</b><span>${L('Won','Gewonnen')}</span></div>
         <div class="stile"><b>${acct.losses}</b><span>${L('Lost','Verloren')}</span></div>
@@ -1529,6 +1518,7 @@ function serverOpen(code,{create=false,tableMode='custom',daily=false}={}){
         const hello={t:'hello',id:me,secret:mySecret,name:(acct?acct.name:myName).trim().slice(0,14),lang};
         if(acctToken) hello.token=acctToken;
         if(myBack!=='std'&&unlocked(BACKS,myBack)) hello.back=myBack;
+        if(myNC!=='std'&&unlocked(NAMECOLS,myNC)) hello.nc=myNC;
         if(create&&first&&daily){ Object.assign(hello,{create:true,daily:true}); }
         else if(create&&first){ const std=tableMode==='standard', r=std?standardize(localRules()):localRules(); Object.assign(hello,{create:true,mode:std?'standard':'custom',rules:r,sum:std?L('Standard table','Standaardtafel'):rulesSum(r)}); }
         ws.send(JSON.stringify(hello));
@@ -1552,7 +1542,7 @@ function serverOpen(code,{create=false,tableMode='custom',daily=false}={}){
         else if(m.t==='ach'&&m.user){ acct=m.user; applyLook();
           const msgs=[...(m.poker||[]).map(k=>'♠ '+L('New poker hand: ','Nieuwe pokerhand: ')+((POKER.find(h=>h[0]===k)||[k,k])[1])+` (${pokerCount(acct)}/9)`),...(m.ids||[]).map(a=>'★ '+L('Achievement: ','Prestatie: ')+achName(a))];
           msgs.forEach((t,i)=>setTimeout(()=>toast(t),400+i*2200)); }
-        else if(m.t==='record'&&m.user){ acct=m.user; applyLook(); (m.fresh||[]).forEach((a,i)=>setTimeout(()=>toast('★ '+L('Achievement: ','Prestatie: ')+achName(a)),5000+i*2200)); if(m.counted!==false) setTimeout(()=>toast(m.win?L(`+1 win · ${recordLine(acct)}`,`+1 gewonnen · ${recordLine(acct)}`):L(`Counted as a loss · ${recordLine(acct)}`,`Telt als verlies · ${recordLine(acct)}`)),2500); }
+        else if(m.t==='record'&&m.user){ acct=m.user; applyLook(); if(m.user.gained) setTimeout(()=>toast(L(`+${m.user.gained} XP`,`+${m.user.gained} XP`)+(m.user.lvUp?L(`, level ${m.user.lvUp}!`,`, level ${m.user.lvUp}!`):'')),2400); (m.fresh||[]).forEach((a,i)=>setTimeout(()=>toast('★ '+L('Achievement: ','Prestatie: ')+achName(a)),5000+i*2200)); if(m.counted!==false) setTimeout(()=>toast(m.win?L(`+1 win · ${recordLine(acct)}`,`+1 gewonnen · ${recordLine(acct)}`):L(`Counted as a loss · ${recordLine(acct)}`,`Telt als verlies · ${recordLine(acct)}`)),2500); }
       };
       ws.onclose=()=>{
         if(ws!==sock) return;
@@ -2053,7 +2043,7 @@ function renderDevSheet(){
     const form=e?`<div class="deved">
       <h4 class="achh">${e.dev?'<span class="devname">'+esc(e.name)+'</span>':esc(e.name)} <small>${esc(e.role)} · since ${new Date(e.since).toLocaleDateString()}</small></h4>
       <h4 class="achh">Save data</h4>
-      <div class="devnums">${['wins','losses','played','streak','best'].map(k=>`<label>${k}<input class="txt" type="number" min="0" id="dv-${k}" value="${e[k]||0}"></label>`).join('')}</div>
+      <div class="devnums">${['wins','losses','played','streak','best','xp'].map(k=>`<label>${k}<input class="txt" type="number" min="0" id="dv-${k}" value="${e[k]||0}"></label>`).join('')}</div>
       <h4 class="achh">Poker hands <small>${POKER.filter(h=>e.poker&&e.poker[h[0]]).length}/9</small></h4>
       <div class="devchecks">${POKER.map(([k,n])=>`<label><input type="checkbox" data-dvpoker="${k}" ${e.poker&&e.poker[k]?'checked':''}> ${n}</label>`).join('')}</div>
       <div class="row"><button class="btn grow" id="dv-save" ${devBusy?'disabled':''}>Save numbers and poker hands</button></div>
@@ -2096,7 +2086,7 @@ function renderDevSheet(){
       });
       $('#dv-save').onclick=async()=>{
         const patch={poker:{}};
-        for(const k of ['wins','losses','played','streak','best']) patch[k]=Number($('#dv-'+k).value)||0;
+        for(const k of ['wins','losses','played','streak','best','xp']) patch[k]=Number($('#dv-'+k).value)||0;
         layer.querySelectorAll('[data-dvpoker]').forEach(c=>{ if(c.checked) patch.poker[c.dataset.dvpoker]=1; });
         devBusy=true; render(); const r=await devApi('save',{name:devEdit.name,patch}); devBusy=false;
         if(r.ok){ devEdit=r.user; devMsg='Saved.'; if(acct&&acct.name.toLowerCase()===r.user.name.toLowerCase()) refreshAcct(); } else devMsg=r.err;
@@ -2189,7 +2179,7 @@ function renderInner(){
   if(!mode||!S||S.phase==='lobby') clearFit();
   layer.innerHTML='';
   useRules(S);
-  if(!mode){ renderHome(); if(showRules) renderRulesSheet(); else if(showDaily) renderDailySheet(); else if(showAcct) renderAcctSheet(); else if(showCreate) renderCreateSheet(); else if(showDev) renderDevSheet(); return; }
+  if(!mode){ renderHome(); if(showLook) renderLookSheet(); else if(showRules) renderRulesSheet(); else if(showDaily) renderDailySheet(); else if(showAcct) renderAcctSheet(); else if(showCreate) renderCreateSheet(); else if(showDev) renderDevSheet(); return; }
   if(mode==='tabletop') return renderTabletop();
   if(mode==='online' && !S) { app.innerHTML=`<div class="screen home"><div class="logo ${lang}">${L('BALLS!','BALZAKKEN!')}</div><p class="tag">${L('Sitting down at table','Aanschuiven bij tafel')} ${esc(roomCode)}…</p><button class="btn ghost" id="b-leave">${L('Back','Terug')}</button></div>`; $('#b-leave').onclick=()=>leaveTable(); return; }
   if(S.phase==='lobby') return renderLobby();
@@ -2199,6 +2189,7 @@ function renderInner(){
   if(S.phase==='reveal'||S.phase==='over') renderResult();
   else if(showScores) renderScores();
   else if(showSettings) renderSettings();
+  else if(showLook) renderLookSheet();
 }
 
 const HOWTO_EN=`      <h4>Goal</h4>
@@ -2268,7 +2259,7 @@ function renderHome(){
     <p class="tag">${L('Get your hand to 5 or less, hold it a turn, and call it before anyone else does.','Krijg je hand op 5 of minder, houd hem een beurt vast en roep het voordat een ander het doet.')}</p>
     <div class="panel">
       <label class="lbl" for="in-name">${L('Your name','Jouw naam')}</label>
-      ${acct?`<div class="acctrow"><div><b>${acct.dev?`<span class="devname">${esc(acct.name)}</span>${devTag()}`:esc(acct.name)}</b><span class="note">${recordLine(acct)} · ★ ${achCount(acct)}/${ACH.length}</span></div><button class="btn ghost" id="b-acct">${L('Account','Account')}</button></div>`:
+      ${acct?`<div class="acctrow"><div><b>${acct.dev?`<span class="devname">${esc(acct.name)}</span>${devTag()}`:esc(acct.name)}</b><span class="note">${recordLine(acct)} · ★ ${achCount(acct)}/${ACH.length}</span>${levelHTML(acct.xp)}</div><button class="btn ghost" id="b-acct">${L('Account','Account')}</button></div>`:
       `<input class="txt" id="in-name" maxlength="14" placeholder="${L('Your nickname here…','Jouw bijnaam hier…')}" value="${esc(myName)}" autocomplete="nickname">
       ${serverMode?`<div class="row acctrow"><span class="note">${L('Want to keep a win/loss record?','Wil je je winst en verlies bijhouden?')}</span><button class="btn ghost" id="b-acct">${L('Log in','Inloggen')}</button></div>`:''}`}
       ${homeErr?`<p class="err" role="alert">${esc(homeErr)}</p>`:''}
@@ -2334,7 +2325,7 @@ function renderLobby(){
     </div>
     <div class="panel">
       <h2>${L('Players','Spelers')} ${S.players.length}/${RULES.maxPlayers}</h2>
-      <ul class="plist">${S.players.map(p=>`<li><span class="av" style="background:${avColor(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</span><span>${nameHTML(p)}${p.acct?`<span class="vf" title="${L('Logged in','Ingelogd')}" aria-label="${L('logged in','ingelogd')}">✓</span>`:''}${youTag(p)}${p.bot?' · bot':''}${p.id===S.host?' · host':''}</span>${p.bot?(isHost?`<select class="lvlsel" data-botlvl="${esc(p.id)}" aria-label="${L('Difficulty for','Moeilijkheid voor')} ${esc(p.name)}">${BOT_LEVELS.map(v=>`<option value="${v}" ${lvlOf(S,p)===v?'selected':''}>${lvlName(v)}</option>`).join('')}</select>`:`<span class="rdy lvl">${lvlName(lvlOf(S,p))}</span>`):p.id===S.host?'':`<span class="rdy ${isReady(S,p)?'on':''}">${isReady(S,p)?L('Ready','Klaar'):L('Not ready','Niet klaar')}</span>`}${isHost&&p.id!==me?`<button class="x" data-kick="${esc(p.id)}">${L('Remove','Verwijderen')}</button>`:''}</li>`).join('')}</ul>
+      <ul class="plist">${S.players.map(p=>`<li><span class="av" style="background:${avColor(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</span><span>${nameHTML(p)}${lvTag(p)}${p.acct?`<span class="vf" title="${L('Logged in','Ingelogd')}" aria-label="${L('logged in','ingelogd')}">✓</span>`:''}${youTag(p)}${p.bot?' · bot':''}${p.id===S.host?' · host':''}</span>${p.bot?(isHost?`<select class="lvlsel" data-botlvl="${esc(p.id)}" aria-label="${L('Difficulty for','Moeilijkheid voor')} ${esc(p.name)}">${BOT_LEVELS.map(v=>`<option value="${v}" ${lvlOf(S,p)===v?'selected':''}>${lvlName(v)}</option>`).join('')}</select>`:`<span class="rdy lvl">${lvlName(lvlOf(S,p))}</span>`):p.id===S.host?'':`<span class="rdy ${isReady(S,p)?'on':''}">${isReady(S,p)?L('Ready','Klaar'):L('Not ready','Niet klaar')}</span>`}${isHost&&p.id!==me?`<button class="x" data-kick="${esc(p.id)}">${L('Remove','Verwijderen')}</button>`:''}</li>`).join('')}</ul>
       ${isHost?`<div class="row"><button class="btn ghost grow" id="b-bot" ${S.players.length>=RULES.maxPlayers?'disabled':''}>${L('Add bot','Bot toevoegen')}</button><button class="btn grow" id="b-start" ${S.players.length<2||nr.length?'disabled':''}>${L('Start game','Spel starten')}</button></div>
       <p class="note">${S.players.length<2?L('Add a bot or wait for a friend to join.','Voeg een bot toe of wacht tot er een vriend meedoet.'):nr.length?L(`Waiting for ${nr.map(p=>esc(p.name)).join(', ')} to ready up. You can remove someone who left.`,`Wachten tot ${nr.map(p=>esc(p.name)).join(', ')} klaar is. Je kunt iemand die weg is verwijderen.`):L('Everyone is ready.','Iedereen is klaar.')}</p>`
       :`<button class="btn ${meReady?'ghost':''}" id="b-ready" aria-pressed="${meReady}">${meReady?L('Ready ✓ · tap to cancel','Klaar ✓ · tik om te annuleren'):L('Ready up','Ik ben klaar')}</button>
@@ -2413,7 +2404,7 @@ function renderGame(){
       const n=(S.hands[p.id]||[]).length;
       return `<div class="opp ${p.id===cur.id&&S.phase==='play'?'turn':''} ${p.out?'out':''}" data-pid="${esc(p.id)}" ${p.back?`data-back="${esc(p.back)}"`:''}>
         <span class="av" style="background:${avColor(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</span>
-        <span class="nm">${nameHTML(p)}</span>${p.team!=null?`<span class="tm ${sameTeam(S,me,p.id)?'mine':''}">${sameTeam(S,me,p.id)?L('Partner','Partner'):teamName(p.team)}</span>`:''}
+        <span class="nm">${nameHTML(p)}${lvTag(p)}</span>${p.team!=null?`<span class="tm ${sameTeam(S,me,p.id)?'mine':''}">${sameTeam(S,me,p.id)?L('Partner','Partner'):teamName(p.team)}</span>`:''}
         <div class="minifan" aria-label="${n} ${L('cards','kaarten')}">${p.out?'':'<i></i>'.repeat(Math.min(n,5))+(n>5?`<em class="mfn">+${n-5}</em>`:'')}</div>
         <span class="cnt">${p.out?'':n+L(' cards',' kaarten')}</span>
         <span class="sc">${p.out?L('out','uit'):p.score+L(' pts',' pnt')}</span>${rankBadge(S,p.id)}
@@ -2519,6 +2510,7 @@ function wireRulesForm(root,base,onChange){
   /* quick game is a shortcut for "out at 51" */
   const q=root.querySelector('#ru-quick'); if(q) q.onchange=()=>{ const el=root.querySelector('#ru-elimAt'); const r=readRulesForm(root,base); r.elimAt=q.checked?51:101; if(el) el.value=String(r.elimAt); onChange(r); };
 }
+const lvTag=p=>p&&p.lv?`<span class="lvt" title="${L('Level','Level')} ${p.lv}">${p.lv}</span>`:'';
 const teamName=t=>L('Team ','Team ')+'ABCD'[t];
 const youTag=p=>p.id===me&&p.name!==L('You','Jij')?L(' (you)',' (jij)'):'';
 const lvlName=v=>({easy:L('Easy','Makkelijk'),normal:L('Normal','Normaal'),hard:L('Hard','Moeilijk')})[v]||v;
@@ -2657,7 +2649,7 @@ function wirePeople(el){
 function refreshPeople(){ const el=document.getElementById('people'); if(el){ el.innerHTML=peopleHTML(); wirePeople(el); } }
 function chatLogHTML(){
   if(!chatLog.filter(m=>!isMuted(m.n)).length) return `<p class="empty">${L('No messages yet. Say hi, or tap a reaction.','Nog geen berichten. Zeg hoi, of tik op een reactie.')}</p>`;
-  return chatLog.filter(m=>!isMuted(m.n)).map(m=>`<div class="${m.id===me?'me':''}"><b${m.dev?' class="devname"':''}>${esc(m.n||L('Someone','Iemand'))}${m.dev?devTag():''}:</b> ${esc(m.t)}</div>`).join('');
+  return chatLog.filter(m=>!isMuted(m.n)).map(m=>`<div class="${m.id===me?'me':''}"><b class="${m.dev?'devname':m.nc?'nc nc-'+esc(m.nc):''}">${esc(m.n||L('Someone','Iemand'))}${m.dev?devTag():''}:</b> ${esc(m.t)}</div>`).join('');
 }
 function refreshChatLog(){ const el=document.getElementById('chatlog'); if(el){ el.innerHTML=chatLogHTML(); el.scrollTop=el.scrollHeight; } }
 function onChatMsg(m,live){
@@ -2665,7 +2657,7 @@ function onChatMsg(m,live){
   if(m.id!==me&&isMuted(m.n)) return;
   const text=m.t.slice(0,140), open=!!document.getElementById('chatlayer');
   if(m.k==='r'){ if(live && REACTS.includes(text)) bubble(text,seatRect(m.id),'react'); return; }
-  chatLog.push({id:m.id,n:String(m.n||'').slice(0,14),t:text,dev:!!m.dev}); if(chatLog.length>60) chatLog.shift();
+  chatLog.push({id:m.id,n:String(m.n||'').slice(0,14),t:text,dev:!!m.dev,nc:typeof m.nc==='string'?m.nc:null}); if(chatLog.length>60) chatLog.shift();
   if(open) refreshChatLog();
   if(live && m.id!==me){ SFX.chat(); if(!open){ chatUnread++; updateChatBadge(); }
     bubble({n:m.n||L('Someone','Iemand'),t:text.length>80?text.slice(0,80)+'…':text},seatRect(m.id),'say',3000); }
@@ -2764,14 +2756,58 @@ try{ document.fonts.ready.then(()=>{ if(S&&mode&&S.phase!=='lobby'){ fitKey=null
 function settingsHTML(){
   const sb=(attr,v,on,txt)=>`<button ${attr}="${v}" aria-pressed="${on}" style="width:auto;padding:0 12px">${txt}</button>`;
   return `<div class="row" style="justify-content:space-between"><span>${L('Language','Taal')}</span><div class="seg" role="group" aria-label="${L('Language','Taal')}">${sb('data-lang','en',lang==='en','English')}${sb('data-lang','nl',lang==='nl','Nederlands')}</div></div>
-  <div class="row" style="justify-content:space-between;align-items:flex-start"><span style="padding-top:8px">${L('Theme','Thema')}</span><div class="seg wrap" role="group" aria-label="${L('Theme','Thema')}">${sb('data-skin','pixel',skin==='pixel',L('Pixelated','Pixel'))}${sb('data-skin','classic',skin==='classic',L('Classic','Klassiek'))}${sb('data-skin','uno',skin==='uno',L('Party','Feest'))}${sb('data-skin','neon',skin==='neon','Neon')}${sb('data-skin','sketch',skin==='sketch',L('Sketch','Schets'))}</div></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-start"><span style="padding-top:8px">${L('Theme','Thema')}</span><div class="seg wrap" role="group" aria-label="${L('Theme','Thema')}">${sb('data-skin','pixel',skin==='pixel',L('Pixelated','Pixel'))}${sb('data-skin','classic',skin==='classic',L('Classic','Klassiek'))}${sb('data-skin','sketch',skin==='sketch',L('Sketch','Schets'))}</div></div>
   <div class="row" style="justify-content:space-between"><span>${L('Sounds','Geluid')}</span><div class="seg" role="group" aria-label="${L('Sounds','Geluid')}">${sb('data-sfx','0',!sfxOn,L('Off','Uit'))}${sb('data-sfx','1',sfxOn,L('On','Aan'))}</div></div>
   <div class="row" style="justify-content:space-between"><span>${L('Your turn alert','Melding als je aan de beurt bent')}</span><div class="seg" role="group" aria-label="${L('Your turn alert','Beurtmelding')}">${sb('data-alert','0',!turnAlerts,L('Off','Uit'))}${sb('data-alert','1',turnAlerts,L('On','Aan'))}</div></div>
   <div class="row" style="justify-content:space-between"><span>${L('Suit colours','Kleuren')}</span><div class="seg" role="group" aria-label="${L('Suit colours','Kleuren')}">${sb('data-four','0',!fourCol,L('Two','Twee'))}${sb('data-four','1',fourCol,L('Four','Vier'))}</div></div>
-  ${lookPick(L('Card back','Achterkant'),'data-back',BACKS,myBack,{std:L('Standard','Standaard'),teal:L('Teal','Blauwgroen'),violet:L('Violet','Violet'),lime:L('Lime','Limoen'),mono:L('Black','Zwart'),gold:L('Gold','Goud'),rose:L('Rose','Roze')})}
-  ${lookPick(L('Table','Tafel'),'data-table',TABLES,myTable,{std:L('Standard','Standaard'),ocean:L('Ocean','Oceaan'),wine:L('Wine','Wijn'),plum:L('Plum','Pruim'),night:L('Night','Nacht')})}
-  <p class="note">${acct?L(`Card backs and tables unlock with achievements (you have ${achN()}). Other players see your card back.`,`Achterkanten en tafels komen vrij met prestaties (je hebt er ${achN()}). Andere spelers zien jouw achterkant.`):L('Card backs and tables unlock with achievements. Log in to earn them.','Achterkanten en tafels komen vrij met prestaties. Log in om ze te verdienen.')}</p>
+  <div class="row" style="justify-content:space-between"><span>${L('Your look','Jouw uiterlijk')}</span><button class="btn ghost" id="b-look-open">${L('Card back, table, name colour','Achterkant, tafel, naamkleur')}</button></div>
   <div class="row" style="justify-content:center;gap:6px">${['S-A','H-K','C-7','D-10'].map(c=>cardHTML(c,{cls:'small'})).join('')}</div>`;
+}
+
+/* ---- your look: card back, table colour and name colour, with a preview. Locked ones can be previewed, not picked ---- */
+let showLook=false, lookPv=null;
+const LOOK_NAMES=()=>({
+  back:{std:L('Standard','Standaard'),teal:L('Teal','Blauwgroen'),violet:L('Violet','Violet'),lime:L('Lime','Limoen'),mono:L('Black','Zwart'),gold:L('Gold','Goud'),rose:L('Rose','Roze')},
+  table:{std:L('Standard','Standaard'),ocean:L('Ocean','Oceaan'),wine:L('Wine','Wijn'),plum:L('Plum','Pruim'),night:L('Night','Nacht')},
+  nc:{std:L('Standard','Standaard'),red:L('Red','Rood'),orange:L('Orange','Oranje'),green:L('Green','Groen'),sky:L('Sky','Hemelsblauw'),violet:L('Violet','Violet'),pink:L('Pink','Roze')}});
+function renderLookSheet(){
+  const pv=lookPv||(lookPv={back:myBack,table:myTable,nc:myNC}), N=LOOK_NAMES(), have=achN();
+  const me_=(acct?acct.name:myName)||L('You','Jij');
+  const need=(list,k)=>(list.find(x=>x[0]===k)||[0,0])[1];
+  const lockedPv=[['back',BACKS],['table',TABLES],['nc',NAMECOLS]].map(([k,list])=>need(list,pv[k])>have?[k,need(list,pv[k])]:null).filter(Boolean);
+  const sw=(kind,list,inner)=>`<div class="swatches" role="group" aria-label="${kind}">${list.map(([k,n])=>{ const lock=n>have, cur=(kind==='back'?myBack:kind==='table'?myTable:myNC)===k;
+    return `<button class="sw ${lock?'locked':''} ${pv[kind]===k?'pv':''}" data-lk="${kind}" data-lv="${k}" aria-pressed="${cur&&!lock}" aria-label="${N[kind][k]}${lock?', '+L(`locked, ${n} achievements`,`op slot, ${n} prestaties`):''}">${inner(k)}<span class="swn">${N[kind][k]}</span>${lock?`<span class="swl">★ ${n}</span>`:''}</button>`; }).join('')}</div>`;
+  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet looksheet" role="dialog" aria-label="${L('Your look','Jouw uiterlijk')}">
+    <h3>${L('Your look','Jouw uiterlijk')}</h3>
+    <div class="lookprev" id="lookprev"><div class="tint ${pv.table!=='std'?'tbf-'+pv.table:''}"></div>
+      <div class="lpcards ${pv.back!=='std'?'bkf-'+pv.back:''}">${cardHTML('back')}${cardHTML('back')}${cardHTML('back')}</div>
+      <div class="lpname"><span class="${pv.nc!=='std'?'nc nc-'+pv.nc:''}">${esc(me_)}</span></div>
+    </div>
+    <p class="note lookmsg">${lockedPv.length?L(`Preview only: unlocks at ${Math.max(...lockedPv.map(x=>x[1]))} achievements. You have ${have}.`,`Alleen een voorbeeld: komt vrij bij ${Math.max(...lockedPv.map(x=>x[1]))} prestaties. Je hebt er ${have}.`):acct?L(`Other players see your card back and name colour. You have ${have} achievements.`,`Andere spelers zien jouw achterkant en naamkleur. Je hebt ${have} prestaties.`):L('Log in and earn achievements to unlock these.','Log in en haal prestaties om deze vrij te spelen.')}</p>
+    <h4 class="sec">${L('Card back','Achterkant')}</h4>
+    ${sw('back',BACKS,k=>`<span class="swback ${k!=='std'?'bkf-'+k:''}">${cardHTML('back',{cls:'small'})}</span>`)}
+    <h4 class="sec">${L('Table','Tafel')}</h4>
+    ${sw('table',TABLES,k=>`<span class="swtable"><span class="tint ${k!=='std'?'tbf-'+k:''}"></span></span>`)}
+    <h4 class="sec">${L('Name colour','Naamkleur')}</h4>
+    ${sw('nc',NAMECOLS,k=>`<span class="swname"><span class="${k!=='std'?'nc nc-'+k:''}">Aa</span></span>`)}
+    <button class="btn" id="lk-done">${L('Done','Klaar')}</button>
+  </div></div>`;
+  /* the preview uses this theme's own table background */
+  const bs=getComputedStyle(document.body), hs=getComputedStyle(document.documentElement);
+  const bg=(bs.backgroundImage!=='none'||bs.backgroundColor!=='rgba(0, 0, 0, 0)')?bs:hs;
+  for(const el of layer.querySelectorAll('.lookprev,.swtable')){ el.style.backgroundColor=bg.backgroundColor; el.style.backgroundImage=bg.backgroundImage; el.style.backgroundSize='cover'; el.style.backgroundPosition='center'; }
+  const close=()=>{ showLook=false; lookPv=null; render(); };
+  $('#lk-done').onclick=close; $('#ov').onclick=e=>{ if(e.target.id==='ov') close(); };
+  layer.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{
+    const kind=b.dataset.lk, v=b.dataset.lv, list=kind==='back'?BACKS:kind==='table'?TABLES:NAMECOLS;
+    pv[kind]=v;
+    if(unlocked(list,v)||v==='std'){
+      if(kind==='back'){ myBack=v; store('balls.back',v); } else if(kind==='table'){ myTable=v; store('balls.table',v); } else { myNC=v; store('balls.nc',v); }
+      applyLook();
+      if(mode==='online'&&S&&serverMode) act(null,{a:'look',back:unlocked(BACKS,myBack)?myBack:'std',nc:unlocked(NAMECOLS,myNC)?myNC:'std'});
+    }
+    renderLookSheet();
+  });
 }
 function lookPick(label,attr,list,cur,names){
   return `<div class="row" style="justify-content:space-between;align-items:flex-start"><span style="padding-top:8px">${label}</span><div class="seg wrap" role="group" aria-label="${label}">${list.map(([k,need])=>{ const ok=achN()>=need;
@@ -2780,8 +2816,7 @@ function lookPick(label,attr,list,cur,names){
 function wireSettings(root){
   root.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{ turnAlerts=b.dataset.alert==='1'; store('balls.alerts',turnAlerts?'1':'0'); render(); });
   root.querySelectorAll('[data-four]').forEach(b=>b.onclick=()=>{ fourCol=b.dataset.four==='1'; store('balls.four',fourCol?'1':'0'); applyLook(); render(); });
-  root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{ myBack=b.dataset.back; store('balls.back',myBack); applyLook(); render(); });
-  root.querySelectorAll('[data-table]').forEach(b=>b.onclick=()=>{ myTable=b.dataset.table; store('balls.table',myTable); applyLook(); render(); });
+  const lo=root.querySelector('#b-look-open'); if(lo) lo.onclick=()=>{ showLook=true; lookPv={back:myBack,table:myTable,nc:myNC}; showSettings=false; render(); };
   root.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; store('balls.lang',lang); applyLang();
     if(mode==='local'&&S&&!myName){ const p=S.players.find(x=>x.id==='me'); if(p) p.name=L('You','Jij'); }
     render(); });
