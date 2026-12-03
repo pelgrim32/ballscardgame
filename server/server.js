@@ -273,7 +273,7 @@ export class Accounts {
         u.salt=b64u(crypto.getRandomValues(new Uint8Array(16))); u.hash=await pwHash(b.next,u.salt);
         await st.put(keyOf(u.name),u); return out({ok:true});
       }
-      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev',ach:Object.keys(u.ach||{}).length,xp:xpOf(u)}):no('auth',401); }
+      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev',ach:Object.keys(u.ach||{}).length,xp:xpOf(u),poker:Object.keys(u.poker||{})}):no('auth',401); }
       /* ---- daily deal: one secret seed per day, one go per account ---- */
       case 'daily-seed': {
         const day=dayKey(), d=await dailyDay(st,day);
@@ -326,11 +326,12 @@ export class Accounts {
         const u=await st.get(keyOf(b.name)); if(!u||u.uid!==b.uid) return out({fresh:[]});
         const ids=(Array.isArray(b.ids)?b.ids:[]).slice(0,40); let changed=false;
         u.poker=u.poker||{};
-        for(const h of (Array.isArray(b.poker)?b.poker:[])) if(POKER.includes(h)&&!u.poker[h]){ u.poker[h]=Date.now(); changed=true; }
+        const freshPoker=[];
+        for(const h of (Array.isArray(b.poker)?b.poker:[])) if(POKER.includes(h)&&!u.poker[h]){ u.poker[h]=Date.now(); changed=true; freshPoker.push(h); }
         if(POKER.every(h=>u.poker[h])) ids.push('poker');
         const fresh=grant(u,ids);
         if(fresh.length||changed) await st.put(keyOf(u.name),u);
-        return out({fresh,user:pub(u)});
+        return out({fresh,freshPoker,user:pub(u)});
       }
       case 'result': {
         const done={}, fresh={};
@@ -476,7 +477,7 @@ export class Table {
     }
     this.sec[id]=secret; delete this.meta.away[id]; if(p.left){ delete p.left; }
     this.meta.acct=this.meta.acct||{};
-    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name,ach:account.ach||0}; p.name=account.name; p.acct=true; p.lv=lvlInfo(account.xp||0).lv; if(account.dev) p.dev=true; else delete p.dev; if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),account.ach||0)) p.nc=String(m.nc); else delete p.nc; } }
+    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name,ach:account.ach||0,poker:Array.isArray(account.poker)?account.poker:[]}; p.name=account.name; p.acct=true; p.lv=lvlInfo(account.xp||0).lv; if(account.dev) p.dev=true; else delete p.dev; if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),account.ach||0)) p.nc=String(m.nc); else delete p.nc; } }
     else if(s.phase==='lobby'){ delete this.meta.acct[id]; delete p.acct; delete p.dev; delete p.lv; }
     ws.serializeAttachment({id,lang:m.lang==='nl'?'nl':'en'});
     await this.save();
@@ -584,6 +585,7 @@ export class Table {
       if(!this.achOn(pid)) continue;
       const k=pokerHand(h); if(!k) continue;
       const mine=seen[pid]=seen[pid]||[]; if(mine.includes(k)) continue;
+      const owned=((this.meta.acct||{})[pid]||{}).poker||[]; if(owned.includes(k)){ mine.push(k); continue; }
       mine.push(k); ((this.pokerPend=this.pokerPend||{})[pid]=this.pokerPend[pid]||new Set()).add(k);
     }
   }
@@ -646,8 +648,11 @@ export class Table {
       const a=(this.meta.acct||{})[pid], set=pend[pid]||new Set(), pk=pp[pid]||new Set(); if(!a||(!set.size&&!pk.size)) continue;
       try{
         const r=await this.acctStub().fetch('https://acct/achieve',{method:'POST',body:JSON.stringify({uid:a.uid,name:a.name,ids:[...set],poker:[...pk]})});
-        const {fresh,user}=await r.json();
-        for(const w of this.sockets()) if(this.att(w).id===pid) this.sendTo(w,{t:'ach',ids:fresh||[],user,poker:[...pk]});
+        const {fresh,freshPoker,user}=await r.json();
+        /* remember what the account owns now, and only tell the player about hands that are new for them */
+        if(user&&user.poker) a.poker=Object.keys(user.poker);
+        const np=Array.isArray(freshPoker)?freshPoker:[];
+        if((fresh&&fresh.length)||np.length) for(const w of this.sockets()) if(this.att(w).id===pid) this.sendTo(w,{t:'ach',ids:fresh||[],user,poker:np});
       }catch(e){}
     }
   }
