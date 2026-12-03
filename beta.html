@@ -595,6 +595,7 @@ h4.sec{margin:4px 0 -4px;font-size:15px;font-weight:700;color:var(--ink-dim);tex
   .home.lobby .lobby-actions{grid-column:1/-1;justify-content:center}
   .home>:first-child{margin-top:0}.home>:last-child{margin-bottom:0}
   .home .logo,.home .tag{grid-column:1/-1;justify-self:center}
+  .home .sysrow{grid-column:1/-1;justify-self:center}
   .home .logo{margin-top:0}
   .home details.rules{grid-column:1/-1;justify-self:center;max-width:776px}
   .opps{grid-template-columns:repeat(auto-fit,minmax(90px,170px));justify-content:center}
@@ -695,6 +696,16 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 .lvl .lvx{white-space:nowrap;font-variant-numeric:tabular-nums}
 .lvl.big{font-size:15px;margin:2px 0 4px}.lvl.big .lvn{font-size:20px}.lvl.big .lvbar{height:12px}
 .lvt{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;font-size:11px;font-weight:800;line-height:16px;vertical-align:1px;background:var(--panel-lo);border:1px solid var(--line);color:var(--ink-dim)}
+
+.sysrow{justify-content:center;width:100%;max-width:380px}
+.sysrow .btn{font-size:15px;padding:8px 14px}
+
+.landring{position:fixed;z-index:14;pointer-events:none;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(255,255,255,.4);opacity:.9;animation:landring .26s ease-out forwards}
+@keyframes landring{to{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
+.skin-sketch .landring{border-color:rgba(34,48,92,.35)}
+@media (prefers-reduced-motion:reduce){.landring{display:none}}
+
+.lookgrid{margin-bottom:2px}.lookgrid select{min-width:9.5em}
 </style>
 
 </head><body style="margin:0">
@@ -710,8 +721,8 @@ const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
 const VERSION='1.11.0';
 const DEVLOG=[
-  {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
-                            nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
+  {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Settings are split: Look has dropdowns for the theme, suit colours, card back, table and name colour, plus a preview; System settings has language, sounds and alerts','Thrown cards land with a small bump','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
+                            nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Instellingen zijn gesplitst: Uiterlijk heeft keuzelijsten voor thema, kleuren, achterkant, tafel en naamkleur, plus een voorbeeld; Systeeminstellingen heeft taal, geluid en meldingen','Gegooide kaarten landen met een klein tikje','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
   {v:'1.10.0',d:'17-11-2026',en:['Tabletop scorekeeper: play with real cards and let the app keep score and apply the rules','Card counter: tap the cards in a hand and it adds them up'],
                             nl:['Puntentelling aan tafel: speel met echte kaarten en laat de app de stand bijhouden en de regels toepassen','Kaartenteller: tik de kaarten in een hand aan en hij telt ze op']},
   {v:'1.9.0',d:'11-11-2026',en:['Match log: your last 5 online matches on your account screen','Steadier connection: a dropped connection at a table is noticed and restored by itself','Turn timer: when your time runs out, the game plays your turn as a Hard bot (it never calls Balls)','Three timeouts in a row and you are removed from the match; your cards go to the discard pile'],
@@ -1647,7 +1658,7 @@ function snapRects(){
   const h=document.querySelector('.hand'); if(h) m.hand=rectOf(h,false);
   return m;
 }
-function fly(html,from,toEl,{delay=0,dur=480,toRect=null,fade=false}={}){
+function fly(html,from,toEl,{delay=0,dur=480,toRect=null,fade=false,land=false}={}){
   const to = toEl ? rectOf(toEl,true) : toRect;
   if(!from||!to) return;
   const ref = document.querySelector('#b-deck .card:last-child');
@@ -1659,7 +1670,7 @@ function fly(html,from,toEl,{delay=0,dur=480,toRect=null,fade=false}={}){
   if(toEl) toEl.style.visibility='hidden';
   const s0 = from.card ? from.w/w : .32, s1 = to.card ? 1 : .32;
   const dx=from.x-to.x, dy=from.y-to.y, spin=(Math.random()*30-15);
-  const finish=()=>{ wrap.remove(); if(toEl) toEl.style.visibility=''; };
+  const finish=()=>{ wrap.remove(); if(toEl){ toEl.style.visibility=''; if(land&&!reducedMotion()) landed(toEl,to); } };
   if(reducedMotion()||!wrap.animate){ finish(); return; }
   const a=wrap.animate([
     {transform:`translate(${dx}px,${dy}px) scale(${s0}) rotate(${spin}deg)`, opacity: from.card?1:.2},
@@ -1667,6 +1678,13 @@ function fly(html,from,toEl,{delay=0,dur=480,toRect=null,fade=false}={}){
     {transform:`translate(0,0) scale(${s1}) rotate(0deg)`, opacity: fade?0:1}
   ],{duration:dur,delay,easing:'cubic-bezier(.25,.8,.3,1)',fill:'both'});
   a.onfinish=finish; a.oncancel=finish;
+}
+/* a thrown card lands: a small bump and a faint ring on the table, about a fifth of a second */
+function landed(el,to){
+  try{ el.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:170,easing:'ease-out',composite:'add'}); }catch(e){}
+  const r=document.createElement('div'); r.className='landring';
+  r.style.cssText=`left:${to.x}px;top:${to.y+to.h*.36}px;width:${to.w*1.25}px;height:${to.w*.42}px`;
+  document.body.appendChild(r); setTimeout(()=>r.remove(),300);
 }
 function bubble(text,rect,kind,ms=2300){
   if(!rect) return;
@@ -1684,7 +1702,7 @@ function animateMove(prev,cur,before){
     const who=cur.players[cur.turn].id;
     cur.thrown.forEach((c,i)=>{
       const from = who===me ? before['c:'+c] : before['p:'+who];
-      fly(cardHTML(c), from, after(`.mythrow [data-card="${c}"]`), {delay:i*80});
+      fly(cardHTML(c), from, after(`.mythrow [data-card="${c}"]`), {delay:i*70, dur:400, land:true});
       SFX.play(i*80+420,i);
     });
     return;
@@ -2179,7 +2197,7 @@ function renderInner(){
   if(!mode||!S||S.phase==='lobby') clearFit();
   layer.innerHTML='';
   useRules(S);
-  if(!mode){ renderHome(); if(showLook) renderLookSheet(); else if(showRules) renderRulesSheet(); else if(showDaily) renderDailySheet(); else if(showAcct) renderAcctSheet(); else if(showCreate) renderCreateSheet(); else if(showDev) renderDevSheet(); return; }
+  if(!mode){ renderHome(); if(showSys) renderSysSheet(); else if(showLook) renderLookSheet(); else if(showRules) renderRulesSheet(); else if(showDaily) renderDailySheet(); else if(showAcct) renderAcctSheet(); else if(showCreate) renderCreateSheet(); else if(showDev) renderDevSheet(); return; }
   if(mode==='tabletop') return renderTabletop();
   if(mode==='online' && !S) { app.innerHTML=`<div class="screen home"><div class="logo ${lang}">${L('BALLS!','BALZAKKEN!')}</div><p class="tag">${L('Sitting down at table','Aanschuiven bij tafel')} ${esc(roomCode)}…</p><button class="btn ghost" id="b-leave">${L('Back','Terug')}</button></div>`; $('#b-leave').onclick=()=>leaveTable(); return; }
   if(S.phase==='lobby') return renderLobby();
@@ -2285,8 +2303,9 @@ function renderHome(){
     </div>
     ${onlineOK?`<div class="panel"><h2>${L('Open tables','Open tafels')}</h2><div id="open-list">${openTablesHTML()}</div></div>`:''}
     <div class="panel">
-      <h2>${L('Look','Uiterlijk')}</h2>${settingsHTML()}
+      <h2>${L('Look','Uiterlijk')}</h2>${lookHTML()}
     </div>
+    <div class="row sysrow"><button class="btn ghost" id="b-sys">${L('System settings','Systeeminstellingen')}</button></div>
     <details class="rules"><summary>${L('How to play','Zo speel je')}</summary><div class="howto">
       ${lang==='nl'?HOWTO_NL:HOWTO_EN}
     </div></details>
@@ -2297,6 +2316,7 @@ function renderHome(){
   if(nameIn) nameIn.oninput=()=>{ myName=nameIn.value.slice(0,14); store('balls.name',myName); };
   const ab=$('#b-acct'); if(ab) ab.onclick=()=>{ showAcct=true; acctErr=''; render(); };
   $('#b-learn').onclick=()=>startTutorial();
+  $('#b-sys').onclick=()=>{ showSys=true; render(); };
   const dl=$('#b-daily'); if(dl) dl.onclick=()=>{ showDaily=true; dailyBoard=null; render(); loadDailyBoard(); };
   app.querySelectorAll('[data-bots]').forEach(b=>b.onclick=()=>{ botCount=+b.dataset.bots; store('balls.bots',String(botCount)); render(); });
   $('#b-local').onclick=()=>{ homeErr=''; startLocal(); };
@@ -2753,16 +2773,38 @@ function fitCards(){
 let fitT=null;
 addEventListener('resize',()=>{ clearTimeout(fitT); fitT=setTimeout(()=>{ if(S&&mode&&S.phase!=='lobby') fitCards(); },80); });
 try{ document.fonts.ready.then(()=>{ if(S&&mode&&S.phase!=='lobby'){ fitKey=null; fitCards(); } }); }catch(e){}
-function settingsHTML(){
-  const sb=(attr,v,on,txt)=>`<button ${attr}="${v}" aria-pressed="${on}" style="width:auto;padding:0 12px">${txt}</button>`;
-  return `<div class="row" style="justify-content:space-between"><span>${L('Language','Taal')}</span><div class="seg" role="group" aria-label="${L('Language','Taal')}">${sb('data-lang','en',lang==='en','English')}${sb('data-lang','nl',lang==='nl','Nederlands')}</div></div>
-  <div class="row" style="justify-content:space-between;align-items:flex-start"><span style="padding-top:8px">${L('Theme','Thema')}</span><div class="seg wrap" role="group" aria-label="${L('Theme','Thema')}">${sb('data-skin','pixel',skin==='pixel',L('Pixelated','Pixel'))}${sb('data-skin','classic',skin==='classic',L('Classic','Klassiek'))}${sb('data-skin','sketch',skin==='sketch',L('Sketch','Schets'))}</div></div>
-  <div class="row" style="justify-content:space-between"><span>${L('Sounds','Geluid')}</span><div class="seg" role="group" aria-label="${L('Sounds','Geluid')}">${sb('data-sfx','0',!sfxOn,L('Off','Uit'))}${sb('data-sfx','1',sfxOn,L('On','Aan'))}</div></div>
-  <div class="row" style="justify-content:space-between"><span>${L('Your turn alert','Melding als je aan de beurt bent')}</span><div class="seg" role="group" aria-label="${L('Your turn alert','Beurtmelding')}">${sb('data-alert','0',!turnAlerts,L('Off','Uit'))}${sb('data-alert','1',turnAlerts,L('On','Aan'))}</div></div>
-  <div class="row" style="justify-content:space-between"><span>${L('Suit colours','Kleuren')}</span><div class="seg" role="group" aria-label="${L('Suit colours','Kleuren')}">${sb('data-four','0',!fourCol,L('Two','Twee'))}${sb('data-four','1',fourCol,L('Four','Vier'))}</div></div>
-  <div class="row" style="justify-content:space-between"><span>${L('Your look','Jouw uiterlijk')}</span><button class="btn ghost" id="b-look-open">${L('Card back, table, name colour','Achterkant, tafel, naamkleur')}</button></div>
-  <div class="row" style="justify-content:center;gap:6px">${['S-A','H-K','C-7','D-10'].map(c=>cardHTML(c,{cls:'small'})).join('')}</div>`;
+/* Look: everything that changes how the game looks. System: language, sounds and alerts. */
+const sbtn=(attr,v,on,txt)=>`<button ${attr}="${v}" aria-pressed="${on}" style="width:auto;padding:0 12px">${txt}</button>`;
+function lookHTML(){
+  const N=LOOK_NAMES(), have=achN();
+  const opt=(v,cur,txt,lock)=>`<option value="${v}" ${v===cur?'selected':''} ${lock?'disabled':''}>${txt}${lock?` (★ ${lock})`:''}</option>`;
+  const pick=(id,label,list,cur,names)=>`<label for="${id}">${label}</label><select id="${id}" data-look="${id.slice(3)}">${list.map(([k,n])=>opt(k,cur,names[k],n>have?n:0)).join('')}</select>`;
+  return `<div class="rgrid lookgrid">
+    <label for="lk-skin">${L('Theme','Thema')}</label><select id="lk-skin" data-look="skin">${[['pixel',L('Pixelated','Pixel')],['classic',L('Classic','Klassiek')],['sketch',L('Sketch','Schets')]].map(([k,t])=>opt(k,skin,t,0)).join('')}</select>
+    <label for="lk-four">${L('Suit colours','Kleuren')}</label><select id="lk-four" data-look="four">${opt('0',fourCol?'1':'0',L('Two colours','Twee kleuren'),0)}${opt('1',fourCol?'1':'0',L('Four colours','Vier kleuren'),0)}</select>
+    ${pick('lk-back',L('Card back','Achterkant'),BACKS,unlocked(BACKS,myBack)?myBack:'std',N.back)}
+    ${pick('lk-table',L('Table','Tafel'),TABLES,unlocked(TABLES,myTable)?myTable:'std',N.table)}
+    ${pick('lk-nc',L('Name colour','Naamkleur'),NAMECOLS,unlocked(NAMECOLS,myNC)?myNC:'std',N.nc)}
+  </div>
+  <div class="row" style="justify-content:space-between;align-items:center"><div class="row" style="gap:6px">${['S-A','H-K','C-7','D-10'].map(c=>cardHTML(c,{cls:'small'})).join('')}</div><button class="btn ghost" id="b-look-open">${L('Preview','Voorbeeld')}</button></div>`;
 }
+/* one place that changes a look option, used by the dropdowns and by the preview page */
+function pickLook(kind,v){
+  if(kind==='skin'){ skin=v; store('balls.skin',skin); applySkin(); applyHC(); return; }
+  if(kind==='four'){ fourCol=v==='1'; store('balls.four',fourCol?'1':'0'); applyLook(); return; }
+  const list=kind==='back'?BACKS:kind==='table'?TABLES:NAMECOLS;
+  if(v!=='std'&&!unlocked(list,v)) return;
+  if(kind==='back'){ myBack=v; store('balls.back',v); } else if(kind==='table'){ myTable=v; store('balls.table',v); } else { myNC=v; store('balls.nc',v); }
+  applyLook();
+  if(mode==='online'&&S&&serverMode) act(null,{a:'look',back:unlocked(BACKS,myBack)?myBack:'std',nc:unlocked(NAMECOLS,myNC)?myNC:'std'});
+}
+function systemHTML(){
+  const sb=sbtn;
+  return `<div class="row" style="justify-content:space-between"><span>${L('Language','Taal')}</span><div class="seg" role="group" aria-label="${L('Language','Taal')}">${sb('data-lang','en',lang==='en','English')}${sb('data-lang','nl',lang==='nl','Nederlands')}</div></div>
+  <div class="row" style="justify-content:space-between"><span>${L('Sounds','Geluid')}</span><div class="seg" role="group" aria-label="${L('Sounds','Geluid')}">${sb('data-sfx','0',!sfxOn,L('Off','Uit'))}${sb('data-sfx','1',sfxOn,L('On','Aan'))}</div></div>
+  <div class="row" style="justify-content:space-between"><span>${L('Your turn alert','Melding als je aan de beurt bent')}</span><div class="seg" role="group" aria-label="${L('Your turn alert','Beurtmelding')}">${sb('data-alert','0',!turnAlerts,L('Off','Uit'))}${sb('data-alert','1',turnAlerts,L('On','Aan'))}</div></div>`;
+}
+function settingsHTML(){ return `<h4 class="sec">${L('Look','Uiterlijk')}</h4>${lookHTML()}<h4 class="sec">${L('System','Systeem')}</h4>${systemHTML()}`; }
 
 /* ---- your look: card back, table colour and name colour, with a preview. Locked ones can be previewed, not picked ---- */
 let showLook=false, lookPv=null;
@@ -2800,12 +2842,7 @@ function renderLookSheet(){
   $('#lk-done').onclick=close; $('#ov').onclick=e=>{ if(e.target.id==='ov') close(); };
   layer.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{
     const kind=b.dataset.lk, v=b.dataset.lv, list=kind==='back'?BACKS:kind==='table'?TABLES:NAMECOLS;
-    pv[kind]=v;
-    if(unlocked(list,v)||v==='std'){
-      if(kind==='back'){ myBack=v; store('balls.back',v); } else if(kind==='table'){ myTable=v; store('balls.table',v); } else { myNC=v; store('balls.nc',v); }
-      applyLook();
-      if(mode==='online'&&S&&serverMode) act(null,{a:'look',back:unlocked(BACKS,myBack)?myBack:'std',nc:unlocked(NAMECOLS,myNC)?myNC:'std'});
-    }
+    pv[kind]=v; pickLook(kind,v);
     renderLookSheet();
   });
 }
@@ -2815,13 +2852,22 @@ function lookPick(label,attr,list,cur,names){
 }
 function wireSettings(root){
   root.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{ turnAlerts=b.dataset.alert==='1'; store('balls.alerts',turnAlerts?'1':'0'); render(); });
-  root.querySelectorAll('[data-four]').forEach(b=>b.onclick=()=>{ fourCol=b.dataset.four==='1'; store('balls.four',fourCol?'1':'0'); applyLook(); render(); });
+  root.querySelectorAll('select[data-look]').forEach(el=>el.onchange=()=>{ pickLook(el.dataset.look,el.value); render(); });
   const lo=root.querySelector('#b-look-open'); if(lo) lo.onclick=()=>{ showLook=true; lookPv={back:myBack,table:myTable,nc:myNC}; showSettings=false; render(); };
   root.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; store('balls.lang',lang); applyLang();
     if(mode==='local'&&S&&!myName){ const p=S.players.find(x=>x.id==='me'); if(p) p.name=L('You','Jij'); }
     render(); });
-  root.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{ skin=b.dataset.skin; store('balls.skin',skin); applySkin(); applyHC(); render(); });
   root.querySelectorAll('[data-sfx]').forEach(b=>b.onclick=()=>{ sfxOn=b.dataset.sfx==='1'; store('balls.sfx',sfxOn?'1':'0'); render(); if(sfxOn){ const a=audio(); if(a&&a.state==='suspended') a.resume().then(()=>SFX.play()).catch(()=>{}); else SFX.play(); } });
+}
+/* system settings: language, sounds and turn alerts, kept apart from the look */
+let showSys=false;
+function renderSysSheet(){
+  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${L('System settings','Systeeminstellingen')}">
+    <h3>${L('System settings','Systeeminstellingen')}</h3>${systemHTML()}
+    <button class="btn" id="b-close">${L('Done','Klaar')}</button></div></div>`;
+  wireSettings(layer);
+  const close=()=>{ showSys=false; render(); };
+  $('#b-close').onclick=close; $('#ov').onclick=e=>{ if(e.target.id==='ov') close(); };
 }
 function renderSettings(){
   layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${L('Settings','Instellingen')}">
