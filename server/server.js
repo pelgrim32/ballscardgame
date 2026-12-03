@@ -11,6 +11,20 @@ const AWAY_PLAY_MS=30000, AWAY_LOBBY_MS=60000, EMPTY_CLOSE_MS=10*60000, CHAT_KEE
 const ID_RE=/^[A-Za-z0-9_-]{4,40}$/;
 const sid=()=>Math.random().toString(36).slice(2,10);
 const clean=(t,n)=>String(t==null?'':t).replace(/[\u0000-\u001f]/g,'').trim().slice(0,n);
+/* the daily deal runs on UTC days */
+const dayKey=(off=0)=>new Date(Date.now()+off*864e5).toISOString().slice(0,10);
+let dailyCache=null;
+async function dailyDay(st,day){
+  let d=await st.get('d:'+day);
+  if(!d){ d={seed:crypto.getRandomValues(new Uint32Array(1))[0],e:{}}; await st.put('d:'+day,d);
+    /* keep only today and the two days before */
+    const old=await st.list({prefix:'d:'}); for(const k of old.keys()) if(k<'d:'+dayKey(-2)) await st.delete(k); }
+  return d;
+}
+function dailyBoard(d,day){
+  const all=Object.values(d.e).sort((a,b)=>a.p-b.p||a.t-b.t||a.at-b.at);
+  return {day,count:all.length,top:all.slice(0,20).map(x=>({n:x.n,p:x.p,t:x.t,w:x.w}))};
+}
 
 let lobbyCache=null, usageCache=null;
 /* today's use of the Cloudflare free plan, read from Cloudflare's analytics (needs the ANALYTICS_TOKEN and ACCOUNT_ID secrets) */
@@ -67,7 +81,7 @@ async function route(req, env){
       return new Response(await r.text(),{status:r.status,headers:{'content-type':'application/json',...CORS}});
     }
     /* developer tools: only the account with the dev role gets past the check */
-    const adm=url.pathname.match(/^\/api\/admin\/(usage|get|save|list|ach)$/);
+    const adm=url.pathname.match(/^\/api\/admin\/(usage|get|save|list|ach|reports)$/);
     if(adm){
       if(req.method!=='POST') return json({error:'Use POST.'},405);
       const body=await req.text(); let b={}; try{ b=JSON.parse(body)||{}; }catch(e){}
@@ -78,6 +92,15 @@ async function route(req, env){
       if(adm[1]==='usage') return json(await usage(env));
       const r=await acct.fetch('https://acct/admin-'+adm[1],{method:'POST',body});
       return new Response(await r.text(),{status:r.status,headers:{'content-type':'application/json',...CORS}});
+    }
+    if(url.pathname==='/api/daily'){
+      /* today's daily deal board: asked by every home screen, so keep a copy for 20 s */
+      const now=Date.now();
+      if(!dailyCache||now-dailyCache.at>20000||dailyCache.day!==dayKey()){
+        const r=await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).fetch('https://acct/daily-board',{method:'POST',body:'{}'});
+        dailyCache={at:now,day:dayKey(),text:await r.text()};
+      }
+      return new Response(dailyCache.text,{headers:{'content-type':'application/json',...CORS}});
     }
     if(url.pathname==='/api/lobby'){
       /* the open-table list is asked for every 20 s by every open home screen: keep a copy for a few seconds */
@@ -144,7 +167,7 @@ export class Accounts {
     let b={}; try{ b=await req.json()||{}; }catch(e){}
     const out=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json'}});
     const no=(code,status=400)=>out({error:code},status);
-    const pub=u=>({name:u.name,wins:u.wins||0,losses:u.losses||0,played:u.played||0,since:u.created,ach:u.ach||{},dev:u.role==='dev',streak:u.streak||0,best:u.best||0,poker:u.poker||{},log:u.log||[]});
+    const pub=u=>({name:u.name,wins:u.wins||0,losses:u.losses||0,played:u.played||0,since:u.created,ach:u.ach||{},dev:u.role==='dev',streak:u.streak||0,best:u.best||0,poker:u.poker||{},log:u.log||[],st:u.st||{}});
     /* unlock achievements; "all" follows once every other one is in (the dev can't play against himself) */
     const grant=(u,ids)=>{
       u.ach=u.ach||{}; const fr=[];
@@ -200,7 +223,31 @@ export class Accounts {
         u.salt=b64u(crypto.getRandomValues(new Uint8Array(16))); u.hash=await pwHash(b.next,u.salt);
         await st.put(keyOf(u.name),u); return out({ok:true});
       }
-      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev'}):no('auth',401); }
+      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev',ach:Object.keys(u.ach||{}).length}):no('auth',401); }
+      /* ---- daily deal: one secret seed per day, one go per account ---- */
+      case 'daily-seed': {
+        const day=dayKey(), d=await dailyDay(st,day);
+        const done=b.uid&&d.e[b.uid]?d.e[b.uid]:null;
+        return out({day,seed:d.seed,done});
+      }
+      case 'daily-result': {
+        const day=String(b.day||''); if(day!==dayKey()&&day!==dayKey(-1)) return out({ok:false});
+        const d=await dailyDay(st,day), u=await st.get(keyOf(b.name));
+        if(!u||u.uid!==b.uid) return out({ok:false});
+        if(!d.e[u.uid]){ d.e[u.uid]={n:u.name,p:Math.round(Number(b.pts)||0),t:Math.max(0,Math.round(Number(b.turns)||0)),w:!!b.won,at:Date.now()}; await st.put('d:'+day,d); }
+        return out({ok:true,mine:d.e[u.uid],board:dailyBoard(d,day)});
+      }
+      case 'daily-board': { const day=dayKey(), d=await dailyDay(st,day); return out(dailyBoard(d,day)); }
+      /* ---- reports from the chat: kept for the dev, newest first, last 100 ---- */
+      case 'report': {
+        const r=b.r&&typeof b.r==='object'?b.r:null; if(!r) return no('bad');
+        /* one key per report, so reports that arrive together never overwrite each other */
+        const at=Date.now();
+        await st.put('r:'+String(at).padStart(15,'0')+':'+sid(),{at,code:clean(r.code,4),by:clean(r.by,14),byAcct:!!r.byAcct,who:clean(r.who,14),whoAcct:!!r.whoAcct,why:clean(r.why,40),lines:(Array.isArray(r.lines)?r.lines:[]).slice(-10).map(x=>clean(x,150))});
+        const all=await st.list({prefix:'r:'}); if(all.size>120){ const old=[...all.keys()].slice(0,all.size-100); await st.delete(old); }
+        return out({ok:true});
+      }
+      case 'admin-reports': { const all=await st.list({prefix:'r:',reverse:true,limit:100}); return out({reports:[...all.values()]}); }
       /* admin-*: the worker has already checked that the caller is the dev account */
       case 'admin-list': {
         const all=await st.list({prefix:'u:',limit:1000}); const users=[];
@@ -247,6 +294,10 @@ export class Accounts {
             for(const [n,a] of [[5,'s5'],[10,'s10'],[25,'s25']]) if(u.streak>=n) ids.push(a);
             fr=grant(u,ids);
           }
+          /* play stats from Standard tables: calls, false calls, hand when calling, rounds won, what you throw */
+          if(r.st&&typeof r.st==='object'){ const t=u.st=u.st||{}, n=v=>Math.max(0,Math.min(1e5,Math.round(Number(v)||0)));
+            for(const k of ['calls','falseB','callSum','rw','rounds']) t[k]=(t[k]||0)+(k==='callSum'?Math.round(Number(r.st[k])||0):n(r.st[k]));
+            t.thr=t.thr||{}; for(const [k,v] of Object.entries(r.st.thr||{})) if(/^(A|[2-9]|10|J|Q|K|X)$/.test(k)) t.thr[k]=(t.thr[k]||0)+n(v); }
           /* match log: the last 5 online matches, counted or not */
           if(r.entry&&typeof r.entry==='object') u.log=[r.entry,...(u.log||[])].slice(0,5);
           await st.put(keyOf(u.name),u); done[u.uid]=pub(u); fresh[u.uid]=fr;
@@ -315,7 +366,7 @@ export class Table {
   view(id){
     const s=this.s, v=JSON.parse(JSON.stringify(s));
     v.hands={}; for(const [pid,h] of Object.entries(s.hands||{})) v.hands[pid]=pid===id?h.slice():h.map(()=> 'back');
-    v.deck=(s.deck||[]).map(()=>0);
+    v.deck=(s.deck||[]).map(()=>0); delete v.seed;
     v.now=Date.now();
     return v;
   }
@@ -330,6 +381,7 @@ export class Table {
     if(m.t==='hello') return this.hello(ws,m);
     const a=this.att(ws); if(!a.id||!this.s){ return this.err(ws,L('Join the table first.','Doe eerst mee aan de tafel.')); }
     if(m.t==='chat') return this.chatMsg(ws,a,m);
+    if(m.t==='report') return this.report(ws,a,m);
     if(m.t==='act') return this.action(ws,a,m);
   }
 
@@ -341,7 +393,18 @@ export class Table {
     if(m.token){ try{ const r=await this.acctStub().fetch('https://acct/verify',{method:'POST',body:JSON.stringify({token:String(m.token)})}); if(r.ok) account=await r.json(); }catch(e){} }
     if(account) name=account.name;
     const code=this.meta.code;
-    if(m.create){
+    if(m.create&&m.daily){
+      /* daily deal: you and three bots, standard rules, one round from today's seed */
+      if(this.s&&this.humans().some(p=>this.online(p.id,ws))) return this.err(ws,'That code is taken.','exists');
+      const r=await this.acctStub().fetch('https://acct/daily-seed',{method:'POST',body:JSON.stringify({uid:account&&account.uid})});
+      const d=await r.json();
+      if(account&&d.done) return this.err(ws,L('You already played today\'s deal.','Je hebt de deal van vandaag al gespeeld.'),'dailydone');
+      const bots=[['bd1','Priya'],['bd2','Malik'],['bd3','Grace']].map(([bid,n])=>({id:bid,name:n,score:0,out:false,bot:true,lvl:'normal'}));
+      this.s={v:1,phase:'lobby',host:id,code,mode:'standard',daily:{day:d.day},seed:d.seed>>>0,players:[{id,name,score:0,out:false},...bots],round:0,dealer:3,log:[],v_round:1,created:Date.now(),rules:standardize(sanitizeRules({speed:'normal',autoNext:false})),stats:{},history:[]};
+      this.sec={}; this.chat=[]; this.meta.away={}; this.meta.listed=null; this.meta.recorded=null; this.meta.achT={}; this.meta.pokerSeen={}; this.meta.thr={};
+      useRules(this.s); startRound(this.s);
+    }
+    else if(m.create){
       const live=this.s&&this.humans().some(p=>this.online(p.id,ws));
       if(live) return this.err(ws,'That code is taken.','exists');
       /* Standard tables count for stats and achievements and always play the standard card rules */
@@ -362,7 +425,7 @@ export class Table {
     }
     this.sec[id]=secret; delete this.meta.away[id]; if(p.left){ delete p.left; }
     this.meta.acct=this.meta.acct||{};
-    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name}; p.name=account.name; p.acct=true; if(account.dev) p.dev=true; else delete p.dev; }
+    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name}; p.name=account.name; p.acct=true; if(account.dev) p.dev=true; else delete p.dev; if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; } }
     else if(s.phase==='lobby'){ delete this.meta.acct[id]; delete p.acct; delete p.dev; }
     ws.serializeAttachment({id,lang:m.lang==='nl'?'nl':'en'});
     await this.save();
@@ -382,25 +445,37 @@ export class Table {
     for(const w of this.sockets()) if(this.att(w).id&&w.readyState===1) this.sendTo(w,{t:'chat',m:msg});
   }
 
+  /* report a player: up to 3 reports per person per table, with that player's last chat lines */
+  async report(ws,a,m){
+    const s=this.s, who=s.players.find(p=>p.id===m.id&&!p.bot), by=s.players.find(p=>p.id===a.id);
+    if(!who||!by||who.id===by.id) return;
+    const n=(this.meta.rep=this.meta.rep||{})[a.id]||0; if(n>=3) return this.sendTo(ws,{t:'reported'});
+    this.meta.rep[a.id]=n+1; await this.save();
+    const lines=this.chat.filter(c=>c.id===who.id&&c.k==='m').slice(-10).map(c=>c.t);
+    try{ await this.acctStub().fetch('https://acct/report',{method:'POST',body:JSON.stringify({r:{code:s.code||this.meta.code,by:by.name,byAcct:!!by.acct,who:who.name,whoAcct:!!who.acct,why:m.why,lines}})}); }catch(e){}
+    this.sendTo(ws,{t:'reported'});
+  }
+
   async action(ws,a,m){
     const s=this.s, id=a.id, me=s.players.find(p=>p.id===id), host=s.host===id;
     useRules(s);
     const fail=msg=>{ this.err(ws,msg); return true; };
     let err=null;
     switch(m.a){
-      case 'throw': { if(!Array.isArray(m.cards)) return; const cs=m.cards.map(String).slice(0,12); err=doThrow(s,id,cs); if(!err){ movedSelf(s,id); this.achThrow(id,cs); } break; }
+      case 'throw': { if(!Array.isArray(m.cards)) return; const cs=m.cards.map(String).slice(0,12); err=doThrow(s,id,cs); if(!err){ movedSelf(s,id); this.achThrow(id,cs); const t=((this.meta.thr=this.meta.thr||{})[id]=this.meta.thr[id]||{}); for(const c of cs){ const k=rank(c); t[k]=(t[k]||0)+1; } } break; }
       case 'draw': { err=doDraw(s,id,m.src==='avail'?'avail':'deck',String(m.card||'')); if(!err){ movedSelf(s,id); const h=s.hands[id]; this.achDraw(id,h[h.length-1]); } break; }
       case 'balls': err=doBalls(s,id); break;
       case 'start': {
         if(!host||s.phase!=='lobby') return;
         if(s.players.length<2) err=L('You need at least 2 players.','Je hebt minstens 2 spelers nodig.');
         else if(notReady(s).length) err=L('Waiting for '+notReady(s).map(p=>p.name).join(', ')+' to ready up.','Wachten tot '+notReady(s).map(p=>p.name).join(', ')+' klaar is.');
-        else { const cn=cardsNeeded(s.rules,s.players.length); if(cn.need>cn.have) err=L('Not enough cards for this many players.','Niet genoeg kaarten voor zoveel spelers.'); else { s.stats={}; s.history=[]; s.dealer=Math.floor(Math.random()*s.players.length); s.v_round=1; startRound(s);
+        else if(deriveRules(s.rules).teams&&!teamsOK(s.players.length)) err=L('Teams need 4, 6 or 8 players.','Teams hebben 4, 6 of 8 spelers nodig.');
+        else { const cn=cardsNeeded(s.rules,s.players.length); if(cn.need>cn.have) err=L('Not enough cards for this many players.','Niet genoeg kaarten voor zoveel spelers.'); else { s.stats={}; s.history=[]; assignTeams(s); s.dealer=Math.floor(Math.random()*s.players.length); s.v_round=1; startRound(s); this.meta.thr={};
           /* win/loss only counts on Standard rules with at least 2 people at the table */
           s.ranked=this.isStd()&&this.humans().length>=2; this.meta.recorded=null; this.meta.achT={}; this.meta.achRes=null; this.meta.pokerSeen={}; } }
         break; }
       case 'addBot': {
-        if(!host||s.phase!=='lobby') return;
+        if(!host||s.phase!=='lobby'||s.daily) return;
         if(s.players.length>=deriveRules(s.rules).maxPlayers) return;
         const used=new Set(s.players.map(p=>p.name)); const n=BOT_NAMES.find(x=>!used.has(x))||'Bot';
         s.players.push({id:'b'+sid(),name:n,score:0,out:false,bot:true,lvl:BOT_LEVELS.includes(m.lvl)?m.lvl:'normal'}); break; }
@@ -411,14 +486,14 @@ export class Table {
         delete this.sec[m.id]; break; }
       case 'botLvl': { if(!host||s.phase!=='lobby'||!BOT_LEVELS.includes(m.lvl)) return; const b=s.players.find(p=>p.id===m.id&&p.bot); if(b) b.lvl=m.lvl; break; }
       case 'rules': {
-        if(!host||s.phase!=='lobby') return;
+        if(!host||s.phase!=='lobby'||s.daily) return;
         const r=s.mode==='standard'?standardize(sanitizeRules(m.rules)):sanitizeRules(m.rules);
         if(s.players.length>deriveRules(r).maxPlayers) err=L('There are already more players than that.','Er zitten al meer spelers aan tafel.');
         else { s.rules=r; this.meta.sum=clean(m.sum,80); s.players.forEach(p=>{ if(p.id!==s.host) p.ready=false; }); }
         break; }
       case 'ready': { if(s.phase!=='lobby'||!me||host) return; me.ready=!!m.on; break; }
-      case 'next': { if(s.phase!=='reveal'||!host) return; s.v_round=(s.v_round||0)+1; startRound(s); break; }
-      case 'toLobby': { if(s.phase!=='over'||!me) return; this.toLobby(); break; }
+      case 'next': { if(s.phase!=='reveal'||!host||s.daily) return; s.v_round=(s.v_round||0)+1; startRound(s); break; }
+      case 'toLobby': { if(s.phase!=='over'||!me||s.daily) return; this.toLobby(); break; }
       case 'leave': {
         if(!me) return;
         if(host) this.passHost();
@@ -522,10 +597,14 @@ export class Table {
     if(!s||s.phase!=='over'||!s.result||this.meta.recorded===s.result.id) return;
     this.meta.recorded=s.result.id;
     const place=placings(s), acct=this.meta.acct||{}, results=[], byUid={};
+    if(s.daily) await this.dailyRecord();
     const players=s.players.map(p=>({n:p.name,sc:p.score,bot:!!p.bot,pl:place[p.id]||null,out:!!p.out,k:!!p.kicked}));
     for(const p of s.players){ const a=acct[p.id]; if(p.bot||!a) continue;
       const entry={at:Date.now(),mode:s.mode==='standard'?'standard':'custom',counted:!!s.ranked,rounds:s.round,place:place[p.id]||null,win:place[p.id]===1,score:p.score,kicked:!!p.kicked,players};
-      results.push({uid:a.uid,name:a.name,win:place[p.id]===1,counted:!!s.ranked,entry}); byUid[a.uid]=p.id; }
+      if(s.daily) entry.daily=true;
+      const t=(s.stats||{})[p.id]||{};
+      const st=this.isStd()?{calls:(t.balls||0)+(t.falseB||0),falseB:t.falseB||0,callSum:t.callSum||0,rw:t.wins||0,rounds:s.round,thr:(this.meta.thr||{})[p.id]||{}}:null;
+      results.push({uid:a.uid,name:a.name,win:place[p.id]===1,counted:!!s.ranked,entry,st}); byUid[a.uid]=p.id; }
     if(!results.length) return;
     try{
       const r=await this.acctStub().fetch('https://acct/result',{method:'POST',body:JSON.stringify({results})});
@@ -533,6 +612,17 @@ export class Table {
       for(const [uid,user] of Object.entries(users||{})){ const pid=byUid[uid]; const x=results.find(y=>y.uid===uid);
         for(const w of this.sockets()) if(this.att(w).id===pid) this.sendTo(w,{t:'record',win:x.win,counted:x.counted,user,fresh:(fresh||{})[uid]||[]}); }
     }catch(e){}
+  }
+
+  /* daily deal over: your points this round (lower is better), then turns taken */
+  async dailyRecord(){
+    const s=this.s, acct=this.meta.acct||{}, row=(s.result&&s.result.rows||[]);
+    for(const p of s.players){ if(p.bot) continue; const a=acct[p.id], me=row.find(x=>x.id===p.id); if(!me) continue;
+      const res={day:s.daily.day,pts:me.gain,turns:(s.turnsTaken||{})[p.id]||0,won:s.result.winner===p.id};
+      let board=null, mine=null;
+      if(a){ try{ const r=await this.acctStub().fetch('https://acct/daily-result',{method:'POST',body:JSON.stringify({uid:a.uid,name:a.name,...res})}); const d=await r.json(); board=d.board; mine=d.mine; }catch(e){} }
+      for(const w of this.sockets()) if(this.att(w).id===p.id) this.sendTo(w,{t:'daily',res,mine,board,acct:!!a});
+    }
   }
 
   /* back to the lobby: players who left during the match lose their seat */
@@ -587,7 +677,7 @@ export class Table {
       }
     }
     if(s.phase==='reveal'&&R.autoNext&&s.revealAt) out.push({at:s.revealAt+NEXT_ROUND_MS,run:()=>{ s.v_round=(s.v_round||0)+1; startRound(s); return true; }});
-    if(s.phase==='over'&&s.overAt) out.push({at:s.overAt+LOBBY_AFTER_MS,run:()=>{ this.toLobby(); return true; }});
+    if(s.phase==='over'&&s.overAt&&!s.daily) out.push({at:s.overAt+LOBBY_AFTER_MS,run:()=>{ this.toLobby(); return true; }});
     return out;
   }
   botStep(id,lvl){
@@ -664,7 +754,7 @@ function sanitizeRules(r){
   num('elimAt',20,500); num('jokerVal',-10,60); num('jackVal',-10,20); num('turnTimer',0,120);
   if(['relaxed','normal','fast'].includes(r.speed)) x.speed=r.speed;
   if(BOT_LEVELS.includes(r.botLevel)) x.botLevel=r.botLevel;
-  x.autoNext=r.autoNext!==false; x.pub=!!r.pub; x.hotPotato=!!r.hotPotato;
+  x.autoNext=r.autoNext!==false; x.pub=!!r.pub; x.hotPotato=!!r.hotPotato; x.teams=!!r.teams;
   for(const k of ['resetA','resetB']){ const v=r[k]; if(v&&typeof v==='object'){ const f=Number(v.from), t=Number(v.to); if(Number.isFinite(f)&&Number.isFinite(t)) x[k]={on:!!v.on,from:Math.round(f),to:Math.round(t)}; } }
   return x;
 }

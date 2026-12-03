@@ -86,6 +86,9 @@ jobs:
         run: |
           mkdir _site
           cp index.html FONT-LICENSE.txt README.md .nojekyll _site/
+          # installable app and privacy page
+          for f in manifest.webmanifest beta.webmanifest sw.js privacy.html; do [ -f "$f" ] && cp "$f" _site/; done
+          [ -d icons ] && cp -r icons _site/
           # beta.html in the repo is the beta build; without it the beta page is a copy of index.html
           src=index.html; [ -f beta.html ] && src=beta.html
           if [ -n "$SERVER_URL" ]; then
