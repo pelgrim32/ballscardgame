@@ -595,7 +595,7 @@ h4.sec{margin:4px 0 -4px;font-size:15px;font-weight:700;color:var(--ink-dim);tex
   .home.lobby .lobby-actions{grid-column:1/-1;justify-content:center}
   .home>:first-child{margin-top:0}.home>:last-child{margin-bottom:0}
   .home .logo,.home .tag{grid-column:1/-1;justify-self:center}
-  .home .sysrow{grid-column:1/-1;justify-self:center}
+  .home .hometop{grid-column:1/-1;justify-self:stretch}
   .home .logo{margin-top:0}
   .home details.rules{grid-column:1/-1;justify-self:center;max-width:776px}
   .opps{grid-template-columns:repeat(auto-fit,minmax(90px,170px));justify-content:center}
@@ -706,6 +706,10 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 @media (prefers-reduced-motion:reduce){.landring{display:none}}
 
 .lookgrid{margin-bottom:2px}.lookgrid select{min-width:9.5em}
+
+.hometop{display:flex;justify-content:flex-end;width:100%;max-width:780px;margin-bottom:-8px}
+.homecog{display:inline-flex;align-items:center;gap:6px;font-size:15px;padding:7px 12px}
+.homecog svg{width:18px;height:18px;flex:none}
 </style>
 
 </head><body style="margin:0">
@@ -721,8 +725,8 @@ const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
 const VERSION='1.11.0';
 const DEVLOG=[
-  {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Settings are split: Look has dropdowns for the theme, suit colours, card back, table and name colour, plus a preview; System settings has language, sounds and alerts','Thrown cards land with a small bump','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
-                            nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Instellingen zijn gesplitst: Uiterlijk heeft keuzelijsten voor thema, kleuren, achterkant, tafel en naamkleur, plus een voorbeeld; Systeeminstellingen heeft taal, geluid en meldingen','Gegooide kaarten landen met een klein tikje','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
+  {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Settings are split: Look has dropdowns for the theme, suit colours, card back, table and name colour, plus a preview; language, sounds and alerts are under the Settings cog at the top','Thrown cards land with a small bump','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores'],
+                            nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Instellingen zijn gesplitst: Uiterlijk heeft keuzelijsten voor thema, kleuren, achterkant, tafel en naamkleur, plus een voorbeeld; taal, geluid en meldingen staan onder het tandwiel Instellingen bovenaan','Gegooide kaarten landen met een klein tikje','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart']},
   {v:'1.10.0',d:'17-11-2026',en:['Tabletop scorekeeper: play with real cards and let the app keep score and apply the rules','Card counter: tap the cards in a hand and it adds them up'],
                             nl:['Puntentelling aan tafel: speel met echte kaarten en laat de app de stand bijhouden en de regels toepassen','Kaartenteller: tik de kaarten in een hand aan en hij telt ze op']},
   {v:'1.9.0',d:'11-11-2026',en:['Match log: your last 5 online matches on your account screen','Steadier connection: a dropped connection at a table is noticed and restored by itself','Turn timer: when your time runs out, the game plays your turn as a Hard bot (it never calls Balls)','Three timeouts in a row and you are removed from the match; your cards go to the discard pile'],
@@ -2273,6 +2277,7 @@ const HOWTO_NL=`<h4>Doel</h4>
 function renderHome(){
   const onlineOK = !!db || serverMode;
   app.innerHTML=`<div class="screen home">
+    <div class="hometop"><button class="btn ghost homecog" id="b-sys" aria-label="${L('Settings: language, sounds and alerts','Instellingen: taal, geluid en meldingen')}">${ICON.settings}<span>${L('Settings','Instellingen')}</span></button></div>
     <div class="logo ${lang}">${L('BALLS!','BALZAKKEN!')}</div>
     <p class="tag">${L('Get your hand to 5 or less, hold it a turn, and call it before anyone else does.','Krijg je hand op 5 of minder, houd hem een beurt vast en roep het voordat een ander het doet.')}</p>
     <div class="panel">
@@ -2305,7 +2310,6 @@ function renderHome(){
     <div class="panel">
       <h2>${L('Look','Uiterlijk')}</h2>${lookHTML()}
     </div>
-    <div class="row sysrow"><button class="btn ghost" id="b-sys">${L('System settings','Systeeminstellingen')}</button></div>
     <details class="rules"><summary>${L('How to play','Zo speel je')}</summary><div class="howto">
       ${lang==='nl'?HOWTO_NL:HOWTO_EN}
     </div></details>
@@ -2599,7 +2603,7 @@ const ICON={
   soundOn:svgI('<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 6a8.5 8.5 0 0 1 0 12"/>'),
   soundOff:svgI('<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/>'),
   chat:svgI('<path d="M4 5h16v11H10l-6 4V5z"/>'),
-  settings:svgI('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>')
+  settings:svgI('<path d="M19.07 9.81 L21.66 10.34 L21.66 13.66 L19.07 14.19 L18.55 15.45 L20.00 17.66 L17.66 20.00 L15.45 18.55 L14.19 19.07 L13.66 21.66 L10.34 21.66 L9.81 19.07 L8.55 18.55 L6.34 20.00 L4.00 17.66 L5.45 15.45 L4.93 14.19 L2.34 13.66 L2.34 10.34 L4.93 9.81 L5.45 8.55 L4.00 6.34 L6.34 4.00 L8.55 5.45 L9.81 4.93 L10.34 2.34 L13.66 2.34 L14.19 4.93 L15.45 5.45 L17.66 4.00 L20.00 6.34 L18.55 8.55Z" stroke-width="1.9"/><circle cx="12" cy="12" r="3"/>')
 };
 let showInfo=false;
 function infoHTML(){
@@ -2862,8 +2866,8 @@ function wireSettings(root){
 /* system settings: language, sounds and turn alerts, kept apart from the look */
 let showSys=false;
 function renderSysSheet(){
-  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${L('System settings','Systeeminstellingen')}">
-    <h3>${L('System settings','Systeeminstellingen')}</h3>${systemHTML()}
+  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${L('Settings','Instellingen')}">
+    <h3>${L('Settings','Instellingen')}</h3>${systemHTML()}
     <button class="btn" id="b-close">${L('Done','Klaar')}</button></div></div>`;
   wireSettings(layer);
   const close=()=>{ showSys=false; render(); };
