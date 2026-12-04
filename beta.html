@@ -490,6 +490,9 @@ html .deck .card{position:absolute;left:0;top:0}
 .top{gap:6px}
 .top .icon.ic{padding:4px 8px;display:grid;place-items:center;position:relative;min-width:34px;min-height:30px}
 .top .icon.ic svg{display:block}
+/* spectators: a small eye count for everyone at the table, and a plain note instead of the buttons for the watcher */
+.table .watchn{position:absolute;right:0;top:0;z-index:6;height:32px;padding:0 10px;border-radius:16px;background:var(--panel);border:2px solid var(--line);color:var(--ink);display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;box-sizing:border-box}
+.table .watchn svg{width:16px;height:16px}
 .chatbadge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/17px system-ui,sans-serif;text-align:center;padding:0 4px;box-sizing:border-box}
 .chatbadge:empty{display:none}
 .btn .chatbadge{position:static;display:inline-block;vertical-align:2px;margin-left:4px}
@@ -502,8 +505,8 @@ html .deck .card{position:absolute;left:0;top:0}
 .infopop dt{font-weight:700}.infopop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .infopop p{margin:0;color:var(--ink-dim);font-size:13px;line-height:1.4}
 .ui-felt .infobtn,.ui-felt .infopop{background:#173f3b;border-color:rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.skin-classic .infobtn,.skin-classic .infopop{background:#2c190e;border-color:var(--brass-lo);color:var(--cream)}
-.skin-sketch .infobtn,.skin-sketch .infopop{border-radius:var(--wob);box-shadow:3px 3px 0 var(--line)}
+.skin-classic .infobtn,.skin-classic .infopop,.skin-classic .table .watchn{background:#2c190e;border-color:var(--brass-lo);color:var(--cream)}
+.skin-sketch .infobtn,.skin-sketch .infopop,.skin-sketch .table .watchn{border-radius:var(--wob);box-shadow:3px 3px 0 var(--line)}
 .skin-sketch .infobtn{border-radius:50%}
 #chatlayer{position:fixed;inset:0;z-index:22;background:rgba(10,20,22,.6);display:flex;align-items:flex-end;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 #chatlayer .sheet{max-width:420px;max-height:min(560px,100%)}
@@ -759,8 +762,9 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.11.5';
+const VERSION='1.12.0';
 const DEVLOG=[
+  {v:'1.12.0',d:'04-12-2026',en:['Spectator mode: watch an online game without taking a seat','Public games in progress show up under Open tables with a Watch button','Got a code for a game that already started? You can watch it instead','Watchers see the table and the throws, never anyone\'s hand, and can read the chat','Players see an eye with how many people are watching'],nl:['Meekijken: kijk naar een online spel zonder mee te spelen','Openbare spellen die al bezig zijn staan bij Open tafels met een knop Kijken','Een code voor een spel dat al begonnen is? Dan kun je meekijken','Meekijkers zien de tafel en de worpen, nooit iemands hand, en kunnen de chat lezen','Spelers zien een oogje met hoeveel mensen er meekijken']},
   {v:'1.11.5',d:'04-12-2026',en:['The end-of-game screen shows the place you finished (2nd, 3rd…) instead of just "out"','New game and Main menu sit right under the match summary, with the round-by-round table below them'],nl:['Het eindscherm laat zien op welke plek je eindigde (2e, 3e…) in plaats van alleen "uit"','Nieuw spel en Hoofdmenu staan direct onder de samenvatting, met de tabel per ronde eronder']},
   {v:'1.11.4',d:'04-12-2026',en:['Esc closes the chat and any open window on a computer','Picking cards with the keyboard keeps your place in the hand','Pressing Enter on a button no longer also throws your cards','Joining a table opens its lobby at the top instead of halfway down the rules'],nl:['Esc sluit de chat en elk open venster op de computer','Kaarten kiezen met het toetsenbord houdt je plek in je hand vast','Enter op een knop gooit niet meer ook je kaarten','Meedoen aan een tafel opent de lobby bovenaan in plaats van halverwege de regels']},
   {v:'1.11.3',d:'04-12-2026',en:['Bot levels are spread out better: Easy puts up more of a fight, Normal makes the odd mistake like a real player, Hard stays sharp','First time here? Learn to play stands out on the home screen','Fixed: the countdown said "You deals"'],nl:['De botniveaus liggen beter uit elkaar: Makkelijk biedt meer tegenstand, Normaal maakt af en toe een fout zoals een echte speler, Moeilijk blijft scherp','Voor het eerst hier? Leer spelen valt op op het startscherm','Opgelost: het aftellen zei "You deals"']},
@@ -1367,7 +1371,7 @@ function localRules(){ try{ const r={...DEFAULT_RULES, ...(JSON.parse(load('ball
   return r; }catch(e){ return {...DEFAULT_RULES}; } }
 function saveLocalRules(r){ const {pub,...rest}=r; store('balls.rules',JSON.stringify(rest)); }
 let lobbyApi=null, openTables=[], listingSig=null, autoTimer=null, autoKey=null;
-let homeErr='', botCount=+(load('balls.bots')||3), showScores=false, seenHand=new Set(), firstSnap=true;
+let watchOffer=null, homeErr='', botCount=+(load('balls.bots')||3), showScores=false, seenHand=new Set(), firstSnap=true;
 
 const app=$('#app'), layer=$('#layer');
 
@@ -1576,7 +1580,7 @@ function serverSubscribe(code){
   roomCode=code; mode='online'; ref=null; S=null; firstSnap=true; lastSplash=null; seenHand.clear(); srvChat=[];
   store('balls.room',code); startChat(code); render();
 }
-function serverOpen(code,{create=false,tableMode='custom',daily=false}={}){
+function serverOpen(code,{create=false,tableMode='custom',daily=false,watch=false}={}){
   return new Promise(resolve=>{
     let first=true, firstTries=0;
     const done=r=>{ if(first){ first=false; resolve(r); return true; } return false; };
@@ -1591,7 +1595,8 @@ function serverOpen(code,{create=false,tableMode='custom',daily=false}={}){
         if(acctToken) hello.token=acctToken;
         if(myBack!=='std'&&unlocked(BACKS,myBack)) hello.back=myBack;
         if(myNC!=='std'&&unlocked(NAMECOLS,myNC)) hello.nc=myNC;
-        if(create&&first&&daily){ Object.assign(hello,{create:true,daily:true}); }
+        if(watch){ hello.watch=true; }
+        else if(create&&first&&daily){ Object.assign(hello,{create:true,daily:true}); }
         else if(create&&first){ const std=tableMode==='standard', r=std?standardize(localRules()):localRules(); Object.assign(hello,{create:true,mode:std?'standard':'custom',rules:r,sum:std?L('Standard table','Standaardtafel'):rulesSum(r)}); }
         ws.send(JSON.stringify(hello));
       };
@@ -1603,7 +1608,7 @@ function serverOpen(code,{create=false,tableMode='custom',daily=false}={}){
         if(m.t==='state'){ clockOff=Date.now()-(m.s.now||Date.now()); done({ok:true}); onServerState(fixTimes(m.s)); }
         else if(m.t==='err'){
           if(done({ok:false,code:m.code,msg:m.msg})){ sockWant=false; sock=null; ws.close(); }
-          else if(['notfound','secret','started','full','dailydone'].includes(m.code)){ sockWant=false; leaveTable(m.msg); }
+          else if(['notfound','secret','started','full','dailydone','nowatch'].includes(m.code)){ sockWant=false; leaveTable(m.msg); }
           else toast(m.msg);
         }
         else if(m.t==='chat') srvChatPush([m.m]);
@@ -1619,6 +1624,7 @@ function serverOpen(code,{create=false,tableMode='custom',daily=false}={}){
       ws.onclose=()=>{
         if(ws!==sock) return;
         sock=null;
+        if(watch&&!first&&sockWant){ sockTimer=setTimeout(go,1500); return; }
         /* a first connection that fails gets two quiet retries before we give up */
         if(first&&sockWant&&++firstTries<3){ sockTimer=setTimeout(go,600*firstTries); return; }
         if(done({ok:false,msg:L('Could not reach the game server. Try again.','De spelserver is niet bereikbaar. Probeer het opnieuw.')})){ sockWant=false; return; }
@@ -1632,7 +1638,7 @@ function serverOpen(code,{create=false,tableMode='custom',daily=false}={}){
 }
 function onServerState(s){
   if(mode!=='online') return;
-  if(!s.players.some(p=>p.id===me)){ sockWant=false; leaveTable(L('You are no longer at this table.','Je zit niet meer aan deze tafel.')); return; }
+  if(!watching&&!s.players.some(p=>p.id===me)){ sockWant=false; leaveTable(L('You are no longer at this table.','Je zit niet meer aan deze tafel.')); return; }
   const pv=firstSnap?null:S; S=s;
   if(firstSnap&&S.result) lastSplash=S.result.id;
   afterState(pv); firstSnap=false;
@@ -2215,6 +2221,16 @@ async function createRoom(tableMode='custom'){
   try{ await r.set(state); subscribe(code); }
   catch(e){ homeErr = e&&e.code==='invalid_argument' ? L('You can only view this page, so you cannot open a table. Ask the owner to invite you as an editor.','Je kunt deze pagina alleen bekijken, dus je kunt geen tafel openen. Vraag de eigenaar om je als bewerker uit te nodigen.') : L('Could not create the table. Try again.','De tafel kon niet worden gemaakt. Probeer het opnieuw.'); render(); }
 }
+/* watch a table without taking a seat: you see what everyone at the table sees, never anyone's hand */
+let watching=false;
+async function watchRoom(code){
+  code=(code||'').trim().toUpperCase();
+  if(!/^[A-Z]{4}$/.test(code)){ homeErr=L('A table code is 4 letters.','Een tafelcode heeft 4 letters.'); render(); return; }
+  if(!serverMode) return;
+  me='watch'; watching=true; homeErr=''; watchOffer=null;
+  serverSubscribe(code); store('balls.room',undefined);
+  const r=await serverOpen(code,{watch:true}); if(!r.ok) leaveTable(r.msg);
+}
 async function joinRoom(code,quiet=false){
   me=onlineId;
   code=(code||'').trim().toUpperCase();
@@ -2260,6 +2276,8 @@ function leaveTable(msg){
   if(S && S.host===me && listingSig && lobbyApi){ try{ lobbyApi.drop(S.code); }catch(e){} listingSig=null; }
   if(cdEl){ cdEl.remove(); cdEl=null; clearInterval(cdTimer); }
   if(unsub){unsub();unsub=null;} clearTimeout(botTimer); botKey=null;
+  if(!watching&&msg&&/already started|al begonnen/.test(msg)) watchOffer=roomCode; else watchOffer=null;
+  watching=false; me=onlineId;
   mode=null; S=null; ref=null; roomCode=null; homeErr=msg||''; store('balls.room',undefined); render(); refreshAcct();
 }
 
@@ -2362,6 +2380,7 @@ function renderHome(){
       `<input class="txt" id="in-name" maxlength="14" placeholder="${L('Your nickname here…','Jouw bijnaam hier…')}" value="${esc(myName)}" autocomplete="nickname">
       ${serverMode?`<div class="row acctrow"><span class="note">${L('Want to keep a win/loss record?','Wil je je winst en verlies bijhouden?')}</span><button class="btn ghost" id="b-acct">${L('Log in','Inloggen')}</button></div>`:''}`}
       ${homeErr?`<p class="err" role="alert">${esc(homeErr)}</p>`:''}
+      ${homeErr&&watchOffer&&serverMode?`<div class="row"><button class="btn ghost grow" id="b-watchoffer">${L(`Watch table ${esc(watchOffer)} instead`,`Kijk mee aan tafel ${esc(watchOffer)}`)}</button></div>`:''}
     </div>
     <div class="panel p-online">
       <h2>${L('Play online','Online spelen')}</h2>
@@ -2405,7 +2424,8 @@ function renderHome(){
   wireSettings(app);
   if(onlineOK){
     $('#b-create').onclick=()=>{ homeErr=''; if(serverMode){ showCreate=true; render(); } else createRoom(); };
-    $('#b-join').onclick=()=>{ homeErr=''; joinRoom($('#in-code').value); };
+    $('#b-join').onclick=()=>{ homeErr=''; watchOffer=null; joinRoom($('#in-code').value); };
+    const wo=$('#b-watchoffer'); if(wo) wo.onclick=()=>watchRoom(watchOffer);
     $('#in-code').onkeydown=e=>{ if(e.key==='Enter'){ homeErr=''; joinRoom(e.target.value);} };
   }
 }
@@ -2417,13 +2437,14 @@ function renderLobby(){
     <div class="panel">
       <p class="note" style="text-align:center">${L('Table code','Tafelcode')}</p>
       <div class="code">${esc(S.code)}</div>
-      <div class="row" style="justify-content:center"><button class="btn ghost" id="b-invite">${L('Send invite link','Uitnodiging sturen')}</button></div>
+      ${watching?`<p class="note" style="text-align:center">${L('You are watching this table.','Je kijkt mee aan deze tafel.')}</p>`:`<div class="row" style="justify-content:center"><button class="btn ghost" id="b-invite">${L('Send invite link','Uitnodiging sturen')}</button></div>`}
     </div>
     <div class="panel">
       <h2>${L('Players','Spelers')} ${S.players.length}/${RULES.maxPlayers}</h2>
       <ul class="plist">${S.players.map(p=>`<li><span class="av" style="background:${avColor(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</span><span>${nameHTML(p)}${lvTag(p)}${p.acct?`<span class="vf" title="${L('Logged in','Ingelogd')}" aria-label="${L('logged in','ingelogd')}">✓</span>`:''}${youTag(p)}${p.bot?' · bot':''}${p.id===S.host?' · host':''}</span>${p.bot?(isHost?`<select class="lvlsel" data-botlvl="${esc(p.id)}" aria-label="${L('Difficulty for','Moeilijkheid voor')} ${esc(p.name)}">${BOT_LEVELS.map(v=>`<option value="${v}" ${lvlOf(S,p)===v?'selected':''}>${lvlName(v)}</option>`).join('')}</select>`:`<span class="rdy lvl">${lvlName(lvlOf(S,p))}</span>`):p.id===S.host?'':`<span class="rdy ${isReady(S,p)?'on':''}">${isReady(S,p)?L('Ready','Klaar'):L('Not ready','Niet klaar')}</span>`}${isHost&&p.id!==me?`<button class="x" data-kick="${esc(p.id)}">${L('Remove','Verwijderen')}</button>`:''}</li>`).join('')}</ul>
       ${isHost?`<div class="row"><button class="btn ghost grow" id="b-bot" ${S.players.length>=RULES.maxPlayers?'disabled':''}>${L('Add bot','Bot toevoegen')}</button><button class="btn grow" id="b-start" ${S.players.length<2||nr.length?'disabled':''}>${L('Start game','Spel starten')}</button></div>
       <p class="note">${S.players.length<2?L('Add a bot or wait for a friend to join.','Voeg een bot toe of wacht tot er een vriend meedoet.'):nr.length?L(`Waiting for ${nr.map(p=>esc(p.name)).join(', ')} to ready up. You can remove someone who left.`,`Wachten tot ${nr.map(p=>esc(p.name)).join(', ')} klaar is. Je kunt iemand die weg is verwijderen.`):L('Everyone is ready.','Iedereen is klaar.')}</p>`
+      :watching?`<p class="note">${L(`The game starts when ${esc(pname(S,S.host))} deals. You will see it from here.`,`Het spel begint als ${esc(pname(S,S.host))} deelt. Je ziet het hier.`)}</p>`
       :`<button class="btn ${meReady?'ghost':''}" id="b-ready" aria-pressed="${meReady}">${meReady?L('Ready ✓ · tap to cancel','Klaar ✓ · tik om te annuleren'):L('Ready up','Ik ben klaar')}</button>
       <p class="note">${meReady?L(`Waiting for ${esc(pname(S,S.host))} to start…`,`Wachten tot ${esc(pname(S,S.host))} start…`):L('Tap Ready up when you are set. The host can only start once everyone is ready.','Tik op Ik ben klaar als je zover bent. De host kan pas starten als iedereen klaar is.')}</p>`}
     </div>
@@ -2435,11 +2456,11 @@ function renderLobby(){
       <p class="note">${isHost?L('Changing a rule clears everyone\'s Ready.','Een regel aanpassen zet iedereen weer op niet klaar.'):L('Only the host can change these.','Alleen de host kan deze aanpassen.')}</p>
       ${rulesFormHTML(deriveRules(S.rules),{editable:isHost,online:true,standard:serverMode&&S.mode==='standard'})}
     </div>
-    <div class="row lobby-actions"><button class="btn alt" id="b-chat">Chat<span class="chatbadge">${chatUnread||''}</span></button><button class="btn ghost" id="b-leave">${L('Leave table','Tafel verlaten')}</button></div>
+    <div class="row lobby-actions"><button class="btn alt" id="b-chat">Chat<span class="chatbadge">${chatUnread||''}</span></button><button class="btn ghost" id="b-leave">${watching?L('Stop watching','Stop met kijken'):L('Leave table','Tafel verlaten')}</button></div>
   </div>`;
   $('#b-leave').onclick=()=>leaveTable();
   $('#b-chat').onclick=openChat;
-  $('#b-invite').onclick=()=>shareInvite(S.code);
+  const inv=$('#b-invite'); if(inv) inv.onclick=()=>shareInvite(S.code);
   const rb=$('#b-ready'); if(rb) rb.onclick=()=>{ const want=!meReady; rb.disabled=true; if(serverMode){ act(null,{a:'ready',on:want}); return; } roomTxn(d=>{ if(d.phase!=='lobby') return false; const p=d.players.find(x=>x.id===me); if(!p) return false; p.ready=want; }).catch(()=>{ toast(L('That did not reach the table. Try again.','Dat kwam niet aan bij de tafel. Probeer het opnieuw.')); rb.disabled=false; }); };
   if(isHost) wireRulesForm(app, deriveRules(S.rules), r=>{ if(S.mode!=='standard') saveLocalRules(r); act(s=>{ if(s.players.length>r.maxPlayers) return L('There are already more players than that.','Er zitten al meer spelers aan tafel.'); s.rules=r; s.players.forEach(p=>{ if(p.id!==s.host) p.ready=false; }); },{a:'rules',rules:r,sum:rulesSum(r)}); });
   if(isHost){
@@ -2476,7 +2497,7 @@ function renderGame(){
   const order=[]; for(let k=1;k<S.players.length;k++) order.push(S.players[(Math.max(myIdx,0)+k)%S.players.length]);
   if(spectator) order.unshift(S.players[0]);
   const cur=S.players[S.turn]||{};
-  const myTurn=S.phase==='play'&&roundLive(S)&&cur.id===me;
+  const myTurn=!watching&&S.phase==='play'&&roundLive(S)&&cur.id===me;
   const hand=meP&&S.hands[me]?sortHand(S.hands[me]):[];
   const hv=handVal(hand);
   const ballsOK=meP&&canCall(S,me);
@@ -2513,7 +2534,7 @@ function renderGame(){
       <button class="icon ic" id="b-chat" aria-label="${L('Chat and reactions','Chat en reacties')}">${ICON.chat}<span class="chatbadge">${chatUnread||''}</span></button>
       <button class="icon" id="b-scores">${L('Scores','Stand')}</button>
       <button class="icon ic" id="b-settings" aria-label="${L('Settings','Instellingen')}">${ICON.settings}</button>
-      <button class="icon ${quitArmed()?'arm':''}" id="b-quit">${quitArmed()?L('Sure?','Zeker?'):mode==='online'?L('Leave','Verlaten'):L('Quit','Stoppen')}</button>
+      <button class="icon ${quitArmed()?'arm':''}" id="b-quit">${watching?L('Stop','Stop'):quitArmed()?L('Sure?','Zeker?'):mode==='online'?L('Leave','Verlaten'):L('Quit','Stoppen')}</button>
     </div>
     <div class="opps">${order.map(p=>{
       const n=(S.hands[p.id]||[]).length;
@@ -2526,6 +2547,7 @@ function renderGame(){
       </div>`;}).join('')}</div>
     <div class="feed" aria-live="polite">${(()=>{ const f=fmtLog((S.log||[]).slice(-1)[0]); return (f.who?'<b>'+esc(f.who)+'</b>':'')+esc(f.rest); })()}</div>
     <div class="table">
+      ${S.watchers?`<span class="watchn" title="${L('People watching this table','Mensen die meekijken')}" aria-label="${L(`${S.watchers} watching`,`${S.watchers} kijken mee`)}">${ICON.eye}${S.watchers}</span>`:''}
       <button class="infobtn" id="b-info" aria-label="${L('Card values and table rules','Kaartwaarden en tafelregels')}" aria-expanded="${showInfo}">i</button>
       ${showInfo?`<div class="infopop" role="dialog" aria-label="${L('Card values and table rules','Kaartwaarden en tafelregels')}">${infoHTML()}</div>`:''}
       <div class="stackwrap">
@@ -2541,14 +2563,14 @@ function renderGame(){
       ${S.thrown&&S.thrown.length?`<div class="mythrow"><div class="cards">${S.thrown.map(c=>cardHTML(c,{attrs:`data-card="${c}"`})).join('')}</div><span class="cap" style="font-size:10px;color:var(--ink-dim)">${myTurn?L('Your throw','Jouw worp'):L(esc(cur.name)+'’s throw','Worp van '+esc(cur.name))}</span></div>`:''}
     </div>
     <div class="status ${S.tut?'tut':''}" aria-live="polite">${status} <span class="ttimer" id="tt" hidden></span><small>${sub}</small></div>
-    <div class="hand ${myTurn&&S.step==='throw'?'':'locked'}" role="group" aria-label="${L('Your hand','Jouw hand')}" style="--ov:${hand.length<=4?-.1:hand.length===5?-.2:hand.length===6?-.34:-.45};--t0:${-((Date.now()%3200)/1000).toFixed(3)}s">${spectator?`<p class="note">${L('You are watching this game.','Je kijkt mee met dit spel.')}</p>`:hand.map((c,i)=>cardHTML(c,{cls:(sel.has(c)?'sel ':'')+(newCards.includes(c)&&seenHand.size>1?'new':''),attrs:`style="--i:${i}" data-c="${c}" data-card="${c}" tabindex="0" role="button" aria-pressed="${sel.has(c)}" aria-label="${label(c)}"`})).join('')}</div>
-    <div class="dock">
+    <div class="hand ${myTurn&&S.step==='throw'?'':'locked'}" role="group" aria-label="${L('Your hand','Jouw hand')}" style="--ov:${hand.length<=4?-.1:hand.length===5?-.2:hand.length===6?-.34:-.45};--t0:${-((Date.now()%3200)/1000).toFixed(3)}s">${spectator?`<p class="note" style="text-align:center;width:100%">${L('You are watching. You see the table, not anyone\'s hand.','Je kijkt mee. Je ziet de tafel, niet de handen van de spelers.')}</p>`:hand.map((c,i)=>cardHTML(c,{cls:(sel.has(c)?'sel ':'')+(newCards.includes(c)&&seenHand.size>1?'new':''),attrs:`style="--i:${i}" data-c="${c}" data-card="${c}" tabindex="0" role="button" aria-pressed="${sel.has(c)}" aria-label="${label(c)}"`})).join('')}</div>
+    ${watching?'':`<div class="dock">
       <div class="total ${hv<=RULES.callMax?'low':''}"><b>${hv}</b><span>hand</span></div>
       <div class="total"><b>${meP?meP.score:'–'}</b><span>${L('score','score')}</span>${meP?rankBadge(S,me):''}</div>
       <span class="grow"></span>
       <button class="btn" id="b-throw" ${throwOK?'':'disabled'}>${L('Throw','Gooi')}${selArr.length>1?' '+selArr.length:''}</button>
       <button class="balls ${ballsOK?'ready':''}" id="b-balls" ${ballsOK?'':'disabled'}>${L('BALLS!','BALZAK!')}</button>
-    </div>
+    </div>`}
   </div>`;
 
   $('#b-scores').onclick=()=>{ showScores=true; render(); };
@@ -2558,7 +2580,7 @@ function renderGame(){
   $('#b-settings').onclick=()=>{ showSettings=true; render(); };
   $('#b-quit').onclick=()=>{
     /* mid-game, leaving takes a second tap so a stray tap doesn't cost you the match */
-    if(S&&S.phase==='play'&&!S.tut&&!quitArmed()){ quitAt=Date.now(); render(); setTimeout(()=>{ if(!quitArmed()&&$('#b-quit.arm')) render(); },3100); return; }
+    if(S&&S.phase==='play'&&!S.tut&&!watching&&!quitArmed()){ quitAt=Date.now(); render(); setTimeout(()=>{ if(!quitArmed()&&$('#b-quit.arm')) render(); },3100); return; }
     quitAt=0; if(cdEl){ cdEl.remove(); cdEl=null; clearInterval(cdTimer); } if(mode==='online') leaveTable(); else { mode=null; S=null; clearTimeout(botTimer); botKey=null; render(); } };
   app.querySelectorAll('.hand [data-c]').forEach(el=>{
     /* tap selects, a quick second tap on the same card throws it (with any other selected cards of that rank) */
@@ -2572,8 +2594,10 @@ function renderGame(){
       redraw(); };
     el.onclick=toggle; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();} };
   });
-  $('#b-throw').onclick=()=>{ const cs=[...sel]; act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); };
-  $('#b-balls').onclick=()=>act(s=>doBalls(s,me),{a:'balls'});
+  if(!watching){
+    $('#b-throw').onclick=()=>{ const cs=[...sel]; act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); };
+    $('#b-balls').onclick=()=>act(s=>doBalls(s,me),{a:'balls'});
+  }
   $('#b-deck').onclick=()=>{ if(drawStep&&!potato) act(s=>doDraw(s,me,'deck'),{a:'draw',src:'deck'}); };
   if(drawStep) app.querySelectorAll('[data-take]').forEach(el=>{
     const take=()=>act(s=>doDraw(s,me,'avail',el.dataset.take),{a:'draw',src:'avail',card:el.dataset.take});
@@ -2672,9 +2696,10 @@ function renderRulesSheet(){
 }
 function openTablesHTML(){
   if(!openTables.length) return `<p class="note">${L('No open tables right now. Create one and switch on <b>Public table</b> in its rules.','Nu geen open tafels. Maak er een en zet <b>Openbare tafel</b> aan in de regels.')}</p>`;
-  return `<ul class="plist">${openTables.map(t=>`<li><span class="av" style="background:${avColor(t.code)}">${esc(t.code[0])}</span><span style="min-width:0;flex:1">${L(`<b>${esc(t.n||L('Someone','Iemand'))}</b>’s table`,`Tafel van <b>${esc(t.n||'iemand')}</b>`)}<br><span class="note">${t.p}/${t.m} ${L('players','spelers')} · ${t.k==='s'?`<b>${L('Standard','Standaard')}</b>`:esc(t.s||L('Custom','Eigen regels'))}</span></span><button class="btn alt" data-joinpub="${esc(t.code)}" style="font-size:15px;padding:7px 12px">${L('Join','Meedoen')}</button></li>`).join('')}</ul>`;
+  return `<ul class="plist">${openTables.slice().sort((a,b)=>(a.g|0)-(b.g|0)).map(t=>`<li><span class="av" style="background:${avColor(t.code)}">${esc(t.code[0])}</span><span style="min-width:0;flex:1">${L(`<b>${esc(t.n||L('Someone','Iemand'))}</b>’s table`,`Tafel van <b>${esc(t.n||'iemand')}</b>`)}<br><span class="note">${t.g?L(`${t.p} playing`,`${t.p} spelen`):`${t.p}/${t.m} ${L('players','spelers')}`} · ${t.k==='s'?`<b>${L('Standard','Standaard')}</b>`:esc(t.s||L('Custom','Eigen regels'))}</span></span>${t.g?`<button class="btn ghost" data-watchpub="${esc(t.code)}" style="font-size:15px;padding:7px 12px">${L('Watch','Kijken')}</button>`:`<button class="btn alt" data-joinpub="${esc(t.code)}" style="font-size:15px;padding:7px 12px">${L('Join','Meedoen')}</button>`}</li>`).join('')}</ul>`;
 }
-function wireOpenTables(root){ root.querySelectorAll('[data-joinpub]').forEach(b=>b.onclick=()=>{ homeErr=''; joinRoom(b.dataset.joinpub); }); }
+function wireOpenTables(root){ root.querySelectorAll('[data-joinpub]').forEach(b=>b.onclick=()=>{ homeErr=''; joinRoom(b.dataset.joinpub); });
+  root.querySelectorAll('[data-watchpub]').forEach(b=>b.onclick=()=>watchRoom(b.dataset.watchpub)); }
 function syncListing(){
   if(serverMode) return;
   if(!lobbyApi||mode!=='online'||!S||S.host!==me) return;
@@ -2705,6 +2730,7 @@ const ICON={
   soundOn:svgI('<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 6a8.5 8.5 0 0 1 0 12"/>'),
   soundOff:svgI('<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/>'),
   chat:svgI('<path d="M4 5h16v11H10l-6 4V5z"/>'),
+  eye:svgI('<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>'),
   settings:svgI('<path d="M19.07 9.81 L21.66 10.34 L21.66 13.66 L19.07 14.19 L18.55 15.45 L20.00 17.66 L17.66 20.00 L15.45 18.55 L14.19 19.07 L13.66 21.66 L10.34 21.66 L9.81 19.07 L8.55 18.55 L6.34 20.00 L4.00 17.66 L5.45 15.45 L4.93 14.19 L2.34 13.66 L2.34 10.34 L4.93 9.81 L5.45 8.55 L4.00 6.34 L6.34 4.00 L8.55 5.45 L9.81 4.93 L10.34 2.34 L13.66 2.34 L14.19 4.93 L15.45 5.45 L17.66 4.00 L20.00 6.34 L18.55 8.55Z" stroke-width="1.9"/><circle cx="12" cy="12" r="3"/>')
 };
 let showInfo=false;
@@ -2811,11 +2837,11 @@ function openChat(){
   const el=document.createElement('div'); el.id='chatlayer';
   el.innerHTML=`<div class="sheet" role="dialog" aria-label="${L('Chat and reactions','Chat en reacties')}">
     <h3>Chat</h3>
-    <div class="reacts" role="group" aria-label="${L('Reactions','Reacties')}">${REACTS.map(r=>`<button type="button" data-react="${r}" aria-label="${L('React','Reageer')} ${r}">${r}</button>`).join('')}</div>
+    ${watching?'':`<div class="reacts" role="group" aria-label="${L('Reactions','Reacties')}">${REACTS.map(r=>`<button type="button" data-react="${r}" aria-label="${L('React','Reageer')} ${r}">${r}</button>`).join('')}</div>`}
     <div class="chatlog" id="chatlog" aria-live="polite">${chatLogHTML()}</div>
-    <div id="people">${peopleHTML()}</div>
+    ${watching?`<p class="note">${L('Only players can chat. You can read along.','Alleen spelers kunnen chatten. Jij leest mee.')}</p>`:`<div id="people">${peopleHTML()}</div>`}
     ${mode==='online'?'':`<p class="note">${L('You are playing bots, so only you see this. Chat reaches everyone at online tables.','Je speelt tegen bots, dus alleen jij ziet dit. Aan online tafels ziet iedereen de chat.')}</p>`}
-    <form id="chatform" class="row" style="flex-wrap:nowrap"><input class="txt" id="chat-in" maxlength="140" placeholder="${L('Say something','Zeg iets')}" autocomplete="off" aria-label="${L('Message','Bericht')}" style="flex:1;min-width:0"><button class="btn" type="submit">${L('Send','Versturen')}</button></form>
+    <form id="chatform" class="row" style="flex-wrap:nowrap" ${watching?'hidden':''}><input class="txt" id="chat-in" maxlength="140" placeholder="${L('Say something','Zeg iets')}" autocomplete="off" aria-label="${L('Message','Bericht')}" style="flex:1;min-width:0"><button class="btn" type="submit">${L('Send','Versturen')}</button></form>
     <button class="btn ghost" id="b-chat-close" type="button">${L('Close','Sluiten')}</button></div>`;
   document.body.appendChild(el);
   const log=el.querySelector('#chatlog'); log.scrollTop=log.scrollHeight;
@@ -2823,7 +2849,7 @@ function openChat(){
   el.querySelector('#b-chat-close').onclick=closeChat;
   el.querySelector('#chatform').onsubmit=e=>{ e.preventDefault(); const inp=el.querySelector('#chat-in'); if(sendChat('m',inp.value)) inp.value=''; inp.focus(); };
   el.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{ if(sendChat('r',b.dataset.react)) closeChat(); });
-  wirePeople(el);
+  if(!watching) wirePeople(el);
 }
 function closeChat(){ const el=document.getElementById('chatlayer'); if(el) el.remove(); chatUnread=0; updateChatBadge(); }
 function claudeChat(db){
@@ -3093,12 +3119,12 @@ function renderResult(){
       <span class="tot">${x.after}</span>
       <div class="cardsline">${x.hand.map((c,i)=>cardHTML(c,{cls:'small'})).join('')}<span class="hv">${x.v} ${L('in hand','in de hand')}</span></div>
     </div>`).join('')}</div>
-    ${(canNext||over)
+    ${watching?'':(canNext||over)
       ? `<button class="btn" id="b-next">${over?(mode==='local'?L('New game','Nieuw spel'):L('Back to lobby','Terug naar de lobby')):L('Deal next round','Volgende ronde delen')}</button>`
       : (RULES.autoNext?'':`<p class="note">${L(`Waiting for ${esc(pname(S,S.host))} to deal…`,`Wachten tot ${esc(pname(S,S.host))} deelt…`)}</p>`)}
     ${!over&&RULES.autoNext?`<p class="note" style="text-align:center">${L('Next round starts in','Volgende ronde begint over')} <b id="next-left">${Math.max(0,Math.ceil(((S.revealAt||Date.now())+NEXT_ROUND_MS-Date.now())/1000))}</b>s</p>`:''}
     ${over?`<p class="note" style="text-align:center">${mode==='online'?L('Back to the lobby in','Terug naar de lobby over'):L('Back to the menu in','Terug naar het menu over')} <b id="over-left">${Math.max(0,Math.ceil(((S.overAt||Date.now())+LOBBY_AFTER_MS-Date.now())/1000))}</b>s</p>`:''}
-    ${over?`<button class="btn ghost" id="b-home">${mode==='online'?L('Leave table','Tafel verlaten'):L('Main menu','Hoofdmenu')}</button>`:''}
+    ${over||watching?`<button class="btn ghost" id="b-home">${watching?L('Stop watching','Stop met kijken'):mode==='online'?L('Leave table','Tafel verlaten'):L('Main menu','Hoofdmenu')}</button>`:''}
     ${over?`<h4 class="sec">${L('Round by round','Per ronde')}</h4>${historyHTML()}`:''}
   </div></div>`;
   const nx=$('#b-next');

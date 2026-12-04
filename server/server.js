@@ -7,7 +7,7 @@
    =================================================================== */
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'content-type'};
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json',...CORS}});
-const AWAY_PLAY_MS=30000, AWAY_LOBBY_MS=60000, EMPTY_CLOSE_MS=10*60000, CHAT_KEEP=40;
+const AWAY_PLAY_MS=30000, AWAY_LOBBY_MS=60000, EMPTY_CLOSE_MS=10*60000, CHAT_KEEP=40, MAX_WATCH=20;
 const ID_RE=/^[A-Za-z0-9_-]{4,40}$/;
 const sid=()=>Math.random().toString(36).slice(2,10);
 const clean=(t,n)=>String(t==null?'':t).replace(/[\u0000-\u001f]/g,'').trim().slice(0,n);
@@ -370,7 +370,7 @@ export class Lobby {
     for(const k of Object.keys(list)) if(now-(list[k].at||0)>2*3600e3) delete list[k];
     if(req.method==='POST'){
       const b=await req.json();
-      if(b&&/^[A-Z]{4}$/.test(b.code)){ if(b.drop) delete list[b.code]; else list[b.code]={n:clean(b.info.n,14),p:b.info.p|0,m:b.info.m|0,s:clean(b.info.s,80),k:b.info.k==='s'?'s':'c',at:now}; }
+      if(b&&/^[A-Z]{4}$/.test(b.code)){ if(b.drop) delete list[b.code]; else list[b.code]={n:clean(b.info.n,14),p:b.info.p|0,m:b.info.m|0,s:clean(b.info.s,80),k:b.info.k==='s'?'s':'c',g:b.info.g?1:0,at:now}; }
       await this.ctx.storage.put('list',list);
       return new Response('ok');
     }
@@ -419,10 +419,12 @@ export class Table {
     const s=this.s, v=JSON.parse(JSON.stringify(s));
     v.hands={}; for(const [pid,h] of Object.entries(s.hands||{})) v.hands[pid]=pid===id?h.slice():h.map(()=> 'back');
     v.deck=(s.deck||[]).map(()=>0); delete v.seed;
-    v.now=Date.now();
+    v.now=Date.now(); v.watchers=this.watchers();
     return v;
   }
-  broadcast(){ for(const ws of this.sockets()){ const a=this.att(ws); if(a.id&&ws.readyState===1) this.sendTo(ws,{t:'state',s:this.view(a.id)}); } }
+  broadcast(){ if(!this.s) return; for(const ws of this.sockets()){ const a=this.att(ws); if(ws.readyState!==1) continue; if(a.id) this.sendTo(ws,{t:'state',s:this.view(a.id)}); else if(a.watch) this.sendTo(ws,{t:'state',s:this.view(null)}); } }
+  /* spectators: connected sockets that watch without a seat; they only ever get the face-down view */
+  watchers(){ return this.sockets().filter(w=>w.readyState===1&&this.att(w).watch).length; }
   humans(){ return this.s?this.s.players.filter(p=>!p.bot):[]; }
 
   async webSocketMessage(ws,raw){
@@ -430,8 +432,8 @@ export class Table {
     let m; try{ m=JSON.parse(raw); }catch(e){ return; }
     if(!m||typeof m!=='object') return;
     lang=m.lang==='nl'||this.att(ws).lang==='nl'?'nl':'en';
-    if(m.t==='hello') return this.hello(ws,m);
-    const a=this.att(ws); if(!a.id||!this.s){ return this.err(ws,L('Join the table first.','Doe eerst mee aan de tafel.')); }
+    if(m.t==='hello') return m.watch?this.watch(ws,m):this.hello(ws,m);
+    const a=this.att(ws); if(a.watch) return; if(!a.id||!this.s){ return this.err(ws,L('Join the table first.','Doe eerst mee aan de tafel.')); }
     if(m.t==='chat') return this.chatMsg(ws,a,m);
     if(m.t==='report') return this.report(ws,a,m);
     if(m.t==='act') return this.action(ws,a,m);
@@ -485,6 +487,17 @@ export class Table {
     this.broadcast(); await this.listing(); await this.schedule();
   }
 
+  async watch(ws,m){
+    const s=this.s, code=this.meta.code;
+    if(!s) return this.err(ws,L(`No table with code ${code}.`,`Er is geen tafel met code ${code}.`),'notfound');
+    /* everyone plays the same daily deal, so watching one would spoil it */
+    if(s.daily) return this.err(ws,L('You can\'t watch a daily deal.','Je kunt niet meekijken bij een dagelijkse deal.'),'nowatch');
+    if(this.watchers()>=MAX_WATCH) return this.err(ws,L('Too many people are watching this table.','Er kijken al te veel mensen mee aan deze tafel.'),'nowatch');
+    ws.serializeAttachment({watch:true,lang:m.lang==='nl'?'nl':'en'});
+    this.sendTo(ws,{t:'chatlog',list:this.chat});
+    this.broadcast();
+  }
+
   async chatMsg(ws,a,m){
     let t=clean(m.text,140); if(!t) return;
     const k=m.k==='r'?'r':'m';
@@ -500,7 +513,7 @@ export class Table {
     (this.meta.lastChat=this.meta.lastChat||{})[a.id]=now;
     const msg={k,id:a.id,n:p.name,t,at:now,key:now.toString(36)+sid()}; if(p.dev) msg.dev=true; if(p.nc) msg.nc=p.nc;
     if(k==='m'){ this.chat.push(msg); if(this.chat.length>CHAT_KEEP) this.chat=this.chat.slice(-CHAT_KEEP); await this.save(); }
-    for(const w of this.sockets()) if(this.att(w).id&&w.readyState===1) this.sendTo(w,{t:'chat',m:msg});
+    for(const w of this.sockets()){ const x=this.att(w); if((x.id||x.watch)&&w.readyState===1) this.sendTo(w,{t:'chat',m:msg}); }
   }
 
   /* report a player: up to 3 reports per person per table, with that player's last chat lines */
@@ -716,7 +729,7 @@ export class Table {
   async webSocketError(ws){ await this.gone(ws); }
   async gone(ws){
     await this.load(); if(!this.s) return;
-    const a=this.att(ws); if(!a.id) return;
+    const a=this.att(ws); if(a.watch){ this.broadcast(); return; } if(!a.id) return;
     if(!this.online(a.id,ws)){ this.meta.away[a.id]=Date.now(); await this.save(); await this.schedule(); }
   }
 
@@ -806,9 +819,9 @@ export class Table {
   async listing(){
     const s=this.s; if(!s) return;
     const R=deriveRules(s.rules);
-    if(s.phase==='lobby'&&R.pub){
+    if(R.pub&&!s.daily){
       const host=s.players.find(p=>p.id===s.host);
-      const info={n:host?host.name:'Host',p:s.players.length,m:R.maxPlayers,s:this.meta.sum||'',k:s.mode==='standard'?'s':'c'};
+      const info={n:host?host.name:'Host',p:s.players.length,m:R.maxPlayers,s:this.meta.sum||'',k:s.mode==='standard'?'s':'c',g:s.phase==='lobby'?0:1};
       const sig=JSON.stringify(info);
       if(sig!==this.meta.listed){ this.meta.listed=sig; await this.save(); await this.lobbyStub().fetch('https://lobby/',{method:'POST',body:JSON.stringify({code:s.code,info})}); }
     } else if(this.meta.listed){ await this.unlist(); }
