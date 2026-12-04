@@ -759,8 +759,9 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.11.4';
+const VERSION='1.11.5';
 const DEVLOG=[
+  {v:'1.11.5',d:'04-12-2026',en:['The end-of-game screen shows the place you finished (2nd, 3rd…) instead of just "out"','New game and Main menu sit right under the match summary, with the round-by-round table below them'],nl:['Het eindscherm laat zien op welke plek je eindigde (2e, 3e…) in plaats van alleen "uit"','Nieuw spel en Hoofdmenu staan direct onder de samenvatting, met de tabel per ronde eronder']},
   {v:'1.11.4',d:'04-12-2026',en:['Esc closes the chat and any open window on a computer','Picking cards with the keyboard keeps your place in the hand','Pressing Enter on a button no longer also throws your cards','Joining a table opens its lobby at the top instead of halfway down the rules'],nl:['Esc sluit de chat en elk open venster op de computer','Kaarten kiezen met het toetsenbord houdt je plek in je hand vast','Enter op een knop gooit niet meer ook je kaarten','Meedoen aan een tafel opent de lobby bovenaan in plaats van halverwege de regels']},
   {v:'1.11.3',d:'04-12-2026',en:['Bot levels are spread out better: Easy puts up more of a fight, Normal makes the odd mistake like a real player, Hard stays sharp','First time here? Learn to play stands out on the home screen','Fixed: the countdown said "You deals"'],nl:['De botniveaus liggen beter uit elkaar: Makkelijk biedt meer tegenstand, Normaal maakt af en toe een fout zoals een echte speler, Moeilijk blijft scherp','Voor het eerst hier? Leer spelen valt op op het startscherm','Opgelost: het aftellen zei "You deals"']},
   {v:'1.11.2',d:'04-12-2026',en:['Reloading the page or switching apps on your phone puts you straight back at your online table','Tapping a card of another rank now swaps your pick instead of making a throw that isn\'t allowed','Leaving or quitting during a round takes a second tap, so a stray tap doesn\'t end your game','A false Balls call gets crossed out','Less repeated text while the next round counts down'],nl:['De pagina herladen of op je telefoon even van app wisselen zet je meteen terug aan je online tafel','Tik je op een kaart met een andere waarde, dan wisselt je keuze in plaats van een worp die niet mag','Verlaten of stoppen tijdens een ronde vraagt een tweede tik, zodat een verkeerde tik je spel niet beëindigt','Een valse Balzak wordt doorgestreept','Minder herhaalde tekst tijdens het aftellen naar de volgende ronde']},
@@ -888,7 +889,7 @@ function movedSelf(s,id){ if(s.timeouts&&s.timeouts[id]){ s.timeouts={...s.timeo
 function kickPlayer(s,id){
   const i=s.players.findIndex(x=>x.id===id), p=s.players[i]; if(!p||p.out) return;
   const h=s.hands[id]||[]; s.pile=[...(s.pile||[]),...h]; s.hands[id]=[];
-  p.out=true; p.kicked=true; p.left=true;
+  p.out=true; p.outRound=s.round; p.kicked=true; p.left=true;
   addLog(s,{t:'kicked',n:p.name,c:h.length});
   if(s.phase!=='play') return;
   const alive=aliveList(s);
@@ -904,6 +905,13 @@ function placings(s){
   const alive=s.players.filter(p=>!p.out), m={};
   for(const p of alive) m[p.id]=1+alive.filter(q=>q.score<p.score).length;
   return m;
+}
+/* where you finished: players still in by score, then whoever went out later beats whoever went out earlier */
+function finishPlace(s,id){
+  const p=s.players.find(x=>x.id===id); if(!p) return null;
+  if(!p.out) return placings(s)[id]||null;
+  if(p.outRound==null) return null;
+  return 1+s.players.filter(q=>q.id!==id&&(!q.out||(q.outRound!=null&&(q.outRound>p.outRound||(q.outRound===p.outRound&&q.score<p.score))))).length;
 }
 function ordinal(n){ if(lang==='nl') return n+'e'; const v=n%100; return n+(v>=11&&v<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th')); }
 function rankBadge(s,id){ const pl=placings(s), r=pl[id]; if(!r) return ''; /* everyone level: no badges */ if(Object.values(pl).every(v=>v===1)) return ''; return `<span class="rank r${Math.min(r,4)}">${ordinal(r)}</span>`; }
@@ -1000,7 +1008,7 @@ function scoreRound(s,id,vals,{hands=null,overCall=false}={}){
     let gain = p.team!=null&&p.team in teamGain ? teamGain[p.team] : (falseB && p.id===id) ? RULES.falsePenalty : p.id===winner ? Math.min(0,v) : v;
     const before=p.score; let after=before+gain; const notes=[];
     if(RULES.resets[after]!==undefined){ notes.push(`${after} → ${RULES.resets[after]}`); after=RULES.resets[after]; }
-    if(after>=RULES.elimAt){ p.out=true; notes.push('Eliminated'); }
+    if(after>=RULES.elimAt){ p.out=true; p.outRound=s.round; notes.push('Eliminated'); }
     p.score=after;
     rows.push({id:p.id, hand:hands?sortHand(hands[p.id]):[], v, gain, before, after, notes});
   }
@@ -2719,7 +2727,7 @@ function statsHTML(){
   const place=(placings(S)[me]);
   const tile=(v,lab)=>`<div class="stile"><b>${v}</b><span>${lab}</span></div>`;
   return `<div class="stiles">
-    ${tile(meP.out?L('out','uit'):(place?ordinal(place):'–'),L('Place','Plaats'))}
+    ${tile(meP.out?(finishPlace(S,me)?ordinal(finishPlace(S,me)):L('out','uit')):(place?ordinal(place):'–'),L('Place','Plaats'))}
     ${tile(meP.score,L('Score','Score'))}
     ${tile(`${n('wins')}<small>/${rounds}</small>`,L('Rounds won','Rondes gewonnen'))}
     ${tile(n('played'),L('Cards played','Kaarten gespeeld'))}
@@ -3078,7 +3086,7 @@ function renderResult(){
   layer.innerHTML=`<div class="overlay"><div class="sheet" role="dialog" aria-label="${L('Round result','Uitslag van de ronde')}">
     ${head}
     ${over?`<p class="sub">${r.forfeit?(r.forfeit===me?L('You missed three turns in a row and had to leave, so the match is over.','Je miste drie beurten achter elkaar en moest het potje verlaten, dus het potje is voorbij.'):L(`${esc(pname(S,r.forfeit))} missed three turns in a row and had to leave, so the match is over.`,`${esc(pname(S,r.forfeit))} miste drie beurten achter elkaar en moest het potje verlaten, dus het potje is voorbij.`)):L(`Final round: ${esc(caller)} called ${r.falseB?'false ':''}Balls with ${r.cv}.`,`Laatste ronde: ${esc(caller)} riep ${r.falseB?'valse ':''}Balzak met ${r.cv}.`)}</p>`:''}
-    ${over?`<h4 class="sec">${L('Match summary','Samenvatting')}</h4>${statsHTML()}<h4 class="sec">${L('Round by round','Per ronde')}</h4>${historyHTML()}`:''}
+    ${over?`<h4 class="sec">${L('Match summary','Samenvatting')}</h4>${statsHTML()}`:''}
     <div class="res" ${over?'hidden':''}>${r.rows.map(x=>`<div class="rrow ${x.id===r.winner?'win':''}">
       <span class="who">${rankBadge(S,x.id)} ${esc(pname(S,x.id))}${x.id===r.winner?`<span class="tagn">${L('round win','rondewinst')}</span>`:''}${x.notes.map(n=>`<span class="tagn ${n==='Eliminated'?'bad':''}">${esc(n==='Eliminated'?L('Eliminated','Uitgeschakeld'):n)}</span>`).join('')}</span>
       <span class="gain">${x.gain>=0?'+':''}${x.gain}</span>
@@ -3091,6 +3099,7 @@ function renderResult(){
     ${!over&&RULES.autoNext?`<p class="note" style="text-align:center">${L('Next round starts in','Volgende ronde begint over')} <b id="next-left">${Math.max(0,Math.ceil(((S.revealAt||Date.now())+NEXT_ROUND_MS-Date.now())/1000))}</b>s</p>`:''}
     ${over?`<p class="note" style="text-align:center">${mode==='online'?L('Back to the lobby in','Terug naar de lobby over'):L('Back to the menu in','Terug naar het menu over')} <b id="over-left">${Math.max(0,Math.ceil(((S.overAt||Date.now())+LOBBY_AFTER_MS-Date.now())/1000))}</b>s</p>`:''}
     ${over?`<button class="btn ghost" id="b-home">${mode==='online'?L('Leave table','Tafel verlaten'):L('Main menu','Hoofdmenu')}</button>`:''}
+    ${over?`<h4 class="sec">${L('Round by round','Per ronde')}</h4>${historyHTML()}`:''}
   </div></div>`;
   const nx=$('#b-next');
   if(nx) nx.onclick=()=>{
