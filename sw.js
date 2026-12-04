@@ -1,6 +1,6 @@
 /* Balls! offline cache. Pages load fresh when online and from the cache when offline;
    icons and fonts come from the cache first. Game server traffic is never touched. */
-const CACHE = 'balls-1.11.0';
+const CACHE = 'balls-1.12.0';
 const SHELL = ['./', 'index.html', 'beta.html', 'manifest.webmanifest', 'beta.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'privacy.html'];
 
 self.addEventListener('install', e => {
