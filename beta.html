@@ -759,8 +759,9 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.11.2';
+const VERSION='1.11.3';
 const DEVLOG=[
+  {v:'1.11.3',d:'04-12-2026',en:['Bot levels are spread out better: Easy puts up more of a fight, Normal makes the odd mistake like a real player, Hard stays sharp','First time here? Learn to play stands out on the home screen','Fixed: the countdown said "You deals"'],nl:['De botniveaus liggen beter uit elkaar: Makkelijk biedt meer tegenstand, Normaal maakt af en toe een fout zoals een echte speler, Moeilijk blijft scherp','Voor het eerst hier? Leer spelen valt op op het startscherm','Opgelost: het aftellen zei "You deals"']},
   {v:'1.11.2',d:'04-12-2026',en:['Reloading the page or switching apps on your phone puts you straight back at your online table','Tapping a card of another rank now swaps your pick instead of making a throw that isn\'t allowed','Leaving or quitting during a round takes a second tap, so a stray tap doesn\'t end your game','A false Balls call gets crossed out','Less repeated text while the next round counts down'],nl:['De pagina herladen of op je telefoon even van app wisselen zet je meteen terug aan je online tafel','Tik je op een kaart met een andere waarde, dan wisselt je keuze in plaats van een worp die niet mag','Verlaten of stoppen tijdens een ronde vraagt een tweede tik, zodat een verkeerde tik je spel niet beëindigt','Een valse Balzak wordt doorgestreept','Minder herhaalde tekst tijdens het aftellen naar de volgende ronde']},
   {v:'1.11.1',d:'04-12-2026',en:['Bots no longer pass the same cards back and forth, so rounds don\'t drag on','Bots play a bit quicker at normal speed','Double-tap a card to throw it straight away','On a computer: Enter throws, D takes from the deck, B calls Balls','Speech bubbles no longer cover the top bar','No ranking badges before anyone has points'],nl:['Bots geven niet meer steeds dezelfde kaarten aan elkaar door, dus rondes slepen niet meer','Bots spelen wat sneller op normale snelheid','Dubbeltik op een kaart om hem meteen te gooien','Op de computer: Enter gooit, D pakt van de stapel, B roept Balzak','Tekstballonnen vallen niet meer over de bovenbalk','Geen rangnummers zolang niemand punten heeft']},
   {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Settings are split: Look has dropdowns for the theme, suit colours, card back, table and name colour, plus a preview; language, sounds and alerts are under the Settings cog at the top','Thrown cards land with a small bump','A more compact home screen that fits a desktop screen without scrolling; How to play and What\'s new are under the Info button at the top','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores','Fixed: poker hands you already had popped up again at online tables; now only new ones do'],
@@ -1039,6 +1040,8 @@ function botThrow(h){
    normal: plans its throw and grab, but only remembers the cards it can see right now.
    hard:   plans further ahead, remembers every card thrown and taken, calls on estimated odds. */
 const BOT_LEVELS=['easy','normal','hard'];
+/* normal bots play the simple move now and then, like a person who isn't counting every card */
+const NORMAL_SLIP=.55;
 const lvlOf=(s,p)=>(p&&p.lvl)||deriveRules(s.rules).botLevel||'normal';
 /* cards this player cannot see: with counting, everything ever thrown or taken face up is remembered */
 function unseenPool(s,id,count=true){
@@ -1067,13 +1070,15 @@ function planTurn(s,id,lvl='hard'){
 }
 function botThrowFor(s,id,lvl='hard'){
   const h=s.hands[id];
-  if(lvl==='easy') return rnd(s)<.25 ? [h[Math.floor(rnd(s)*h.length)]] : botThrow(h);
+  if(lvl==='easy') return rnd(s)<.12 ? [h[Math.floor(rnd(s)*h.length)]] : botThrow(h);
+  if(lvl==='normal'&&rnd(s)<NORMAL_SLIP) return botThrow(h);
   const p=planTurn(s,id,lvl); return p&&p.T?p.T:botThrow(h);
 }
 function botDraw(s,id,lvl='hard'){
   const hp=potatoCard(s); if(hp) return ['avail',hp];
   if(!s.deck.length&&!s.pile.length&&s.avail.length) return ['avail',s.avail.reduce((a,c)=>val(c)<val(a)?c:a)];
-  if(lvl==='easy'){ const low=s.avail.reduce((a,c)=>!a||val(c)<val(a)?c:a,null); return low&&val(low)<=2?['avail',low]:['deck']; }
+  if(lvl==='easy'){ const low=s.avail.reduce((a,c)=>!a||val(c)<val(a)?c:a,null); return low&&val(low)<=3?['avail',low]:['deck']; }
+  if(lvl==='normal'&&rnd(s)<NORMAL_SLIP){ const low=s.avail.reduce((a,c)=>!a||val(c)<val(a)?c:a,null); return low&&val(low)<=3?['avail',low]:['deck']; }
   const p=planTurn(s,id,lvl);
   return p&&p.src==='avail'?['avail',p.card]:['deck'];
 }
@@ -2356,7 +2361,7 @@ function renderHome(){
       <div class="row" style="justify-content:space-between"><span class="note">${L('Difficulty','Moeilijkheid')}</span><div class="seg" role="group" aria-label="${L('Bot difficulty','Moeilijkheid bots')}">${BOT_LEVELS.map(v=>`<button data-lvl="${v}" aria-pressed="${localRules().botLevel===v}" style="width:auto;padding:0 12px">${lvlName(v)}</button>`).join('')}</div></div>
       <div class="row"><button class="btn ghost" id="b-rules">${L('Table rules','Tafelregels')}</button><button class="btn alt grow" id="b-local">${L('Deal me in','Delen maar')}</button></div>
       <p class="note">${rulesSummary(localRules())}</p>
-      <div class="row"><button class="btn ghost" id="b-learn">${L('Learn to play','Leer spelen')}</button>${serverMode?`<button class="btn ghost grow" id="b-daily">${myDaily()?L(`Daily deal: ${myDaily().p} pts`,`Deal van de dag: ${myDaily().p} pnt`):L('Daily deal','Deal van de dag')}</button>`:''}</div>
+      <div class="row">${load('balls.tutDone')?`<button class="btn ghost" id="b-learn">${L('Learn to play','Leer spelen')}</button>`:`<button class="btn" id="b-learn">${L('New here? Learn to play','Nieuw? Leer spelen')}</button>`}${serverMode?`<button class="btn ghost grow" id="b-daily">${myDaily()?L(`Daily deal: ${myDaily().p} pts`,`Deal van de dag: ${myDaily().p} pnt`):L('Daily deal','Deal van de dag')}</button>`:''}</div>
     </div>
     <div class="panel p-real">
       <h2>${L('Playing with real cards?','Spelen met echte kaarten?')}</h2>
@@ -2979,7 +2984,7 @@ function syncCountdown(){
   cdEl=document.createElement('div'); cdEl.className='countdown'; cdEl.setAttribute('role','status');
   const dealer=S.players[S.dealer]?S.players[S.dealer].name:'';
   const first=S.players[S.turn]?S.players[S.turn].name:'';
-  cdEl.innerHTML=`<div class="cd-box"><div class="cd-round">${L('Round','Ronde')} ${S.round}</div><div class="cd-num" aria-live="assertive"></div><div class="cd-sub">${esc(dealer)} ${L('deals','deelt')} · ${S.players[S.turn]&&S.players[S.turn].id===me?L('you start','jij begint'):esc(first)+L(' starts',' begint')}</div></div>`;
+  cdEl.innerHTML=`<div class="cd-box"><div class="cd-round">${L('Round','Ronde')} ${S.round}</div><div class="cd-num" aria-live="assertive"></div><div class="cd-sub">${S.players[S.dealer]&&S.players[S.dealer].id===me?L('You deal','Jij deelt'):esc(dealer)+' '+L('deals','deelt')} · ${S.players[S.turn]&&S.players[S.turn].id===me?L('you start','jij begint'):esc(first)+L(' starts',' begint')}</div></div>`;
   document.body.appendChild(cdEl);
   let last='';
   const tick=()=>{
