@@ -759,8 +759,9 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.11.3';
+const VERSION='1.11.4';
 const DEVLOG=[
+  {v:'1.11.4',d:'04-12-2026',en:['Esc closes the chat and any open window on a computer','Picking cards with the keyboard keeps your place in the hand','Pressing Enter on a button no longer also throws your cards','Joining a table opens its lobby at the top instead of halfway down the rules'],nl:['Esc sluit de chat en elk open venster op de computer','Kaarten kiezen met het toetsenbord houdt je plek in je hand vast','Enter op een knop gooit niet meer ook je kaarten','Meedoen aan een tafel opent de lobby bovenaan in plaats van halverwege de regels']},
   {v:'1.11.3',d:'04-12-2026',en:['Bot levels are spread out better: Easy puts up more of a fight, Normal makes the odd mistake like a real player, Hard stays sharp','First time here? Learn to play stands out on the home screen','Fixed: the countdown said "You deals"'],nl:['De botniveaus liggen beter uit elkaar: Makkelijk biedt meer tegenstand, Normaal maakt af en toe een fout zoals een echte speler, Moeilijk blijft scherp','Voor het eerst hier? Leer spelen valt op op het startscherm','Opgelost: het aftellen zei "You deals"']},
   {v:'1.11.2',d:'04-12-2026',en:['Reloading the page or switching apps on your phone puts you straight back at your online table','Tapping a card of another rank now swaps your pick instead of making a throw that isn\'t allowed','Leaving or quitting during a round takes a second tap, so a stray tap doesn\'t end your game','A false Balls call gets crossed out','Less repeated text while the next round counts down'],nl:['De pagina herladen of op je telefoon even van app wisselen zet je meteen terug aan je online tafel','Tik je op een kaart met een andere waarde, dan wisselt je keuze in plaats van een worp die niet mag','Verlaten of stoppen tijdens een ronde vraagt een tweede tik, zodat een verkeerde tik je spel niet beëindigt','Een valse Balzak wordt doorgestreept','Minder herhaalde tekst tijdens het aftellen naar de volgende ronde']},
   {v:'1.11.1',d:'04-12-2026',en:['Bots no longer pass the same cards back and forth, so rounds don\'t drag on','Bots play a bit quicker at normal speed','Double-tap a card to throw it straight away','On a computer: Enter throws, D takes from the deck, B calls Balls','Speech bubbles no longer cover the top bar','No ranking badges before anyone has points'],nl:['Bots geven niet meer steeds dezelfde kaarten aan elkaar door, dus rondes slepen niet meer','Bots spelen wat sneller op normale snelheid','Dubbeltik op een kaart om hem meteen te gooien','Op de computer: Enter gooit, D pakt van de stapel, B roept Balzak','Tekstballonnen vallen niet meer over de bovenbalk','Geen rangnummers zolang niemand punten heeft']},
@@ -2255,9 +2256,14 @@ function leaveTable(msg){
 }
 
 /* ================= RENDER ================= */
+/* the scroll position is kept while you stay on the same screen, and starts at the top when you move to another one
+   (home and a table's lobby share a layout, so the table code is part of what counts as "the same screen") */
+let lastScreenKey='';
 function render(){
-  const prevScreen=document.querySelector('#app .screen'), prevKind=prevScreen?prevScreen.className:'', prevTop=prevScreen?prevScreen.scrollTop:0;
-  try{ renderInner(); }finally{ const now=document.querySelector('#app .screen'); if(now&&prevTop&&now.className===prevKind) now.scrollTop=prevTop; }
+  const prevScreen=document.querySelector('#app .screen'), prevTop=prevScreen?prevScreen.scrollTop:0, prevKey=lastScreenKey;
+  try{ renderInner(); }finally{ const now=document.querySelector('#app .screen');
+    lastScreenKey=now?now.className+'|'+(mode||'')+'|'+(roomCode||''):'';
+    if(now&&prevTop&&lastScreenKey===prevKey) now.scrollTop=prevTop; }
 }
 function renderInner(){
   if(!mode||!S||S.phase==='lobby') clearFit();
@@ -2444,9 +2450,16 @@ document.addEventListener('keydown',e=>{
   const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')) return;
   if(document.querySelector('.overlay')||document.getElementById('chatlayer')) return;
   const go=sel=>{ const b=document.querySelector(sel); if(b&&!b.disabled){ e.preventDefault(); b.click(); } };
-  if(e.key==='Enter'&&!(t&&t.dataset&&t.dataset.c)) go('#b-throw');
+  if(e.key==='Enter'&&!(t&&(t.tagName==='BUTTON'||t.tagName==='A'||(t.getAttribute&&t.getAttribute('role')==='button')))) go('#b-throw');
   else if(e.key==='d'||e.key==='D') go('#b-deck');
   else if(e.key==='b'||e.key==='B') go('#b-balls');
+});
+/* Esc closes the chat or the sheet on top, like it does everywhere else on a computer */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if(document.getElementById('chatlayer')){ e.preventDefault(); closeChat(); return; }
+  const ovs=document.querySelectorAll('.overlay'), o=ovs[ovs.length-1]; if(!o) return;
+  const c=o.querySelector('[id$="close"]'); if(c){ e.preventDefault(); c.click(); }
 });
 function renderGame(){
   const myIdx=S.players.findIndex(p=>p.id===me);
@@ -2542,11 +2555,13 @@ function renderGame(){
   app.querySelectorAll('.hand [data-c]').forEach(el=>{
     /* tap selects, a quick second tap on the same card throws it (with any other selected cards of that rank) */
     const toggle=()=>{ if(!(myTurn&&S.step==='throw')) return; const c=el.dataset.c, now=Date.now();
-      if(lastTap.c===c&&now-lastTap.t<380){ lastTap={c:null,t:0}; sel.add(c); const cs=[...sel].filter(x=>hand.includes(x)); if(validThrow(cs)){ act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); return; } render(); return; }
+      /* keyboard players keep their place in the hand after each pick */
+      const kb=document.activeElement===el, redraw=()=>{ render(); if(kb){ const n=app.querySelector(`.hand [data-c="${c}"]`); if(n) n.focus({preventScroll:true}); } };
+      if(lastTap.c===c&&now-lastTap.t<380){ lastTap={c:null,t:0}; sel.add(c); const cs=[...sel].filter(x=>hand.includes(x)); if(validThrow(cs)){ act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); return; } redraw(); return; }
       lastTap={c,t:now};
       /* a card of another rank can't go with what you picked, so it takes its place */
       if(sel.has(c)) sel.delete(c); else { if([...sel].some(x=>hand.includes(x)&&rank(x)!==rank(c))) sel.clear(); sel.add(c); }
-      render(); };
+      redraw(); };
     el.onclick=toggle; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();} };
   });
   $('#b-throw').onclick=()=>{ const cs=[...sel]; act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); };
