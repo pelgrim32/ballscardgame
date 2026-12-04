@@ -577,6 +577,12 @@ h4.sec{margin:4px 0 -4px;font-size:15px;font-weight:700;color:var(--ink-dim);tex
 .tagn.bad{background:var(--red);color:#fff}
 .splash{position:fixed;inset:0;display:grid;place-items:center;z-index:30;pointer-events:none}
 .splash span{font-weight:700;font-size:clamp(70px,24vw,170px);color:#fff;text-shadow:5px 5px 0 var(--red),10px 10px 0 var(--panel-lo);animation:boom 1.3s steps(12,end) forwards}
+/* a false call gets the word struck through */
+.top .icon.arm{background:var(--red);color:#fff;border-color:var(--red-lo)}
+.splash.false span{position:relative}
+.splash.false span::after{content:'';position:absolute;left:-6%;right:-6%;top:48%;height:.11em;background:var(--red);border-radius:.05em;transform:rotate(-7deg) scaleX(0);transform-origin:left center;animation:strike .22s .38s ease-out forwards}
+@keyframes strike{to{transform:rotate(-7deg) scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.splash.false span::after{transform:rotate(-7deg)}}
 @keyframes boom{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1.15) rotate(-4deg);opacity:1}70%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(1.25) rotate(-4deg);opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel-lo);border:3px solid var(--line);color:var(--ink);padding:9px 14px;border-radius:8px;font-size:15px;z-index:40;max-width:min(90vw,420px);text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.4);pointer-events:none}
 .scoretable{display:flex;flex-direction:column;gap:6px}
@@ -753,8 +759,9 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.11.1';
+const VERSION='1.11.2';
 const DEVLOG=[
+  {v:'1.11.2',d:'04-12-2026',en:['Reloading the page or switching apps on your phone puts you straight back at your online table','Tapping a card of another rank now swaps your pick instead of making a throw that isn\'t allowed','Leaving or quitting during a round takes a second tap, so a stray tap doesn\'t end your game','A false Balls call gets crossed out','Less repeated text while the next round counts down'],nl:['De pagina herladen of op je telefoon even van app wisselen zet je meteen terug aan je online tafel','Tik je op een kaart met een andere waarde, dan wisselt je keuze in plaats van een worp die niet mag','Verlaten of stoppen tijdens een ronde vraagt een tweede tik, zodat een verkeerde tik je spel niet beëindigt','Een valse Balzak wordt doorgestreept','Minder herhaalde tekst tijdens het aftellen naar de volgende ronde']},
   {v:'1.11.1',d:'04-12-2026',en:['Bots no longer pass the same cards back and forth, so rounds don\'t drag on','Bots play a bit quicker at normal speed','Double-tap a card to throw it straight away','On a computer: Enter throws, D takes from the deck, B calls Balls','Speech bubbles no longer cover the top bar','No ranking badges before anyone has points'],nl:['Bots geven niet meer steeds dezelfde kaarten aan elkaar door, dus rondes slepen niet meer','Bots spelen wat sneller op normale snelheid','Dubbeltik op een kaart om hem meteen te gooien','Op de computer: Enter gooit, D pakt van de stapel, B roept Balzak','Tekstballonnen vallen niet meer over de bovenbalk','Geen rangnummers zolang niemand punten heeft']},
   {v:'1.11.0',d:'03-12-2026',en:['Levels and XP: earn XP at online Standard tables (bots count too) and from achievements; others see your level','The Party and Neon themes are gone; Pixelated, Classic and Sketch stay','Settings are split: Look has dropdowns for the theme, suit colours, card back, table and name colour, plus a preview; language, sounds and alerts are under the Settings cog at the top','Thrown cards land with a small bump','A more compact home screen that fits a desktop screen without scrolling; How to play and What\'s new are under the Info button at the top','Learn to play: a guided first round against Leo','Daily deal: one round with the same cards for everyone, and a list of today\'s best scores','Invite links: send a link that opens straight into your table','Install the game as an app on your phone or computer, and play bots offline','Teams: 4, 6 or 8 players, partners share a score','Quick game: out at 51','Card backs, table colours and name colours you unlock with achievements, with a preview; other players see your card back and name colour','Chat filter: swearing is fine, slurs are blocked. Three in a row and your chat is off at that table','Four-colour suits, an option for small screens','Your turn alert: the tab title flashes and phones buzz','How you play: average hand when you call, false Balls, rounds won and favourite throw on your account screen','Mute or report a player in the chat','A privacy page that says what the game stores','Fixed: poker hands you already had popped up again at online tables; now only new ones do'],
                             nl:['Levels en XP: verdien XP aan online standaardtafels (ook met bots) en met prestaties; anderen zien je level','De thema\'s Feest en Neon zijn weg; Pixel, Klassiek en Schets blijven','Instellingen zijn gesplitst: Uiterlijk heeft keuzelijsten voor thema, kleuren, achterkant, tafel en naamkleur, plus een voorbeeld; taal, geluid en meldingen staan onder het tandwiel Instellingen bovenaan','Gegooide kaarten landen met een klein tikje','Een compacter startscherm dat op een computerscherm past zonder scrollen; Zo speel je en Wat is er nieuw staan onder de knop Info bovenaan','Leer spelen: een begeleide eerste ronde tegen Leo','Deal van de dag: één ronde met dezelfde kaarten voor iedereen, en een lijst met de beste scores van vandaag','Uitnodigingslinks: stuur een link die meteen naar je tafel gaat','Installeer het spel als app op je telefoon of computer, en speel offline tegen bots','Teams: 4, 6 of 8 spelers, partners delen een score','Snel spel: uit bij 51','Achterkanten, tafelkleuren en naamkleuren die je vrijspeelt met prestaties, met een voorbeeld; anderen zien jouw achterkant en naamkleur','Chatfilter: vloeken mag, scheldwoorden over afkomst, geloof, geaardheid of beperking niet. Drie keer en je chat gaat uit aan die tafel','Vier kleuren voor de symbolen, handig op kleine schermen','Beurtmelding: de tabtitel knippert en telefoons trillen','Hoe je speelt: gemiddelde hand als je roept, valse Balzak, gewonnen rondes en favoriete worp op je accountscherm','Demp of meld een speler in de chat','Een privacypagina die zegt wat het spel bewaart','Opgelost: pokerhanden die je al had, verschenen opnieuw aan online tafels; nu alleen nieuwe']},
@@ -1320,7 +1327,7 @@ function outcomeJingle(st){
   SFX.lose();
 }
 let lastTurnChime=null;
-function splash(){ const d=document.createElement('div'); d.className='splash'; d.innerHTML='<span>'+L('BALLS!','BALZAK!')+'</span>'; document.body.appendChild(d); setTimeout(()=>d.remove(),1350); }
+function splash(isFalse){ const d=document.createElement('div'); d.className='splash'+(isFalse?' false':''); d.innerHTML='<span>'+L('BALLS!','BALZAK!')+'</span>'; document.body.appendChild(d); setTimeout(()=>d.remove(),1350); }
 
 /* ================= CONTROLLER ================= */
 let S=null, mode=null, me=null, myName=load('balls.name')||'', sel=new Set();
@@ -1679,7 +1686,7 @@ function afterState(prev){
   turnAlert();
   if(prev && S && mode==='online' && prev.host!==me && S.host===me) toast(L('The host left. You are the host now.','De host is weg. Jij bent nu de host.'));
   if(S && S.result && (S.phase==='reveal'||S.phase==='over') && lastSplash!==S.result.id){
-    splash(); outcomeJingle(S); lastSplash=S.result.id;
+    splash(!!S.result.falseB); outcomeJingle(S); lastSplash=S.result.id;
   }
   const before = (prev && S && prev.phase==='play') ? snapRects() : null;
   render();
@@ -1981,6 +1988,17 @@ let pendingInvite=(()=>{ try{ const u=new URL(location.href), t=(u.searchParams.
   if(u.searchParams.has('t')){ u.searchParams.delete('t'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); }
   return /^[A-Z]{4}$/.test(t)?t:null; }catch(e){ return null; } })();
 if(pendingInvite) store('balls.room',pendingInvite);
+/* reloading the page, or a phone dropping the tab, puts you straight back at your table */
+function markRoom(){ if(mode==='online'&&roomCode) store('balls.roomAt',String(Date.now())); }
+addEventListener('pagehide',markRoom);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') markRoom(); });
+function autoRejoin(){
+  if(pendingInvite||mode||!serverMode) return;
+  const code=load('balls.room'), at=+(load('balls.roomAt')||0); store('balls.roomAt',undefined);
+  if(!code||!/^[A-Z]{4}$/.test(code)||Date.now()-at>2*3600e3) return;
+  if(!myName.trim()&&!acct) return;
+  joinRoom(code,true);
+}
 function useInvite(){
   if(!pendingInvite||mode) return; const code=pendingInvite; pendingInvite=null;
   if(!serverMode&&!db) return;
@@ -2183,12 +2201,12 @@ async function createRoom(tableMode='custom'){
   try{ await r.set(state); subscribe(code); }
   catch(e){ homeErr = e&&e.code==='invalid_argument' ? L('You can only view this page, so you cannot open a table. Ask the owner to invite you as an editor.','Je kunt deze pagina alleen bekijken, dus je kunt geen tafel openen. Vraag de eigenaar om je als bewerker uit te nodigen.') : L('Could not create the table. Try again.','De tafel kon niet worden gemaakt. Probeer het opnieuw.'); render(); }
 }
-async function joinRoom(code){
+async function joinRoom(code,quiet=false){
   me=onlineId;
   code=(code||'').trim().toUpperCase();
   if(!myName.trim()&&!acct){ homeErr=L('Enter your name first.','Vul eerst je naam in.'); render(); return; }
   if(!/^[A-Z]{4}$/.test(code)){ homeErr=L('A table code is 4 letters.','Een tafelcode heeft 4 letters.'); render(); return; }
-  if(serverMode){ serverSubscribe(code); const r=await serverOpen(code); if(!r.ok) leaveTable(r.msg); return; }
+  if(serverMode){ serverSubscribe(code); const r=await serverOpen(code); if(!r.ok) leaveTable(quiet?'':r.msg); return; }
   const r=db.doc('rooms/'+code);
   try{
     let lease={acquired:false};
@@ -2414,6 +2432,7 @@ function renderLobby(){
 }
 
 let lastTap={c:null,t:0};
+let quitAt=0; const quitArmed=()=>Date.now()-quitAt<3000;
 /* desktop keys at the table: Enter throws the selected cards, D takes from the deck, B calls Balls */
 document.addEventListener('keydown',e=>{
   if(!S||!mode||mode==='tabletop'||S.phase!=='play'||e.ctrlKey||e.metaKey||e.altKey) return;
@@ -2442,7 +2461,7 @@ function renderGame(){
 
   let status, sub='';
   if(S.phase!=='play'){ status=L('Round over','Ronde voorbij'); }
-  else if(!roundLive(S)){ status=L(`Round ${S.round} is about to start`,`Ronde ${S.round} begint zo`); sub=L('Get ready…','Maak je klaar…'); }
+  else if(!roundLive(S)){ status=L('Get ready…','Maak je klaar…'); }
   else if(myTurn && S.step==='throw'){
     status=L('Your turn — throw','Jouw beurt — gooi');
     sub = ballsOK ? L(`You hold ${hv}. Call Balls, or keep playing.`,`Je hebt ${hv}. Roep Balzak, of speel door.`) : (hv<=RULES.callMax ? L(`You hold ${hv}. You can call Balls next turn.`,`Je hebt ${hv}. Volgende beurt mag je Balzak roepen.`) : L('Tap one card, or several of the same rank.','Tik op een kaart, of op meerdere van dezelfde waarde.'));
@@ -2468,7 +2487,7 @@ function renderGame(){
       <button class="icon ic" id="b-chat" aria-label="${L('Chat and reactions','Chat en reacties')}">${ICON.chat}<span class="chatbadge">${chatUnread||''}</span></button>
       <button class="icon" id="b-scores">${L('Scores','Stand')}</button>
       <button class="icon ic" id="b-settings" aria-label="${L('Settings','Instellingen')}">${ICON.settings}</button>
-      <button class="icon" id="b-quit">${mode==='online'?L('Leave','Verlaten'):L('Quit','Stoppen')}</button>
+      <button class="icon ${quitArmed()?'arm':''}" id="b-quit">${quitArmed()?L('Sure?','Zeker?'):mode==='online'?L('Leave','Verlaten'):L('Quit','Stoppen')}</button>
     </div>
     <div class="opps">${order.map(p=>{
       const n=(S.hands[p.id]||[]).length;
@@ -2511,12 +2530,18 @@ function renderGame(){
   $('#b-chat').onclick=openChat;
   $('#b-info').onclick=()=>{ showInfo=!showInfo; render(); };
   $('#b-settings').onclick=()=>{ showSettings=true; render(); };
-  $('#b-quit').onclick=()=>{ if(cdEl){ cdEl.remove(); cdEl=null; clearInterval(cdTimer); } if(mode==='online') leaveTable(); else { mode=null; S=null; clearTimeout(botTimer); botKey=null; render(); } };
+  $('#b-quit').onclick=()=>{
+    /* mid-game, leaving takes a second tap so a stray tap doesn't cost you the match */
+    if(S&&S.phase==='play'&&!S.tut&&!quitArmed()){ quitAt=Date.now(); render(); setTimeout(()=>{ if(!quitArmed()&&$('#b-quit.arm')) render(); },3100); return; }
+    quitAt=0; if(cdEl){ cdEl.remove(); cdEl=null; clearInterval(cdTimer); } if(mode==='online') leaveTable(); else { mode=null; S=null; clearTimeout(botTimer); botKey=null; render(); } };
   app.querySelectorAll('.hand [data-c]').forEach(el=>{
     /* tap selects, a quick second tap on the same card throws it (with any other selected cards of that rank) */
     const toggle=()=>{ if(!(myTurn&&S.step==='throw')) return; const c=el.dataset.c, now=Date.now();
       if(lastTap.c===c&&now-lastTap.t<380){ lastTap={c:null,t:0}; sel.add(c); const cs=[...sel].filter(x=>hand.includes(x)); if(validThrow(cs)){ act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); return; } render(); return; }
-      lastTap={c,t:now}; sel.has(c)?sel.delete(c):sel.add(c); render(); };
+      lastTap={c,t:now};
+      /* a card of another rank can't go with what you picked, so it takes its place */
+      if(sel.has(c)) sel.delete(c); else { if([...sel].some(x=>hand.includes(x)&&rank(x)!==rank(c))) sel.clear(); sel.add(c); }
+      render(); };
     el.onclick=toggle; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();} };
   });
   $('#b-throw').onclick=()=>{ const cs=[...sel]; act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); };
@@ -3139,7 +3164,7 @@ buildPixelJokers().then(()=>{ if(mode) render(); else renderHome(); });
   dbChecked=true;
   if(!mode) render();
   try{ await acctP; }catch(e){}
-  useInvite();
+  useInvite(); autoRejoin();
 })();
 })();
 </script>
