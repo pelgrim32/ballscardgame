@@ -147,6 +147,11 @@ async function route(req, env){
       }
       return new Response(dailyCache.text,{headers:{'content-type':'application/json',...CORS}});
     }
+    if(url.pathname==='/api/profile'){
+      const n=url.searchParams.get('n')||''; if(!/^[A-Za-z0-9_-]{3,14}$/.test(n)) return json({error:'bad'},400);
+      const r=await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).fetch('https://acct/profile',{method:'POST',body:JSON.stringify({name:n})});
+      return new Response(await r.text(),{status:r.status,headers:{'content-type':'application/json','cache-control':'max-age=30',...CORS}});
+    }
     if(url.pathname==='/api/lobby'){
       /* the open-table list is asked for every 20 s by every open home screen: keep a copy for a few seconds */
       const now=Date.now();
@@ -179,6 +184,8 @@ const ACH_IDS=['a69','a69x2','a100','w0','w1','w2','w3','w4','j1','j2','j4','t3j
 /* poker hands to collect (best hand you hold). Jokers aren't wild: two Jokers are a pair, but they never make a straight or flush */
 /* accounts from before levels start with XP for what they already did */
 const xpOf=u=>u.xp!=null?u.xp:(u.played||0)*120+(u.wins||0)*100+Object.keys(u.ach||{}).length*XP.ach;
+/* earned card backs: how full someone's back is, sent with the player so everyone sees the same */
+const setFill=(p,e)=>{ const f=p.back?backFill(p.back,e):null; if(f!=null) p.fill=Math.round(f*100)/100; else delete p.fill; };
 const POKER=['pair','twopair','trips','straight','flush','fullhouse','quads','straightflush','royal'];
 function pokerHand(hand){
   const cs=(hand||[]).filter(c=>rank(c)!=='X'), by={}, su={};
@@ -214,6 +221,7 @@ export class Accounts {
     let b={}; try{ b=await req.json()||{}; }catch(e){}
     const out=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json'}});
     const no=(code,status=400)=>out({error:code},status);
+    const earnedOf=u=>({calls:Math.max(0,((u.st||{}).calls||0)-((u.st||{}).falseB||0)),wins:u.wins||0});
     const pub=u=>({name:u.name,wins:u.wins||0,losses:u.losses||0,played:u.played||0,since:u.created,ach:u.ach||{},dev:u.role==='dev',streak:u.streak||0,best:u.best||0,poker:u.poker||{},log:u.log||[],st:u.st||{},xp:xpOf(u)});
     /* unlock achievements; "all" follows once every other one is in (the dev can't play against himself) */
     const grant=(u,ids)=>{
@@ -273,7 +281,7 @@ export class Accounts {
         u.salt=b64u(crypto.getRandomValues(new Uint8Array(16))); u.hash=await pwHash(b.next,u.salt);
         await st.put(keyOf(u.name),u); return out({ok:true});
       }
-      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev',ach:Object.keys(u.ach||{}).length,xp:xpOf(u),poker:Object.keys(u.poker||{})}):no('auth',401); }
+      case 'verify': { const u=await session(b.token); return u?out({uid:u.uid,name:u.name,dev:u.role==='dev',ach:Object.keys(u.ach||{}).length,xp:xpOf(u),poker:Object.keys(u.poker||{}),earned:earnedOf(u)}):no('auth',401); }
       /* ---- daily deal: one secret seed per day, one go per account ---- */
       case 'daily-seed': {
         const day=dayKey(), d=await dailyDay(st,day);
@@ -287,6 +295,11 @@ export class Accounts {
         if(!d.e[u.uid]){ d.e[u.uid]={n:u.name,p:Math.round(Number(b.pts)||0),t:Math.max(0,Math.round(Number(b.turns)||0)),w:!!b.won,at:Date.now()}; await st.put('d:'+day,d); }
         return out({ok:true,mine:d.e[u.uid],board:dailyBoard(d,day)});
       }
+      /* a player's public profile, shown when someone taps them at a table: no uid, no match log */
+      case 'profile': { const u=await st.get(keyOf(String(b.name||''))); if(!u) return no('nouser',404); const t=u.st||{};
+        const ach=Object.entries(u.ach||{}).sort((a,c)=>c[1]-a[1]).map(x=>x[0]);
+        return out({name:u.name,lv:lvlInfo(xpOf(u)).lv,wins:u.wins||0,losses:u.losses||0,played:u.played||0,best:u.best||0,since:u.created,
+          achN:ach.length,ach:ach.slice(0,6),calls:Math.max(0,(t.calls||0)-(t.falseB||0)),falseB:t.falseB||0,rw:t.rw||0,rounds:t.rounds||0,dev:u.role==='dev'}); }
       case 'daily-board': { const day=dayKey(), d=await dailyDay(st,day); return out(dailyBoard(d,day)); }
       /* ---- reports from the chat: kept for the dev, newest first, last 100 ---- */
       case 'report': {
@@ -479,10 +492,10 @@ export class Table {
     }
     this.sec[id]=secret; delete this.meta.away[id]; if(p.left){ delete p.left; }
     this.meta.acct=this.meta.acct||{};
-    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name,ach:account.ach||0,lv:lvlInfo(account.xp||0).lv,poker:Array.isArray(account.poker)?account.poker:[]}; p.name=account.name; p.acct=true; p.lv=lvlInfo(account.xp||0).lv; if(account.dev) p.dev=true; else delete p.dev;
+    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name,ach:account.ach||0,lv:lvlInfo(account.xp||0).lv,earned:account.earned||{},poker:Array.isArray(account.poker)?account.poker:[]}; p.name=account.name; p.acct=true; p.lv=lvlInfo(account.xp||0).lv; if(account.dev) p.dev=true; else delete p.dev;
       /* title: checked against the level this account has right now */
       if(m.title&&titleOK(String(m.title),p.lv)) p.title=String(m.title); else delete p.title;
-      if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),account.ach||0)) p.nc=String(m.nc); else delete p.nc; } }
+      if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0,account.earned)) p.back=String(m.back); else delete p.back; setFill(p,account.earned); if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),account.ach||0)) p.nc=String(m.nc); else delete p.nc; } }
     else if(s.phase==='lobby'){ delete this.meta.acct[id]; delete p.acct; delete p.dev; delete p.lv; delete p.title; }
     ws.serializeAttachment({id,lang:m.lang==='nl'?'nl':'en'});
     await this.save();
@@ -567,7 +580,7 @@ export class Table {
         break; }
       /* card back and name colour, checked against the achievements this account had when it sat down */
       case 'look': { const ac=(this.meta.acct||{})[id]; if(!ac||!me) return; const n=ac.ach||0;
-        if(m.back&&m.back!=='std'&&backOK(String(m.back),n)) me.back=String(m.back); else delete me.back;
+        if(m.back&&m.back!=='std'&&backOK(String(m.back),n,ac.earned)) me.back=String(m.back); else delete me.back; setFill(me,ac.earned);
         if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),n)) me.nc=String(m.nc); else delete me.nc;
         if(m.title&&titleOK(String(m.title),ac.lv||0)) me.title=String(m.title); else if('title' in m) delete me.title; break; }
       case 'ready': { if(s.phase!=='lobby'||!me||host) return; me.ready=!!m.on; break; }

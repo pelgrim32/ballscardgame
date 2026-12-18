@@ -76,7 +76,14 @@ ok(me.status === 200 && me.body.user && me.body.user.name === name, 'session tok
   ok(!C.st.players.find(p => p.id === tp.id).title, 'a title above your level is refused');
   C.act('look', { title: 'legend' }); await wait(300);
   ok(!C.st.players.find(p => p.id === tp.id).title, 'changing to a locked title is refused too');
+  C.act('look', { back: 'calls' }); await wait(300);
+  ok(!C.st.players.find(p => p.id === tp.id).back, 'an earned card back is refused before you earned it');
   C.act('leave'); C.close(); }
+{ const r = await fetch(BASE + '/api/profile?n=' + name); const pr = await r.json();
+  ok(r.status === 200 && pr.name === name && 'wins' in pr && 'lv' in pr, 'a player profile can be looked up', JSON.stringify(pr).slice(0, 120));
+  ok(!('uid' in pr) && !('log' in pr), 'the profile does not give away the account id or match log');
+  const miss = await fetch(BASE + '/api/profile?n=Nobody' + uniq().slice(0, 4));
+  ok(miss.status === 404, 'an unknown name gets no profile'); }
 
 /* ---------- a custom table: lobby, bots, a full round ---------- */
 const T = code(); const hp = player('Hanna');

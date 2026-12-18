@@ -817,6 +817,50 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 .skin-sketch .heap .card{filter:none;opacity:.55}
 /* the deck is nearly empty: the cap warns that a reshuffle is coming */
 .cap.low{color:var(--orange)!important}
+
+/* ---------- 1.15 ---------- */
+/* earned card backs: a dark back that fills up with colour */
+.card.back .bfill{display:none;position:absolute;left:calc(var(--cw)*.06);right:calc(var(--cw)*.06);bottom:calc(var(--cw)*.06);height:calc((100% - var(--cw)*.12)*var(--fill,0));background:repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 2px,transparent 2px 6px),var(--fc);border-top:2px solid rgba(255,255,255,.8);border-radius:0 0 calc(var(--cw)*.05) calc(var(--cw)*.05);box-sizing:border-box;pointer-events:none}
+html.bk-calls #b-deck,.bkf-calls{--fc:#f5c34b;--fill:var(--fcalls,0)}
+html.bk-wins #b-deck,.bkf-wins{--fc:#e0453a;--fill:var(--fwins,0)}
+html.bk-calls #b-deck .bfill,html.bk-wins #b-deck .bfill,.bkf-calls .card.back .bfill,.bkf-wins .card.back .bfill{display:block}
+html.bk-calls #b-deck .lattice,html.bk-wins #b-deck .lattice,.bkf-calls .lattice,.bkf-wins .lattice{filter:grayscale(1) brightness(.42)}
+.skin-sketch .bkf-calls .lattice,.skin-sketch .bkf-wins .lattice,html.skin-sketch.bk-calls #b-deck .lattice{filter:grayscale(1)}
+.skin-pixel .card.back .bfill{border-radius:0;border-top-width:3px}
+.opp[data-back=calls]{--fc:#f5c34b}.opp[data-back=wins]{--fc:#e0453a}
+.opp[data-back=calls] .minifan i,.opp[data-back=wins] .minifan i{background:linear-gradient(to top,var(--fc) calc(var(--fill,0)*100%),#2b2f3a 0);border-color:#fffdf7}
+/* winter table: cold felt with a few flakes of snow (they don't move) */
+html.tb-winter{--tbl:#5d9bd1}
+html.tb-winter body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:#5d9bd1;mix-blend-mode:hue}
+html.tb-winter body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.55) 0 1.3px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 1.5px),radial-gradient(circle,rgba(255,255,255,.45) 0 .8px,transparent 1.3px);background-size:97px 113px,131px 89px,61px 73px;background-position:13px 29px,71px 5px,37px 51px}
+html.skin-sketch.tb-winter body::before{background-image:radial-gradient(circle,rgba(47,111,214,.35) 0 1.3px,transparent 1.8px),radial-gradient(circle,rgba(47,111,214,.25) 0 1px,transparent 1.5px)}
+.tint.tbf-winter{background:#5d9bd1;mix-blend-mode:hue}
+/* tap a player to see them */
+.opp{cursor:pointer}
+.opp:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.phead{display:flex;align-items:center;gap:12px}
+.phead .av{width:48px;height:48px;font-size:24px;border-radius:10px}
+.phead h3{margin:0}
+.phead .sub{margin:2px 0 0}
+.achrow{display:flex;flex-wrap:wrap;gap:5px}
+.achrow span{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--panel-lo);color:var(--ink)}
+/* how the round went */
+.replay{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.replay li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;padding:5px 8px;border-radius:8px;background:var(--panel-lo);font-size:14px}
+.replay li .n{font-size:11px;color:var(--ink-dim);min-width:18px;font-variant-numeric:tabular-nums}
+.replay li:not(.sh):not(.call){flex-wrap:nowrap}
+.replay li .who{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+.replay li .thr{display:flex;gap:2px;flex:none}
+.replay li .arr{color:var(--ink-dim);font-weight:700;padding:0 2px;flex:none}
+.replay li>.card{flex:none}
+.replay li .card.small{--cw:26px;--ch:36px}
+.replay li.mine{box-shadow:inset 3px 0 0 var(--blue)}
+.replay li.caller{box-shadow:inset 3px 0 0 var(--gold)}
+.replay li.call{background:var(--gold);color:#2a1d00;font-weight:700}
+.replay li.call.false{background:var(--red);color:#fff}
+.replay li.sh{background:none;color:var(--ink-dim);font-style:italic;justify-content:center}
+.replay .dim{color:var(--ink-dim)}
+.skin-sketch .replay li.call{color:#22305c}
 </style>
 
 </head><body style="margin:0">
@@ -830,8 +874,10 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.14.0';
+const VERSION='1.15.0';
 const DEVLOG=[
+  {v:'1.15.0',d:'18-12-2026',en:['Tap a player at the table to see their profile: this game\'s numbers, and for accounts their wins, win rate, best streak and latest achievements','How the round went: after a round, see every throw and take in order (also under Scores during the next round)','Two card backs you earn by playing online: Balls caller fills up with every Balls call, Winner with every win, until it is full at 100','Winter table: free from December to February, and yours to keep if you finish a game in that time'],
+                            nl:['Tik op een speler aan tafel voor zijn profiel: de cijfers van dit potje, en bij accounts ook winst, winstpercentage, beste reeks en de laatste prestaties','Zo ging de ronde: zie na een ronde elke worp en elke gepakte kaart op volgorde (ook onder Stand tijdens de volgende ronde)','Twee achterkanten die je verdient door online te spelen: Balzakroeper loopt vol met elke Balzak, Winnaar met elke overwinning, tot hij bij 100 helemaal vol is','Wintertafel: gratis van december tot februari, en die houd je als je in die tijd een potje uitspeelt']},
   {v:'1.14.0',d:'18-12-2026',en:['Your score bar shows a faint line where you would land if you lost the round now: red if that puts you out, gold if it lands on 69 or 100','Hitting 69 or 100 gets its own moment in the results: the score counts up to it, then drops','The last few thrown-away cards lie in a heap under the last throw','The deck count turns orange when it is about to be reshuffled','Daily deal streak: play on days in a row and the count shows on the button, the result and what you share','Phones buzz a little when you pick and throw cards and at the end of a round (can be turned off in Settings)','When a level gives you a new title, you get told'],
                             nl:['Je scorebalkje laat met een vaag streepje zien waar je uitkomt als je deze ronde nu verliest: rood als je er dan uit ligt, goud als je op 69 of 100 belandt','Op 69 of 100 komen krijgt een eigen moment in de uitslag: de score telt erheen en zakt dan','De laatste weggegooide kaarten liggen op een hoopje onder de laatste worp','Het aantal op de stapel wordt oranje als er bijna opnieuw geschud wordt','Reeks voor de deal van de dag: speel dagen achter elkaar en de teller staat op de knop, bij de uitslag en in wat je deelt','Telefoons trillen kort als je kaarten kiest en gooit en aan het eind van een ronde (uit te zetten bij Instellingen)','Krijg je door een level een nieuwe titel, dan hoor je dat']},
   {v:'1.13.0',d:'18-12-2026',en:['A bar under every score shows how close that player is to going out, with marks at 69 and 100','Pick cards and the hand box shows what you keep after the throw','Scores and your hand total count up and down instead of jumping','Round results come in player by player, and anyone knocked out gets stamped OUT','With a turn timer, a fuse burns down on whoever is playing','Your hand is held as a slight fan','Quick lines in the chat (Good game, Oops, Bluffing?…), shown in each player\'s own language','Bots react now and then when a round ends','Titles under your name, unlocked by level','Share your daily deal result without giving away the cards','Fixed: when everyone left went out in the same round, nobody won the match','Faster drawing of the Pixelated cards'],
@@ -901,8 +947,11 @@ const CARD_RULES=['startHand','decks','jokers','callMax','falsePenalty','elimAt'
 /* Teams: 4, 6 or 8 players, partners sit opposite each other and share one score */
 const teamsOK = n => n>=4 && n%2===0;
 /* card backs: unlocked by the number of achievements; the server checks this before others see it */
-const BACKS=[['std',0],['teal',3],['violet',6],['lime',10],['mono',15],['gold',22],['rose',30]];
-const backOK=(b,n)=>BACKS.some(([k,need])=>k===b&&n>=need);
+const BACKS=[['std',0],['teal',3],['violet',6],['lime',10],['mono',15],['gold',22],['rose',30],['calls',0],['wins',0]];
+/* earned backs: yours after one Balls call (or one win) at an online Standard table, and they fill up until 100 */
+const EARNED={calls:100,wins:100};
+const backOK=(b,n,c)=>BACKS.some(([k,need])=>k===b&&n>=need)&&(!(b in EARNED)||((c||{})[b]||0)>=1);
+const backFill=(b,c)=>b in EARNED?Math.min(1,((c||{})[b]||0)/EARNED[b]):null;
 /* name colours, unlocked the same way; gold stays for the dev */
 const NAMECOLS=[['std',0],['red',2],['orange',5],['green',8],['sky',12],['violet',18],['pink',25]];
 const ncOK=(c,n)=>NAMECOLS.some(([k,need])=>k===c&&n>=need);
@@ -1005,6 +1054,8 @@ function startRound(s){
   s.hands={}; s.turnsTaken={};
   for(const p of s.players){ if(p.out) continue; s.hands[p.id]=deck.splice(0,RULES.startHand); s.turnsTaken[p.id]=0; }
   s.avail=[deck.pop()]; s.pile=[]; s.known={}; s.tb={}; s.deck=deck; s.thrown=[]; s.step='throw';
+  /* every move this round, public info only (what was thrown, what was taken from the table), for the round replay */
+  s.moves=[{up:s.avail[0]}];
   s.turn=nextAlive(s,s.dealer); s.phase='play'; s.result=null; s.lastDraw=null;
   s.startAt=Date.now()+(SPEED[RULES.speed]||SPEED.normal).cd; s.turnAt=s.startAt;
   addLog(s,{t:'start',r:s.round,n:s.players[s.dealer].name});
@@ -1014,7 +1065,7 @@ const roundLive = s => !s.startAt || Date.now() >= s.startAt;
 const LOBBY_AFTER_MS=60000, NEXT_ROUND_MS=5000;
 /* host leaves: the next person in seat order (not a bot, still at the table) takes over */
 function nextHost(s,id){ const n=s.players.length, i=s.players.findIndex(p=>p.id===id); for(let k=1;k<n;k++){ const p=s.players[(i+k+n)%n]; if(p&&!p.bot&&!p.left&&p.id!==id) return p.id; } return null; }
-function resetToLobby(s){ s.players=s.players.filter(p=>!p.left); s.phase='lobby'; s.round=0; s.result=null; s.players.forEach(p=>{p.score=0;p.out=false;p.ready=false;}); s.hands={}; s.log=[]; s.history=[]; s.stats={}; s.overAt=null; }
+function resetToLobby(s){ s.players=s.players.filter(p=>!p.left); s.phase='lobby'; s.round=0; s.result=null; s.players.forEach(p=>{p.score=0;p.out=false;p.ready=false;}); s.hands={}; s.log=[]; s.history=[]; s.stats={}; s.moves=[]; s.lastMoves=null; s.overAt=null; }
 const isReady=(s,p)=>p.bot||p.id===s.host||!!p.ready;
 const notReady=s=>s.players.filter(p=>!isReady(s,p));
 function isTurn(s,id){ return s.phase==='play' && roundLive(s) && s.players[s.turn] && s.players[s.turn].id===id; }
@@ -1049,10 +1100,11 @@ function doDraw(s,id,src,card){
   if(src!=='deck'){ s.known=s.known||{}; (s.known[id]=s.known[id]||[]).push(c); }
   const thrownTxt=s.thrown.map(label).join(' ');
   addLog(s,{t:'move',n:pname(s,id),c:s.thrown.slice(),src,g:src==='deck'?null:c});
+  (s.moves=s.moves||[]).push({p:id,c:s.thrown.slice(),g:src==='deck'?null:c});
   s.pile.push(...s.avail); s.avail=s.thrown; s.thrown=[];
   s.turnsTaken[id]=(s.turnsTaken[id]||0)+1;
   s.lastDraw={id, src, open: src==='deck'?null:c, v:(s.v||0)+1};
-  if(!s.deck.length && s.pile.length){ s.deck=shuffle(s.pile,s); s.pile=[]; addLog(s,{t:'shuffle'}); }
+  if(!s.deck.length && s.pile.length){ s.deck=shuffle(s.pile,s); s.pile=[]; addLog(s,{t:'shuffle'}); (s.moves=s.moves||[]).push({sh:1}); }
   s.step='throw'; s.turn=nextAlive(s,s.turn); s.turnAt=Date.now();
 }
 function doBalls(s,id){
@@ -1105,6 +1157,8 @@ function scoreRound(s,id,vals,{hands=null,overCall=false}={}){
   else { const al=s.players.map((p,i)=>i).filter(i=>!s.players[i].out); s.dealer=al[Math.floor(rnd(s)*al.length)]; coin=true; }
   s.result={id:Math.random().toString(36).slice(2), round:s.round, caller:id, cv, falseB, winner, coin, beaters, rows};
   addLog(s,{t:'balls',n:pname(s,id),f:falseB});
+  (s.moves=s.moves||[]).push({p:id,b:cv,f:falseB});
+  s.lastMoves={r:s.round,m:s.moves};
   bump(s,id,falseB?'falseB':'balls'); bump(s,id,'callSum',cv); if(winner!==null) bump(s,winner,'wins');
   s.history=[...(s.history||[]),{round:s.round,caller:id,falseB,winner,rows:Object.fromEntries(rows.map(x=>[x.id,{gain:x.gain,after:x.after,out:x.notes.includes('Eliminated')}]))}];
   s.phase = sidesLeft(s)<=1 || s.daily ? 'over' : 'reveal';
@@ -1329,7 +1383,7 @@ function buildPixelJokers(){
   })));
 }
 function cardHTML(c,{cls='',attrs=''}={}){
-  if(c==='back') return `<div class="card back ${cls}" ${attrs}><div class="lattice"></div></div>`;
+  if(c==='back') return `<div class="card back ${cls}" ${attrs}><div class="lattice"></div><i class="bfill"></i></div>`;
   const r=rank(c), classic=['classic','sketch'].includes(skin);
   if(r==='X'){
     const n=+c.slice(2);
@@ -1466,12 +1520,26 @@ applySkin();
 /* look options that belong to you: four-colour suits, card back and table colour (unlocked with achievements) */
 let myTitle=load('balls.title')||'';
 let fourCol=load('balls.four')==='1', myBack=load('balls.back')||'std', myTable=load('balls.table')||'std', myNC=load('balls.nc')||'std', turnAlerts=load('balls.alerts')!=='0';
-const TABLES=[['std',0],['ocean',5],['wine',12],['plum',18],['night',26]];
+const TABLES=[['std',0],['ocean',5],['wine',12],['plum',18],['night',26],['winter',0]];
 const achN=()=>acct?Object.keys(acct.ach||{}).length:0;
-const unlocked=(list,k)=>{ const e=list.find(x=>x[0]===k); return !!e&&achN()>=e[1]; };
+const earnedN=()=>acct?{calls:Math.max(0,((acct.st||{}).calls||0)-((acct.st||{}).falseB||0)),wins:acct.wins||0}:{};
+/* the winter table: free in December, January and February; finish a game in that time and it stays yours */
+const inWinter=()=>[11,0,1].includes(new Date().getMonth());
+const winterOK=()=>inWinter()||load('balls.winter')==='1';
+const unlocked=(list,k)=>{ const e=list.find(x=>x[0]===k); if(!e) return false;
+  if(list===BACKS&&k in EARNED) return (earnedN()[k]||0)>=1;
+  if(list===TABLES&&k==='winter') return winterOK();
+  return achN()>=e[1]; };
+/* what still locks an option, as text for the menus: '' when it is yours */
+const lockOf=(list,k)=>{ if(k==='std'||unlocked(list,k)) return '';
+  if(list===BACKS&&k==='calls') return L('call Balls once online','roep één keer Balzak online');
+  if(list===BACKS&&k==='wins') return L('win once online','win één keer online');
+  if(list===TABLES&&k==='winter') return L('December to February','december tot februari');
+  return '★ '+(list.find(x=>x[0]===k)||[0,0])[1]; };
 function applyLook(){ const h=document.documentElement; h.classList.toggle('four',fourCol);
   for(const [k] of BACKS) h.classList.toggle('bk-'+k, k!=='std'&&k===myBack&&unlocked(BACKS,k));
-  for(const [k] of TABLES) h.classList.toggle('tb-'+k, k!=='std'&&k===myTable&&unlocked(TABLES,k)); }
+  for(const [k] of TABLES) h.classList.toggle('tb-'+k, k!=='std'&&k===myTable&&unlocked(TABLES,k));
+  const e=earnedN(); for(const k in EARNED) h.style.setProperty('--f'+k, backFill(k,e)); }
 let hc=false;
 function applyHC(){ document.documentElement.classList.toggle('hc',hc); }
 applyHC();
@@ -1810,6 +1878,7 @@ const buzz=pat=>{ if(!buzzOn||!navigator.vibrate||document.hidden) return; try{ 
 function turnAlert(){
   if(!S||S.phase!=='play'||!S.players[S.turn]||S.players[S.turn].id!==me||S.step!=='throw'){ return; }
   const k=S.round+':'+S.turn+':'+((S.turnsTaken||{})[me]||0); if(k===turnKey) return; turnKey=k;
+  if(replayOpen||profileId){ replayOpen=false; profileId=null; setTimeout(render,0); }
   if(!turnAlerts) return;
   if(mode==='online'&&navigator.vibrate&&document.hidden!==true) try{ navigator.vibrate(90); }catch(e){}
   if(document.hidden&&!flashT){ let on=false; flashT=setInterval(()=>{ on=!on; document.title=on?L('Your turn!','Jij bent!'):(lang==='nl'?'Balzakken':'Balls! Card Game'); },1000);
@@ -1821,6 +1890,7 @@ function afterState(prev){
   if(prev && S && mode==='online' && prev.host!==me && S.host===me) toast(L('The host left. You are the host now.','De host is weg. Jij bent nu de host.'));
   if(S && S.result && (S.phase==='reveal'||S.phase==='over') && lastSplash!==S.result.id){
     splash(!!S.result.falseB); outcomeJingle(S); lastSplash=S.result.id; botBanter(S);
+    if(S.phase==='over'&&inWinter()&&load('balls.winter')!=='1'){ store('balls.winter','1'); }
     { const r=S.result, mine=r.rows.find(x=>x.id===me); if(mine) buzz(mine.notes.includes('Eliminated')?[90,60,90,60,160]:r.winner===me?[18,40,18,40,40]:r.caller===me&&r.falseB?[120]:15); }
   }
   const before = (prev && S && prev.phase==='play') ? snapRects() : null;
@@ -2394,7 +2464,7 @@ function leaveTable(msg){
   if(unsub){unsub();unsub=null;} clearTimeout(botTimer); botKey=null;
   if(!watching&&msg&&/already started|al begonnen/.test(msg)) watchOffer=roomCode; else watchOffer=null;
   watching=false; me=onlineId;
-  mode=null; S=null; ref=null; roomCode=null; homeErr=msg||''; store('balls.room',undefined); render(); refreshAcct();
+  clearSheets(); mode=null; S=null; ref=null; roomCode=null; homeErr=msg||''; store('balls.room',undefined); render(); refreshAcct();
 }
 
 /* ================= RENDER ================= */
@@ -2418,7 +2488,11 @@ function renderInner(){
   renderGame();
   fitCards();
   syncCountdown();
-  if(S.phase==='reveal'||S.phase==='over') renderResult();
+  if(replayOpen&&!S.lastMoves) replayOpen=false;
+  if(profileId&&!S.players.some(p=>p.id===profileId)) profileId=null;
+  if(replayOpen) renderReplay();
+  else if(profileId) renderProfile();
+  else if(S.phase==='reveal'||S.phase==='over') renderResult();
   else if(showScores) renderScores();
   else if(showSettings) renderSettings();
   else if(showLook) renderLookSheet();
@@ -2669,7 +2743,7 @@ function renderGame(){
     </div>
     <div class="opps">${order.map(p=>{
       const n=(S.hands[p.id]||[]).length;
-      return `<div class="opp ${p.id===cur.id&&S.phase==='play'?'turn':''} ${p.out?'out':''}" data-pid="${esc(p.id)}" ${p.back?`data-back="${esc(p.back)}"`:''}>
+      return `<div class="opp ${p.id===cur.id&&S.phase==='play'?'turn':''} ${p.out?'out':''}" data-pid="${esc(p.id)}" ${p.back?`data-back="${esc(p.back)}"`:''} ${p.fill!=null?`style="--fill:${+p.fill||0}"`:''} role="button" tabindex="0" aria-label="${L(`${esc(p.name)}: see player`,`${esc(p.name)}: speler bekijken`)}">
         <span class="av" style="background:${avColor(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</span>
         <span class="nm">${nameHTML(p)}${lvTag(p)}</span>${p.team!=null?`<span class="tm ${sameTeam(S,me,p.id)?'mine':''}">${sameTeam(S,me,p.id)?L('Partner','Partner'):teamName(p.team)}</span>`:''}
         <div class="minifan" aria-label="${n} ${L('cards','kaarten')}">${p.out?'':'<i></i>'.repeat(Math.min(n,5))+(n>5?`<em class="mfn">+${n-5}</em>`:'')}</div>
@@ -2733,6 +2807,7 @@ function renderGame(){
     $('#b-throw').onclick=()=>{ const cs=[...sel]; buzz(14); act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); };
     $('#b-balls').onclick=()=>act(s=>doBalls(s,me),{a:'balls'});
   }
+  app.querySelectorAll('.opp[data-pid]').forEach(el=>{ const go=()=>openProfile(el.dataset.pid); el.onclick=go; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
   juice(app);
   $('#b-deck').onclick=()=>{ if(drawStep&&!potato) act(s=>doDraw(s,me,'deck'),{a:'draw',src:'deck'}); };
   if(drawStep) app.querySelectorAll('[data-take]').forEach(el=>{
@@ -3085,8 +3160,8 @@ try{ document.fonts.ready.then(()=>{ if(S&&mode&&S.phase!=='lobby'){ fitKey=null
 const sbtn=(attr,v,on,txt)=>`<button ${attr}="${v}" aria-pressed="${on}" style="width:auto;padding:0 12px">${txt}</button>`;
 function lookHTML(){
   const N=LOOK_NAMES(), have=achN();
-  const opt=(v,cur,txt,lock)=>`<option value="${v}" ${v===cur?'selected':''} ${lock?'disabled':''}>${txt}${lock?` (★ ${lock})`:''}</option>`;
-  const pick=(id,label,list,cur,names)=>`<label for="${id}">${label}</label><select id="${id}" data-look="${id.slice(3)}">${list.map(([k,n])=>opt(k,cur,names[k],n>have?n:0)).join('')}</select>`;
+  const opt=(v,cur,txt,lock)=>`<option value="${v}" ${v===cur?'selected':''} ${lock?'disabled':''}>${txt}${lock?` (${typeof lock==='string'?lock:'★ '+lock})`:''}</option>`;
+  const pick=(id,label,list,cur,names)=>`<label for="${id}">${label}</label><select id="${id}" data-look="${id.slice(3)}">${list.map(([k])=>opt(k,cur,names[k],lockOf(list,k))).join('')}</select>${id==='lk-back'&&myBack in EARNED&&unlocked(BACKS,myBack)?`<span></span><small class="note">${L(`${Math.round(backFill(myBack,earnedN())*100)}% full`,`${Math.round(backFill(myBack,earnedN())*100)}% vol`)}</small>`:''}`;
   return `<div class="rgrid lookgrid">
     <label for="lk-skin">${L('Theme','Thema')}</label><select id="lk-skin" data-look="skin">${[['pixel',L('Pixelated','Pixel')],['classic',L('Classic','Klassiek')],['sketch',L('Sketch','Schets')]].map(([k,t])=>opt(k,skin,t,0)).join('')}</select>
     <label for="lk-four">${L('Suit colours','Kleuren')}</label><select id="lk-four" data-look="four">${opt('0',fourCol?'1':'0',L('Two colours','Twee kleuren'),0)}${opt('1',fourCol?'1':'0',L('Four colours','Vier kleuren'),0)}</select>
@@ -3121,16 +3196,16 @@ function settingsHTML(){ return `<h4 class="sec">${L('Look','Uiterlijk')}</h4>${
 /* ---- your look: card back, table colour and name colour, with a preview. Locked ones can be previewed, not picked ---- */
 let showLook=false, lookPv=null;
 const LOOK_NAMES=()=>({
-  back:{std:L('Standard','Standaard'),teal:L('Teal','Blauwgroen'),violet:L('Violet','Violet'),lime:L('Lime','Limoen'),mono:L('Black','Zwart'),gold:L('Gold','Goud'),rose:L('Rose','Roze')},
-  table:{std:L('Standard','Standaard'),ocean:L('Ocean','Oceaan'),wine:L('Wine','Wijn'),plum:L('Plum','Pruim'),night:L('Night','Nacht')},
+  back:{std:L('Standard','Standaard'),teal:L('Teal','Blauwgroen'),violet:L('Violet','Violet'),lime:L('Lime','Limoen'),mono:L('Black','Zwart'),gold:L('Gold','Goud'),rose:L('Rose','Roze'),calls:L('Balls caller','Balzakroeper'),wins:L('Winner','Winnaar')},
+  table:{std:L('Standard','Standaard'),ocean:L('Ocean','Oceaan'),wine:L('Wine','Wijn'),plum:L('Plum','Pruim'),night:L('Night','Nacht'),winter:L('Winter','Winter')},
   nc:{std:L('Standard','Standaard'),red:L('Red','Rood'),orange:L('Orange','Oranje'),green:L('Green','Groen'),sky:L('Sky','Hemelsblauw'),violet:L('Violet','Violet'),pink:L('Pink','Roze')}});
 function renderLookSheet(){
   const pv=lookPv||(lookPv={back:myBack,table:myTable,nc:myNC}), N=LOOK_NAMES(), have=achN();
   const me_=(acct?acct.name:myName)||L('You','Jij');
   const need=(list,k)=>(list.find(x=>x[0]===k)||[0,0])[1];
   const lockedPv=[['back',BACKS],['table',TABLES],['nc',NAMECOLS]].map(([k,list])=>need(list,pv[k])>have?[k,need(list,pv[k])]:null).filter(Boolean);
-  const sw=(kind,list,inner)=>`<div class="swatches" role="group" aria-label="${kind}">${list.map(([k,n])=>{ const lock=n>have, cur=(kind==='back'?myBack:kind==='table'?myTable:myNC)===k;
-    return `<button class="sw ${lock?'locked':''} ${pv[kind]===k?'pv':''}" data-lk="${kind}" data-lv="${k}" aria-pressed="${cur&&!lock}" aria-label="${N[kind][k]}${lock?', '+L(`locked, ${n} achievements`,`op slot, ${n} prestaties`):''}">${inner(k)}<span class="swn">${N[kind][k]}</span>${lock?`<span class="swl">★ ${n}</span>`:''}</button>`; }).join('')}</div>`;
+  const sw=(kind,list,inner)=>`<div class="swatches" role="group" aria-label="${kind}">${list.map(([k,n])=>{ const lk=lockOf(list,k), lock=!!lk, cur=(kind==='back'?myBack:kind==='table'?myTable:myNC)===k;
+    return `<button class="sw ${lock?'locked':''} ${pv[kind]===k?'pv':''}" data-lk="${kind}" data-lv="${k}" aria-pressed="${cur&&!lock}" aria-label="${N[kind][k]}${lock?', '+L(`locked: ${lk}`,`op slot: ${lk}`):''}">${inner(k)}<span class="swn">${N[kind][k]}</span>${lock?`<span class="swl">${lk}</span>`:''}</button>`; }).join('')}</div>`;
   layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet looksheet" role="dialog" aria-label="${L('Your look','Jouw uiterlijk')}">
     <h3>${L('Your look','Jouw uiterlijk')}</h3>
     <div class="lookprev" id="lookprev"><div class="tint ${pv.table!=='std'?'tbf-'+pv.table:''}"></div>
@@ -3228,14 +3303,69 @@ function syncCountdown(){
 function scoreRows(){
   return S.players.slice().sort((a,b)=>(a.out-b.out)||(a.score-b.score)).map(p=>`<div class="rrow"><span class="who">${p.out?'':rankBadge(S,p.id)} ${nameHTML(p)}${titleTag(p)}${youTag(p)}${p.out?`<span class="tagn bad">${L('out','uit')}</span>`:''}</span><span class="gain"></span><span class="tot">${p.score}</span></div>`).join('');
 }
+/* ---- a player's profile: this game, plus their online record if they have an account ---- */
+let profileId=null; const profileCache={};
+function openProfile(pid){ profileId=pid; const p=S&&S.players.find(x=>x.id===pid);
+  if(p&&p.acct&&serverMode&&!profileCache[p.name]){ profileCache[p.name]={loading:true};
+    fetch(SERVER_URL+'/api/profile?n='+encodeURIComponent(p.name)).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{ profileCache[p.name]=d||{err:true}; if(profileId===pid) render(); }); }
+  render(); }
+function renderProfile(){
+  const p=S&&S.players.find(x=>x.id===profileId); if(!p){ profileId=null; return; }
+  const st=(S.stats||{})[p.id]||{}, pr=p.acct?profileCache[p.name]:null, isMe=p.id===me;
+  const bot=p.bot?{easy:L('Easy bot','Makkelijke bot'),normal:L('Bot','Bot'),hard:L('Hard bot','Moeilijke bot')}[p.lvl||'normal']||L('Bot','Bot'):'';
+  const tile=(v,t)=>`<div class="stile"><b>${v}</b><span>${t}</span></div>`;
+  const pct=x=>x.played?Math.round(x.wins/x.played*100)+'%':'–';
+  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${esc(p.name)}">
+    <div class="phead"><span class="av" style="background:${avColor(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</span>
+      <div><h3>${nameHTML(p)}${isMe?` <span class="dim">(${L('you','jij')})</span>`:''}</h3><p class="sub">${[bot,p.lv?L(`Level ${p.lv}`,`Level ${p.lv}`):'',p.acct?'':p.bot?'':L('Guest','Gast')].filter(Boolean).join(' · ')}${titleTag(p)}</p></div></div>
+    <h4 class="sec">${L('This game','Dit potje')}</h4>
+    <div class="stiles">${tile(p.out?L('out','uit'):p.score,L('Score','Score'))}${tile(st.wins||0,L('Rounds won','Rondes gewonnen'))}${tile((st.balls||0)+(st.falseB||0),L('Balls called','Balzak geroepen'))}${tile(st.falseB||0,L('False Balls','Valse Balzak'))}${tile(st.played||0,L('Cards thrown','Kaarten gegooid'))}${tile(st.balls?(st.callSum/((st.balls||0)+(st.falseB||0))).toFixed(1):'–',L('Avg. hand at call','Gem. hand bij roepen'))}</div>
+    ${p.acct?`<h4 class="sec">${L('Online record','Online')}</h4>${!pr||pr.loading?`<p class="note">${L('Loading…','Laden…')}</p>`:pr.err?`<p class="note">${L('Not available right now.','Nu niet beschikbaar.')}</p>`:`
+      <div class="stiles">${tile(pr.wins,L('Wins','Gewonnen'))}${tile(pr.losses,L('Losses','Verloren'))}${tile(pct(pr),L('Win rate','Winstpercentage'))}${tile(pr.best,L('Best streak','Beste reeks'))}${tile(pr.calls,L('Balls calls','Keer Balzak'))}${tile(pr.achN,L('Achievements','Prestaties'))}</div>
+      ${pr.ach&&pr.ach.length?`<div class="achrow" aria-label="${L('Latest achievements','Laatste prestaties')}">${pr.ach.map(a=>`<span>★ ${esc(achName(a))}</span>`).join('')}</div>`:''}
+      ${pr.since?`<p class="note">${L('Playing since','Speelt sinds')} ${new Date(pr.since).toLocaleDateString(lang==='nl'?'nl-NL':'en-GB',{month:'long',year:'numeric'})}</p>`:''}`}`:''}
+    ${mode==='online'&&!p.bot&&!isMe?`<button class="btn ghost" id="b-pmute">${isMuted(p.name)?L('Unmute in chat','Weer tonen in de chat'):L('Mute in chat','Dempen in de chat')}</button>`:''}
+    <button class="btn" id="b-pclose">${L('Close','Sluiten')}</button>
+  </div></div>`;
+  const close=()=>{ profileId=null; render(); };
+  $('#b-pclose').onclick=close; $('#ov').onclick=e=>{ if(e.target.id==='ov') close(); };
+  const mu=$('#b-pmute'); if(mu) mu.onclick=()=>{ setMuted(p.name,!isMuted(p.name)); render(); };
+}
+/* ---- how the last round went: every throw and take, in order (public info only) ---- */
+let replayOpen=false;
+const clearSheets=()=>{ replayOpen=false; profileId=null; };
+function renderReplay(){
+  const lm=S&&S.lastMoves; if(!lm){ replayOpen=false; return; }
+  const nm=id=>id===me?L('You','Jij'):esc(pname(S,id));
+  const res=S.result&&S.result.round===lm.r?S.result:null, caller=res?res.caller:null;
+  let turn=0;
+  const rows=lm.m.map(x=>{
+    if(x.up) return `<li class="sh">${L('Face-up card to start:','Open kaart bij de start:')} ${cardHTML(x.up,{cls:'small'})}</li>`;
+    if(x.sh) return `<li class="sh">${L('The deck ran out and was reshuffled','De stapel was op en is opnieuw geschud')}</li>`;
+    if(x.b!=null) return `<li class="call ${x.f?'false':''}">${x.f?L(`${nm(x.p)} called Balls with ${x.b}, but it was false`,`${nm(x.p)} riep Balzak met ${x.b}, maar die was vals`):L(`${nm(x.p)} called Balls with ${x.b}`,`${nm(x.p)} riep Balzak met ${x.b}`)}</li>`;
+    turn++;
+    const said=L(`${nm(x.p)} threw ${x.c.map(label).join(' ')} and ${x.g?'took '+label(x.g):'drew from the deck'}`,`${nm(x.p)} gooide ${x.c.map(label).join(' ')} en ${x.g?'pakte '+label(x.g):'pakte van de stapel'}`);
+    return `<li class="${x.p===me?'mine':''} ${x.p===caller?'caller':''}" aria-label="${said}"><span class="n">${turn}</span><b class="who">${nm(x.p)}</b><span class="thr">${x.c.map(c=>cardHTML(c,{cls:'small'})).join('')}</span><span class="arr" aria-hidden="true">→</span>${x.g?cardHTML(x.g,{cls:'small'}):cardHTML('back',{cls:'small'})}</li>`;
+  }).join('');
+  layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${L('How the round went','Zo ging de ronde')}">
+    <h3>${L(`How round ${lm.r} went`,`Zo ging ronde ${lm.r}`)}</h3>
+    <p class="sub">${L('Each turn: what was thrown → what was taken. A face-down card means the deck, so that card stays secret.','Per beurt: wat er gegooid werd → wat er gepakt werd. Een dichte kaart betekent van de stapel, die blijft geheim.')}</p>
+    <ol class="replay">${rows}</ol>
+    <button class="btn" id="b-rclose">${L('Back','Terug')}</button>
+  </div></div>`;
+  const close=()=>{ replayOpen=false; render(); };
+  $('#b-rclose').onclick=close; $('#ov').onclick=e=>{ if(e.target.id==='ov') close(); };
+}
 function renderScores(){
   layer.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-label="${L('Scores','Stand')}">
     <h3>${L('Scores','Stand')}</h3><p class="sub">${mode==='online'?`${L('Table','Tafel')} ${esc(roomCode)}. `:''}${L('Out at','Uit bij')} ${RULES.elimAt}.${Object.entries(RULES.resets).map(([a,b])=>L(` Exactly ${a} resets to ${b}.`,` Precies ${a} wordt ${b}.`)).join('')}</p>
     <div class="scoretable">${scoreRows()}</div>
     <h4 class="sec">${L('This match so far','Deze wedstrijd tot nu toe')}</h4>${statsHTML()}
     ${(S.log||[]).length?`<p class="sub" style="font-size:12px">${(S.log||[]).map(e=>esc(logText(e))).join('<br>')}</p>`:''}
+    ${S.lastMoves?`<button class="btn ghost" id="b-lastround">${L(`How round ${S.lastMoves.r} went`,`Zo ging ronde ${S.lastMoves.r}`)}</button>`:''}
     <button class="btn" id="b-close">${L('Back to the table','Terug naar de tafel')}</button></div></div>`;
   $('#b-close').onclick=()=>{ showScores=false; render(); };
+  const lr=$('#b-lastround'); if(lr) lr.onclick=()=>{ showScores=false; replayOpen=true; render(); };
   $('#ov').onclick=e=>{ if(e.target.id==='ov'){ showScores=false; render(); } };
 }
 
@@ -3332,6 +3462,7 @@ function renderResult(){
       <div class="cardsline">${x.hand.map((c,i)=>cardHTML(c,{cls:'small'})).join('')}<span class="hv">${x.v} ${L('in hand','in de hand')}</span></div>
       ${x.notes.includes('Eliminated')?'':meterHTML(x.after,null,fresh?x.before:null).replace('<span class="meter','<span data-mk="rm:'+esc(x.id)+'" data-delay="'+(rd(i)+300)+'ms" class="meter')}
     </div>`).join('')}</div>
+    ${S.lastMoves&&S.lastMoves.r===r.round&&!over?`<button class="btn ghost" id="b-replay">${L('How the round went','Zo ging de ronde')}</button>`:''}
     ${watching?'':(canNext||over)
       ? `<button class="btn" id="b-next">${over?(mode==='local'?L('New game','Nieuw spel'):L('Back to lobby','Terug naar de lobby')):L('Deal next round','Volgende ronde delen')}</button>`
       : (RULES.autoNext?'':`<p class="note">${L(`Waiting for ${esc(pname(S,S.host))} to deal…`,`Wachten tot ${esc(pname(S,S.host))} deelt…`)}</p>`)}
@@ -3347,6 +3478,7 @@ function renderResult(){
     act(s=>{ s.v_round=(s.v_round||0)+1; startRound(s); },{a:'next'});
   };
   const hm=$('#b-home'); if(hm) hm.onclick=()=>{ if(mode==='online') leaveTable(); else { mode=null; S=null; render(); } };
+  const rp=$('#b-replay'); if(rp) rp.onclick=()=>{ replayOpen=true; render(); };
   if(fresh) juice(layer);
 }
 

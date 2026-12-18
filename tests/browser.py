@@ -80,11 +80,22 @@ with sync_playwright() as p:
         c.click(force=True); pg.wait_for_timeout(120); pg.locator(f'.hand [data-c="{cid}"]').click(force=True); pg.wait_for_timeout(500)
         ok(pg.locator(f'.hand [data-c="{cid}"]').count() == 0 or pg.locator('.hand .card').count() < n, 'double-tapping a card throws it')
         pg.locator('#b-deck').click(force=True)
-        ok(wait_turn(pg) and pg.locator('.heap .card').count() >= 1, 'thrown-away cards lie in a heap under the last throw')
+        # a bot may end the round (fresh pile), so look over a few turns
+        heap = False
+        for _ in range(4):
+            if not wait_turn(pg): break
+            if pg.locator('.heap .card').count() >= 1: heap = True; break
+            take_turn(pg); pg.wait_for_timeout(300)
+        ok(heap, 'thrown-away cards lie in a heap under the last throw')
+        if not my_turn(pg): wait_turn(pg)
         pg.click('#b-chat', force=True); pg.wait_for_timeout(250)
         ok(pg.locator('[data-quick]').count() >= 6, 'the chat has quick lines')
         pg.click('[data-quick="gg"]', force=True); pg.wait_for_timeout(300)
         ok(pg.locator('.bubble.say').count() >= 1 and 'Good game' in pg.locator('.bubble.say').first.inner_text(), 'a quick line pops up over your seat')
+        pg.locator('.opp').first.click(force=True); pg.wait_for_timeout(300)
+        ok(pg.locator('.phead').count() == 1 and pg.locator('.stile').count() >= 4, 'tapping a player opens their profile')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        ok(pg.locator('.phead').count() == 0, 'Esc closes the profile')
         pg.click('#b-scores', force=True); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
         ok(pg.locator('.overlay').count() == 0, 'Esc closes the scores')
         pg.click('#b-quit'); pg.wait_for_timeout(200)
@@ -93,6 +104,31 @@ with sync_playwright() as p:
         ok(pg.locator('#b-local').count() == 1, 'a second tap quits to the home screen')
     else: ok(False, 'desktop local game reaches your turn')
     ok(not pg.errs, 'desktop: no page errors', pg.errs[:2]); pg.close()
+
+    # ---- after a round: how the round went ----
+    pg = fresh(b, {'width': 390, 'height': 844})
+    pg.click('#b-local'); t0 = time.time(); seen = False
+    while time.time() - t0 < 120 and not seen:
+        if pg.locator('#b-replay').count(): seen = True; break
+        if my_turn(pg): take_turn(pg)
+        pg.wait_for_timeout(250)
+    ok(seen, 'after a round there is a button for how the round went')
+    if seen:
+        pg.click('#b-replay', force=True); pg.wait_for_timeout(300)
+        items = pg.locator('.replay li').count()
+        ok(items >= 3 and pg.locator('.replay li.call').count() == 1, 'the replay lists the start card, every move and the Balls call', f'{items} lines')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        ok(pg.locator('.replay').count() == 0 and pg.locator('.res').count() >= 1, 'closing the replay goes back to the result')
+    pg.evaluate("document.querySelector('#b-settings')&&0"); 
+    ok(not pg.errs, 'replay: no page errors', pg.errs[:2]); pg.close()
+
+    # ---- look: earned backs are locked without an account, the winter table is listed ----
+    pg = fresh(b, {'width': 390, 'height': 844})
+    pg.click('#b-local'); pg.wait_for_timeout(800); pg.click('#b-settings', force=True); pg.wait_for_timeout(300)
+    opts = pg.evaluate("[...document.querySelectorAll('#lk-back option')].map(o=>[o.value,o.disabled])")
+    ok(['calls', True] in opts and ['wins', True] in opts, 'the earned card backs are listed and locked for a guest', str(opts[-2:]))
+    ok(pg.evaluate("[...document.querySelectorAll('#lk-table option')].some(o=>o.value==='winter')"), 'the winter table is in the list')
+    ok(not pg.errs, 'look: no page errors', pg.errs[:2]); pg.close()
 
     # ---- first visit: the guided game ----
     pg = fresh(b, {'width': 390, 'height': 844}, tut_done=False)

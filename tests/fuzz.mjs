@@ -138,5 +138,14 @@ if (!problems.size) ok(true, 'no lost, duplicated or stuck cards in any variant'
   ok(!!err, 'hot potato: the next player cannot draw from the deck while the Joker is up');
 }
 
+{
+  // the round replay: a Balls call leaves the full move list, starting with the face-up card and ending with the call
+  const s = newMatch(4, {}); let g = 0;
+  while (s.phase === 'play' && g++ < 5000) step(s);
+  const lm = s.lastMoves;
+  const moves = lm ? lm.m.filter(x => x.p && x.c) : [];
+  ok(!!lm && lm.r === s.round && !!lm.m[0].up && lm.m[lm.m.length - 1].b != null, 'the replay of a round starts with the face-up card and ends with the call');
+  ok(moves.every(x => x.c.length >= 1 && (x.g === null || typeof x.g === 'string')), 'every move in the replay has the thrown cards and the taken card (or the deck)');
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
