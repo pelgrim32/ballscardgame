@@ -69,6 +69,15 @@ ok(log.status === 200 && log.body.token, 'log in');
 const me = await post('/api/account/me', { token: log.body.token });
 ok(me.status === 200 && me.body.user && me.body.user.name === name, 'session token works', JSON.stringify(me.body));
 
+/* ---------- titles need the level: a new account (level 1) can't wear one ---------- */
+{ const T0 = code(), tp = player('Titel');
+  const C = client(T0, { ...tp, token: log.body.token, title: 'dealer', create: true, mode: 'custom', rules: {} }); C.id = tp.id; await C.ready;
+  ok(await C.until(s => s.phase === 'lobby'), 'create a table with an account');
+  ok(!C.st.players.find(p => p.id === tp.id).title, 'a title above your level is refused');
+  C.act('look', { title: 'legend' }); await wait(300);
+  ok(!C.st.players.find(p => p.id === tp.id).title, 'changing to a locked title is refused too');
+  C.act('leave'); C.close(); }
+
 /* ---------- a custom table: lobby, bots, a full round ---------- */
 const T = code(); const hp = player('Hanna');
 const H = client(T, { ...hp, create: true, mode: 'custom', rules: { pub: true, speed: 'fast' } }); H.id = hp.id; await H.ready;
@@ -100,6 +109,8 @@ V.act('balls'); V.act('leave'); V.send({ t: 'chat', k: 'm', text: 'hi from the s
 ok(JSON.stringify(H.st.players) === before && !H.chat.includes('hi from the stands'), 'watcher moves and chat are ignored');
 H.send({ t: 'chat', k: 'm', text: 'hello watcher' }); await wait(400);
 ok(V.chat.includes('hello watcher'), 'a watcher reads the chat');
+G.send({ t: 'chat', k: 'r', text: '#q:gg' }); await wait(400);
+ok(H.chat.includes('#q:gg'), 'a quick line reaches the other players');
 V.close();
 ok(await H.until(s => !s.watchers), 'the count drops when the watcher leaves');
 await wait(4500);

@@ -479,8 +479,11 @@ export class Table {
     }
     this.sec[id]=secret; delete this.meta.away[id]; if(p.left){ delete p.left; }
     this.meta.acct=this.meta.acct||{};
-    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name,ach:account.ach||0,poker:Array.isArray(account.poker)?account.poker:[]}; p.name=account.name; p.acct=true; p.lv=lvlInfo(account.xp||0).lv; if(account.dev) p.dev=true; else delete p.dev; if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),account.ach||0)) p.nc=String(m.nc); else delete p.nc; } }
-    else if(s.phase==='lobby'){ delete this.meta.acct[id]; delete p.acct; delete p.dev; delete p.lv; }
+    if(account){ this.meta.acct[id]={uid:account.uid,name:account.name,ach:account.ach||0,lv:lvlInfo(account.xp||0).lv,poker:Array.isArray(account.poker)?account.poker:[]}; p.name=account.name; p.acct=true; p.lv=lvlInfo(account.xp||0).lv; if(account.dev) p.dev=true; else delete p.dev;
+      /* title: checked against the level this account has right now */
+      if(m.title&&titleOK(String(m.title),p.lv)) p.title=String(m.title); else delete p.title;
+      if(s.phase==='lobby'||!p.back){ if(m.back&&m.back!=='std'&&backOK(String(m.back),account.ach||0)) p.back=String(m.back); else delete p.back; if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),account.ach||0)) p.nc=String(m.nc); else delete p.nc; } }
+    else if(s.phase==='lobby'){ delete this.meta.acct[id]; delete p.acct; delete p.dev; delete p.lv; delete p.title; }
     ws.serializeAttachment({id,lang:m.lang==='nl'?'nl':'en'});
     await this.save();
     this.sendTo(ws,{t:'chatlog',list:this.chat});
@@ -535,7 +538,7 @@ export class Table {
     switch(m.a){
       case 'throw': { if(!Array.isArray(m.cards)) return; const cs=m.cards.map(String).slice(0,12); err=doThrow(s,id,cs); if(!err){ movedSelf(s,id); this.achThrow(id,cs); const t=((this.meta.thr=this.meta.thr||{})[id]=this.meta.thr[id]||{}); for(const c of cs){ const k=rank(c); t[k]=(t[k]||0)+1; } } break; }
       case 'draw': { err=doDraw(s,id,m.src==='avail'?'avail':'deck',String(m.card||'')); if(!err){ movedSelf(s,id); const h=s.hands[id]; this.achDraw(id,h[h.length-1]); } break; }
-      case 'balls': err=doBalls(s,id); break;
+      case 'balls': { const was=s.timeouts&&s.timeouts[id]; err=doBalls(s,id); if(!err&&was) movedSelf(s,id); break; }
       case 'start': {
         if(!host||s.phase!=='lobby') return;
         if(s.players.length<2) err=L('You need at least 2 players.','Je hebt minstens 2 spelers nodig.');
@@ -565,7 +568,8 @@ export class Table {
       /* card back and name colour, checked against the achievements this account had when it sat down */
       case 'look': { const ac=(this.meta.acct||{})[id]; if(!ac||!me) return; const n=ac.ach||0;
         if(m.back&&m.back!=='std'&&backOK(String(m.back),n)) me.back=String(m.back); else delete me.back;
-        if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),n)) me.nc=String(m.nc); else delete me.nc; break; }
+        if(m.nc&&m.nc!=='std'&&ncOK(String(m.nc),n)) me.nc=String(m.nc); else delete me.nc;
+        if(m.title&&titleOK(String(m.title),ac.lv||0)) me.title=String(m.title); else if('title' in m) delete me.title; break; }
       case 'ready': { if(s.phase!=='lobby'||!me||host) return; me.ready=!!m.on; break; }
       case 'next': { if(s.phase!=='reveal'||!host||s.daily) return; s.v_round=(s.v_round||0)+1; startRound(s); break; }
       case 'toLobby': { if(s.phase!=='over'||!me||s.daily) return; this.toLobby(); break; }

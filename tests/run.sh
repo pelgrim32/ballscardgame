@@ -12,6 +12,7 @@ trap 'kill $DEV 2>/dev/null' EXIT
 for i in $(seq 1 30); do curl -s "http://localhost:$PORT/api/health" >/dev/null && break; sleep 0.2; done
 fails=0
 echo "== bots (rules engine)";   node tests/sim.mjs 200 || fails=$((fails+1))
+echo; echo "== fuzz (rules engine)";  node tests/fuzz.mjs 80 || fails=$((fails+1))
 echo; echo "== game server";      node tests/server.mjs "http://localhost:$PORT" || fails=$((fails+1))
 if [ "${1:-}" != "quick" ]; then
   echo; echo "== browser";        python3 tests/browser.py "" "http://localhost:$PORT" || fails=$((fails+1))

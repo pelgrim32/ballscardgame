@@ -60,6 +60,10 @@ with sync_playwright() as p:
         ok(got, f'{skin}: a local game reaches your turn')
         if got:
             ok(fits(pg, '.top'), f'{skin}: the top bar fits on a phone')
+            ok(pg.locator('.opp .meter').count() == pg.locator('.opp').count(), f'{skin}: every opponent has a score meter')
+            pg.locator('.hand .card').last.click(force=True); pg.wait_for_timeout(300)
+            ok(pg.locator('.total .after').count() == 1 and 'you keep' in pg.locator('.status small').inner_text(), f'{skin}: picking a card shows what you keep')
+            pg.wait_for_timeout(450); pg.locator('.hand .card.sel').click(force=True); pg.wait_for_timeout(450)  # slower than a double tap, so it only unpicks
             n = pg.locator('.hand .card').count(); take_turn(pg); pg.wait_for_timeout(600)
             ok(pg.locator('.hand .card').count() == n or pg.locator('.overlay').count() > 0, f'{skin}: throwing and drawing keeps the hand size')
             pg.screenshot(path=str(SHOTS / f'game_{skin}.png'))
@@ -74,6 +78,10 @@ with sync_playwright() as p:
         c = pg.locator('.hand .card').first; cid = c.get_attribute('data-c'); n = pg.locator('.hand .card').count()
         c.click(force=True); pg.wait_for_timeout(120); pg.locator(f'.hand [data-c="{cid}"]').click(force=True); pg.wait_for_timeout(500)
         ok(pg.locator(f'.hand [data-c="{cid}"]').count() == 0 or pg.locator('.hand .card').count() < n, 'double-tapping a card throws it')
+        pg.click('#b-chat', force=True); pg.wait_for_timeout(250)
+        ok(pg.locator('[data-quick]').count() >= 6, 'the chat has quick lines')
+        pg.click('[data-quick="gg"]', force=True); pg.wait_for_timeout(300)
+        ok(pg.locator('.bubble.say').count() >= 1 and 'Good game' in pg.locator('.bubble.say').first.inner_text(), 'a quick line pops up over your seat')
         pg.click('#b-scores', force=True); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
         ok(pg.locator('.overlay').count() == 0, 'Esc closes the scores')
         pg.click('#b-quit'); pg.wait_for_timeout(200)
