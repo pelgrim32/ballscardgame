@@ -797,6 +797,26 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 .ttl{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;font-style:italic;color:var(--ink-dim);letter-spacing:.02em}
 .sharebtn{margin-top:4px}
 .fx{will-change:transform}
+
+/* ---------- 1.14 ---------- */
+.skin-classic .total .rank.r1{color:#2a1d00}.skin-classic .total .rank.r2{color:#1e2a30}.skin-classic .total .rank.r3{color:#2a1405}
+.stackwrap .cap{white-space:nowrap}
+/* where your score lands if the round ended now: a faint bar ahead of your score */
+.meter .ghost{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:currentColor;opacity:.28;transition:width .35s}
+.total.danger{border-color:var(--red)!important}
+.total.danger .meter .ghost{color:var(--red);opacity:.5}
+.total.sweet .meter .ghost{color:var(--gold);opacity:.6}
+.total .meter{color:var(--ink)}
+/* a reset lands: gold stamp */
+.rrow .stamp.gold{color:var(--gold);border-color:var(--gold)}
+/* the discard heap peeks out under the last throw */
+.stackwrap.av{position:relative}
+.heap{position:absolute;left:50%;top:0;width:var(--cw);height:var(--ch);margin-left:calc(var(--cw)*-.5);pointer-events:none;z-index:0}
+.heap .card{position:absolute;left:0;top:0;transform:translate(var(--hx,0px),var(--hy,0px)) rotate(var(--hr,0deg));filter:brightness(.72) saturate(.8)}
+.availrow{position:relative;z-index:1}
+.skin-sketch .heap .card{filter:none;opacity:.55}
+/* the deck is nearly empty: the cap warns that a reshuffle is coming */
+.cap.low{color:var(--orange)!important}
 </style>
 
 </head><body style="margin:0">
@@ -810,8 +830,10 @@ html.tb-night body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-e
 let lang=(()=>{ try{ const v=localStorage.getItem('balls.lang'); if(v==='nl'||v==='en') return v; }catch(e){} return /^nl\b/i.test(navigator.language||'')?'nl':'en'; })();
 const L=(en,nl)=>lang==='nl'?nl:en;
 const GAME=()=>L('Balls!','Balzakken');
-const VERSION='1.13.0';
+const VERSION='1.14.0';
 const DEVLOG=[
+  {v:'1.14.0',d:'18-12-2026',en:['Your score bar shows a faint line where you would land if you lost the round now: red if that puts you out, gold if it lands on 69 or 100','Hitting 69 or 100 gets its own moment in the results: the score counts up to it, then drops','The last few thrown-away cards lie in a heap under the last throw','The deck count turns orange when it is about to be reshuffled','Daily deal streak: play on days in a row and the count shows on the button, the result and what you share','Phones buzz a little when you pick and throw cards and at the end of a round (can be turned off in Settings)','When a level gives you a new title, you get told'],
+                            nl:['Je scorebalkje laat met een vaag streepje zien waar je uitkomt als je deze ronde nu verliest: rood als je er dan uit ligt, goud als je op 69 of 100 belandt','Op 69 of 100 komen krijgt een eigen moment in de uitslag: de score telt erheen en zakt dan','De laatste weggegooide kaarten liggen op een hoopje onder de laatste worp','Het aantal op de stapel wordt oranje als er bijna opnieuw geschud wordt','Reeks voor de deal van de dag: speel dagen achter elkaar en de teller staat op de knop, bij de uitslag en in wat je deelt','Telefoons trillen kort als je kaarten kiest en gooit en aan het eind van een ronde (uit te zetten bij Instellingen)','Krijg je door een level een nieuwe titel, dan hoor je dat']},
   {v:'1.13.0',d:'18-12-2026',en:['A bar under every score shows how close that player is to going out, with marks at 69 and 100','Pick cards and the hand box shows what you keep after the throw','Scores and your hand total count up and down instead of jumping','Round results come in player by player, and anyone knocked out gets stamped OUT','With a turn timer, a fuse burns down on whoever is playing','Your hand is held as a slight fan','Quick lines in the chat (Good game, Oops, Bluffing?…), shown in each player\'s own language','Bots react now and then when a round ends','Titles under your name, unlocked by level','Share your daily deal result without giving away the cards','Fixed: when everyone left went out in the same round, nobody won the match','Faster drawing of the Pixelated cards'],
                             nl:['Een balkje onder elke score laat zien hoe dicht die speler bij eruit liggen is, met streepjes bij 69 en 100','Kies kaarten en het handvakje laat zien wat je overhoudt na de worp','Scores en je handtotaal tellen op en af in plaats van te verspringen','De uitslag van een ronde komt speler voor speler binnen, en wie eruit ligt krijgt een stempel UIT','Met een beurttimer brandt er een lontje bij wie aan de beurt is','Je hand zit als een kleine waaier in je hand','Snelle zinnen in de chat (Goed gespeeld, Oeps, Bluf?…), voor iedereen in de eigen taal','Bots reageren af en toe als een ronde afloopt','Titels onder je naam, vrij te spelen met je level','Deel je uitslag van de deal van de dag zonder de kaarten te verklappen','Opgelost: als iedereen die nog meedeed in dezelfde ronde eruit ging, won niemand het potje','De Pixel-kaarten worden sneller getekend']},
   {v:'1.12.0',d:'04-12-2026',en:['Spectator mode: watch an online game without taking a seat','Public games in progress show up under Open tables with a Watch button','Got a code for a game that already started? You can watch it instead','Watchers see the table and the throws, never anyone\'s hand, and can read the chat','Players see an eye with how many people are watching'],nl:['Meekijken: kijk naar een online spel zonder mee te spelen','Openbare spellen die al bezig zijn staan bij Open tafels met een knop Kijken','Een code voor een spel dat al begonnen is? Dan kun je meekijken','Meekijkers zien de tafel en de worpen, nooit iemands hand, en kunnen de chat lezen','Spelers zien een oogje met hoeveel mensen er meekijken']},
@@ -1708,7 +1730,7 @@ function serverOpen(code,{create=false,tableMode='custom',daily=false,watch=fals
         else if(m.t==='ach'&&m.user){ acct=m.user; applyLook();
           const msgs=[...(m.poker||[]).map(k=>'♠ '+L('New poker hand: ','Nieuwe pokerhand: ')+((POKER.find(h=>h[0]===k)||[k,k])[1])+` (${pokerCount(acct)}/9)`),...(m.ids||[]).map(a=>'★ '+L('Achievement: ','Prestatie: ')+achName(a))];
           msgs.forEach((t,i)=>setTimeout(()=>toast(t),400+i*2200)); }
-        else if(m.t==='record'&&m.user){ acct=m.user; applyLook(); if(m.user.gained) setTimeout(()=>toast(L(`+${m.user.gained} XP`,`+${m.user.gained} XP`)+(m.user.lvUp?L(`, level ${m.user.lvUp}!`,`, level ${m.user.lvUp}!`):'')),2400); (m.fresh||[]).forEach((a,i)=>setTimeout(()=>toast('★ '+L('Achievement: ','Prestatie: ')+achName(a)),5000+i*2200)); if(m.counted!==false) setTimeout(()=>toast(m.win?L(`+1 win · ${recordLine(acct)}`,`+1 gewonnen · ${recordLine(acct)}`):L(`Counted as a loss · ${recordLine(acct)}`,`Telt als verlies · ${recordLine(acct)}`)),2500); }
+        else if(m.t==='record'&&m.user){ acct=m.user; applyLook(); if(m.user.gained) setTimeout(()=>toast(L(`+${m.user.gained} XP`,`+${m.user.gained} XP`)+(m.user.lvUp?L(`, level ${m.user.lvUp}!`,`, level ${m.user.lvUp}!`):'')),2400); if(m.user.lvUp){ const t=TITLES.find(([k,n])=>n===m.user.lvUp); if(t) setTimeout(()=>toast(L(`New title: ${TITLE_NAMES()[t[0]]}. Pick it under Settings → Look`,`Nieuwe titel: ${TITLE_NAMES()[t[0]]}. Kies hem bij Instellingen → Uiterlijk`)),4200); } (m.fresh||[]).forEach((a,i)=>setTimeout(()=>toast('★ '+L('Achievement: ','Prestatie: ')+achName(a)),5000+i*2200)); if(m.counted!==false) setTimeout(()=>toast(m.win?L(`+1 win · ${recordLine(acct)}`,`+1 gewonnen · ${recordLine(acct)}`):L(`Counted as a loss · ${recordLine(acct)}`,`Telt als verlies · ${recordLine(acct)}`)),2500); }
       };
       ws.onclose=()=>{
         if(ws!==sock) return;
@@ -1782,6 +1804,9 @@ async function act(fn,intent){
 
 /* your turn: flash the tab title when the page is in the background, and buzz phones at online tables */
 let turnKey=null, flashT=null;
+/* short buzzes on phones for picks, throws and big moments; off in Settings */
+let buzzOn=load('balls.buzz')!=='0';
+const buzz=pat=>{ if(!buzzOn||!navigator.vibrate||document.hidden) return; try{ navigator.vibrate(pat); }catch(e){} };
 function turnAlert(){
   if(!S||S.phase!=='play'||!S.players[S.turn]||S.players[S.turn].id!==me||S.step!=='throw'){ return; }
   const k=S.round+':'+S.turn+':'+((S.turnsTaken||{})[me]||0); if(k===turnKey) return; turnKey=k;
@@ -1796,6 +1821,7 @@ function afterState(prev){
   if(prev && S && mode==='online' && prev.host!==me && S.host===me) toast(L('The host left. You are the host now.','De host is weg. Jij bent nu de host.'));
   if(S && S.result && (S.phase==='reveal'||S.phase==='over') && lastSplash!==S.result.id){
     splash(!!S.result.falseB); outcomeJingle(S); lastSplash=S.result.id; botBanter(S);
+    { const r=S.result, mine=r.rows.find(x=>x.id===me); if(mine) buzz(mine.notes.includes('Eliminated')?[90,60,90,60,160]:r.winner===me?[18,40,18,40,40]:r.caller===me&&r.falseB?[120]:15); }
   }
   const before = (prev && S && prev.phase==='play') ? snapRects() : null;
   render();
@@ -2149,7 +2175,7 @@ function tutOK(intent){
 }
 
 /* ---- daily deal: one round against three bots with the same cards for everyone today (runs on the server) ---- */
-const todayKey=()=>new Date().toISOString().slice(0,10);
+const todayKey=(off=0)=>new Date(Date.now()+off*864e5).toISOString().slice(0,10);
 function myDaily(){ try{ const d=JSON.parse(localStorage.getItem('balls.daily')||'null'); return d&&d.day===todayKey()?d:null; }catch(e){ return null; } }
 let showDaily=false, dailyBoard=null;
 async function loadDailyBoard(){ try{ const r=await fetch(SERVER_URL+'/api/daily'); dailyBoard=await r.json(); }catch(e){ dailyBoard={err:true}; } if(showDaily) render(); }
@@ -2484,7 +2510,7 @@ function renderHome(){
       <div class="row" style="justify-content:space-between"><span class="note">${L('Difficulty','Moeilijkheid')}</span><div class="seg" role="group" aria-label="${L('Bot difficulty','Moeilijkheid bots')}">${BOT_LEVELS.map(v=>`<button data-lvl="${v}" aria-pressed="${localRules().botLevel===v}" style="width:auto;padding:0 12px">${lvlName(v)}</button>`).join('')}</div></div>
       <div class="row"><button class="btn ghost" id="b-rules">${L('Table rules','Tafelregels')}</button><button class="btn alt grow" id="b-local">${L('Deal me in','Delen maar')}</button></div>
       <p class="note">${rulesSummary(localRules())}</p>
-      <div class="row">${load('balls.tutDone')?`<button class="btn ghost" id="b-learn">${L('Learn to play','Leer spelen')}</button>`:`<button class="btn" id="b-learn">${L('New here? Learn to play','Nieuw? Leer spelen')}</button>`}${serverMode?`<button class="btn ghost grow" id="b-daily">${myDaily()?L(`Daily deal: ${myDaily().p} pts`,`Deal van de dag: ${myDaily().p} pnt`):L('Daily deal','Deal van de dag')}</button>`:''}</div>
+      <div class="row">${load('balls.tutDone')?`<button class="btn ghost" id="b-learn">${L('Learn to play','Leer spelen')}</button>`:`<button class="btn" id="b-learn">${L('New here? Learn to play','Nieuw? Leer spelen')}</button>`}${serverMode?`<button class="btn ghost grow" id="b-daily">${myDaily()?L(`Daily deal: ${myDaily().p} pts`,`Deal van de dag: ${myDaily().p} pnt`):streakNow()>=2?L(`Daily deal · day ${streakNow()+1}`,`Deal van de dag · dag ${streakNow()+1}`):L('Daily deal','Deal van de dag')}</button>`:''}</div>
     </div>
     <div class="panel p-real">
       <h2>${L('Playing with real cards?','Spelen met echte kaarten?')}</h2>
@@ -2596,6 +2622,12 @@ function renderGame(){
   const drawStep=myTurn&&S.step==='draw';
   const potato=drawStep?potatoCard(S):null;
   const sv=throwOK?handVal(selArr):null;
+  /* if the round ended now and you didn't win it: where your score would land */
+  const proj=(()=>{ if(!meP||meP.out||S.phase!=='play'||!hand.length) return null;
+    const raw=meP.score+hv, at=RULES.resets[raw]!==undefined?RULES.resets[raw]:raw;
+    if(raw>=RULES.elimAt) return {at:raw,cls:'danger',tip:L(`Careful: if someone else takes this round, ${hv} more puts you out`,`Pas op: als iemand anders deze ronde pakt, lig je er met ${hv} erbij uit`)};
+    if(RULES.resets[raw]!==undefined) return {at:raw,cls:'sweet',tip:L(`If you lose this round you land on ${raw} and drop to ${at}`,`Verlies je deze ronde, dan kom je op ${raw} en zak je naar ${at}`)};
+    return {at:raw,cls:'',tip:L(`If you lose this round: ${raw}`,`Verlies je deze ronde: ${raw}`)}; })();
   /* turn timer: a fuse on whoever is playing, in step with the server's clock */
   const fuse=RULES.turnTimer&&S.phase==='play'&&roundLive(S)?`<span class="fuse" style="--dur:${RULES.turnTimer}s;--del:${(-Math.max(0,Date.now()-(S.turnAt||Date.now()))/1000).toFixed(2)}s"></span>`:'';
 
@@ -2618,6 +2650,10 @@ function renderGame(){
   hand.forEach(c=>seenHand.add(c));
 
   const rot=i=>((i*7)%11-5);
+  /* the last few thrown-away cards peek out under the last throw, each at its own fixed angle */
+  const heapHTML=()=>{ const pl=(S.pile||[]).filter(c=>c&&c!=='back').slice(-3); if(!pl.length) return '';
+    const h=c=>{ let x=0; for(const ch of String(c)) x=(x*31+ch.charCodeAt(0))%997; return x; };
+    return `<div class="heap" aria-hidden="true">${pl.map(c=>{ const k=h(c); return cardHTML(c,{attrs:`style="--hr:${k%29-14}deg;--hx:${k%13-6}px;--hy:${(k>>3)%7-3}px"`}); }).join('')}</div>`; };
   /* the hand is held as a slight fan: outer cards tilt out and sit a little lower */
   const fanStyle=(i,n)=>{ const m=(n-1)/2, d=i-m; return `--fr:${(d*Math.min(3.2,13/Math.max(n,1))).toFixed(2)}deg;--fy:${Math.min(9,Math.round(d*d*1.3))}px`; };
   if(myTurn && S.step==='throw'){ const k=S.round+':'+S.turnAt; if(k!==lastTurnChime){ lastTurnChime=k; SFX.turn(); } }
@@ -2650,9 +2686,10 @@ function renderGame(){
         <button class="deck ${drawStep&&!potato?'':'locked'}" id="b-deck" aria-label="${L('Draw from the deck','Pak van de stapel')}" ${drawStep&&!potato?'':'disabled'} style="border-radius:calc(var(--cw)*.09)">
           ${S.deck.length>2?cardHTML('back'):''}${S.deck.length>1?cardHTML('back'):''}${cardHTML('back',{cls:drawStep?'pick':''})}
         </button>
-        <span class="cap">${L('Deck','Stapel')} · ${S.deck.length}</span>
+        <span class="cap ${S.deck.length&&S.deck.length<=5&&S.pile&&S.pile.length?'low':''}" ${S.deck.length<=5&&S.pile&&S.pile.length?`title="${L('Almost empty: the thrown cards get shuffled back in','Bijna op: de weggegooide kaarten worden er weer in geschud')}"`:''}>${L('Deck','Stapel')} · ${S.deck.length}</span>
       </div>
-      <div class="stackwrap">
+      <div class="stackwrap av">
+        ${heapHTML()}
         <div class="availrow">${S.avail.map((c,i)=>{ const can=drawStep&&(!potato||c===potato); return cardHTML(c,{cls:(can?'pick':''),attrs:`${can?`data-take="${c}" `:''}data-card="${c}" style="--rot:${rot(i)}deg" ${can?'tabindex="0" role="button" aria-label="'+L('Take ','Pak ')+label(c)+'"':''}`}); }).join('')}</div>
         <span class="cap">${S.round&&S.turnsTaken&&Object.values(S.turnsTaken).every(n=>!n)?L('Face-up card','Open kaart'):L('Last throw','Laatste worp')}</span>
       </div>
@@ -2663,7 +2700,7 @@ function renderGame(){
     ${watching?'':`<div class="dock">
       ${myTurn?fuse:''}
       <div class="total ${hv<=RULES.callMax?'low':''}"><b data-roll="hv" data-to="${hv}">${hv}</b><span>hand</span>${sv!=null?`<em class="after" aria-label="${L(`${hv-sv} after this throw`,`${hv-sv} na deze worp`)}">→ ${hv-sv}</em>`:''}</div>
-      <div class="total"><b ${meP?`data-roll="sc:${esc(me)}" data-to="${meP.score}"`:''}>${meP?meP.score:'–'}</b><span>${L('score','score')}</span>${meP&&!meP.out?meterHTML(meP.score,'m:'+me):''}${meP?rankBadge(S,me):''}</div>
+      <div class="total ${proj&&proj.cls}" ${proj?`title="${proj.tip}" aria-label="${proj.tip}"`:''}><b ${meP?`data-roll="sc:${esc(me)}" data-to="${meP.score}"`:''}>${meP?meP.score:'–'}</b><span>${L('score','score')}</span>${meP&&!meP.out?meterHTML(meP.score,'m:'+me,null,proj?proj.at:null):''}${meP?rankBadge(S,me):''}</div>
       <span class="grow"></span>
       <button class="btn" id="b-throw" ${throwOK?'':'disabled'}>${L('Throw','Gooi')}${selArr.length>1?' '+selArr.length:''}</button>
       <button class="balls ${ballsOK?'ready':''}" id="b-balls" ${ballsOK?'':'disabled'}>${L('BALLS!','BALZAK!')}</button>
@@ -2684,15 +2721,16 @@ function renderGame(){
     const toggle=()=>{ if(!(myTurn&&S.step==='throw')) return; const c=el.dataset.c, now=Date.now();
       /* keyboard players keep their place in the hand after each pick */
       const kb=document.activeElement===el, redraw=()=>{ render(); if(kb){ const n=app.querySelector(`.hand [data-c="${c}"]`); if(n) n.focus({preventScroll:true}); } };
-      if(lastTap.c===c&&now-lastTap.t<380){ lastTap={c:null,t:0}; sel.add(c); const cs=[...sel].filter(x=>hand.includes(x)); if(validThrow(cs)){ act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); return; } redraw(); return; }
+      if(lastTap.c===c&&now-lastTap.t<380){ lastTap={c:null,t:0}; sel.add(c); const cs=[...sel].filter(x=>hand.includes(x)); if(validThrow(cs)){ buzz(14); act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); return; } redraw(); return; }
       lastTap={c,t:now};
       /* a card of another rank can't go with what you picked, so it takes its place */
+      buzz(6);
       if(sel.has(c)) sel.delete(c); else { if([...sel].some(x=>hand.includes(x)&&rank(x)!==rank(c))) sel.clear(); sel.add(c); }
       redraw(); };
     el.onclick=toggle; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();} };
   });
   if(!watching){
-    $('#b-throw').onclick=()=>{ const cs=[...sel]; act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); };
+    $('#b-throw').onclick=()=>{ const cs=[...sel]; buzz(14); act(s=>doThrow(s,me,cs),{a:'throw',cards:cs}); };
     $('#b-balls').onclick=()=>act(s=>doBalls(s,me),{a:'balls'});
   }
   juice(app);
@@ -2761,10 +2799,10 @@ function wireRulesForm(root,base,onChange){
 const lvTag=p=>p&&p.lv?`<span class="lvt" title="${L('Level','Level')} ${p.lv}">${p.lv}</span>`:'';
 const teamName=t=>L('Team ','Team ')+'ABCD'[t];
 /* how close a score is to going out, with marks where a score resets */
-function meterHTML(sc,key,from){
+function meterHTML(sc,key,from,ghost){
   const lim=RULES.elimAt||101, pc=v=>Math.max(0,Math.min(100,v/lim*100)).toFixed(1)+'%', p=Math.max(0,sc)/lim;
   const marks=Object.keys(RULES.resets||{}).map(Number).filter(v=>v>0&&v<lim).map(v=>`<b style="left:${pc(v)}"></b>`).join('');
-  return `<span class="meter h${p>=.8?3:p>=.5?2:1}" ${key?`data-mk="${esc(key)}"`:''} ${from!=null?`data-from="${pc(from)}"`:''} aria-hidden="true"><i style="width:${pc(sc)}"></i>${marks}</span>`;
+  return `<span class="meter h${p>=.8?3:p>=.5?2:1}" ${key?`data-mk="${esc(key)}"`:''} ${from!=null?`data-from="${pc(from)}"`:''} aria-hidden="true">${ghost!=null?`<s class="ghost" style="width:${pc(ghost)}"></s>`:''}<i style="width:${pc(sc)}"></i>${marks}</span>`;
 }
 /* numbers roll to their new value and meters slide, instead of jumping */
 const rollPrev=new Map(), meterPrev=new Map();
@@ -2774,15 +2812,18 @@ function juice(root=document){
     const k=el.dataset.roll, to=+el.dataset.to, from=el.dataset.from!=null?+el.dataset.from:rollPrev.get(k);
     rollPrev.set(k,to);
     if(from==null||from===to||isNaN(from)||still) return;
-    const dur=+(el.dataset.dur||450), t0=performance.now()+(+(el.dataset.delay||0));
+    const dur=+(el.dataset.dur||450), mid=el.dataset.mid!=null?+el.dataset.mid:null;
     el.textContent=from;
-    const step=now=>{ if(!el.isConnected) return; const q=Math.min(1,Math.max(0,(now-t0)/dur)), e=1-Math.pow(1-q,3);
-      el.textContent=Math.round(from+(to-from)*e);
-      if(q<1) requestAnimationFrame(step); else { el.textContent=to; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } };
-    requestAnimationFrame(step);
+    const bump=()=>{ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+    /* count a→b, then run next; a reset counts up to the number it hit first, holds, then drops */
+    const run=(a,b,t0,next)=>{ const step=now=>{ if(!el.isConnected) return; const q=Math.min(1,Math.max(0,(now-t0)/dur)), e=1-Math.pow(1-q,3);
+      el.textContent=Math.round(a+(b-a)*e);
+      if(q<1) requestAnimationFrame(step); else { el.textContent=b; bump(); if(next) next(); } }; requestAnimationFrame(step); };
+    const t0=performance.now()+(+(el.dataset.delay||0));
+    if(mid!=null&&mid!==to) run(from,mid,t0,()=>setTimeout(()=>run(mid,to,performance.now(),null),380)); else run(from,to,t0,null);
   });
   root.querySelectorAll('.meter[data-mk]').forEach(m=>{
-    const i=m.firstElementChild, w=i.style.width, k=m.dataset.mk, from=m.dataset.from||meterPrev.get(k);
+    const i=m.querySelector('i'), w=i.style.width, k=m.dataset.mk, from=m.dataset.from||meterPrev.get(k);
     meterPrev.set(k,w);
     if(!from||from===w||still) return;
     i.style.transition='none'; i.style.width=from; void i.offsetWidth; i.style.transition=''; if(m.dataset.delay) i.style.transitionDelay=m.dataset.delay;
@@ -3072,6 +3113,7 @@ function systemHTML(){
   const sb=sbtn;
   return `<div class="row" style="justify-content:space-between"><span>${L('Language','Taal')}</span><div class="seg" role="group" aria-label="${L('Language','Taal')}">${sb('data-lang','en',lang==='en','English')}${sb('data-lang','nl',lang==='nl','Nederlands')}</div></div>
   <div class="row" style="justify-content:space-between"><span>${L('Sounds','Geluid')}</span><div class="seg" role="group" aria-label="${L('Sounds','Geluid')}">${sb('data-sfx','0',!sfxOn,L('Off','Uit'))}${sb('data-sfx','1',sfxOn,L('On','Aan'))}</div></div>
+  ${navigator.vibrate?`<div class="row" style="justify-content:space-between"><span>${L('Vibration','Trillen')}</span><div class="seg" role="group" aria-label="${L('Vibration','Trillen')}">${sb('data-buzz','0',!buzzOn,L('Off','Uit'))}${sb('data-buzz','1',buzzOn,L('On','Aan'))}</div></div>`:''}
   <div class="row" style="justify-content:space-between"><span>${L('Your turn alert','Melding als je aan de beurt bent')}</span><div class="seg" role="group" aria-label="${L('Your turn alert','Beurtmelding')}">${sb('data-alert','0',!turnAlerts,L('Off','Uit'))}${sb('data-alert','1',turnAlerts,L('On','Aan'))}</div></div>`;
 }
 function settingsHTML(){ return `<h4 class="sec">${L('Look','Uiterlijk')}</h4>${lookHTML()}<h4 class="sec">${L('System','Systeem')}</h4>${systemHTML()}`; }
@@ -3121,6 +3163,7 @@ function lookPick(label,attr,list,cur,names){
     return `<button ${attr}="${k}" aria-pressed="${k===cur&&ok}" ${ok?'':'disabled'} title="${ok?'':L(`${need} achievements`,`${need} prestaties`)}" style="width:auto;padding:0 10px">${names[k]}${ok?'':` ★${need}`}</button>`; }).join('')}</div></div>`;
 }
 function wireSettings(root){
+  root.querySelectorAll('[data-buzz]').forEach(b=>b.onclick=()=>{ buzzOn=b.dataset.buzz==='1'; store('balls.buzz',buzzOn?'1':'0'); if(buzzOn) buzz(20); render(); });
   root.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{ turnAlerts=b.dataset.alert==='1'; store('balls.alerts',turnAlerts?'1':'0'); render(); });
   root.querySelectorAll('select[data-look]').forEach(el=>el.onchange=()=>{ pickLook(el.dataset.look,el.value); render(); });
   const lo=root.querySelector('#b-look-open'); if(lo) lo.onclick=()=>{ showLook=true; lookPv={back:myBack,table:myTable,nc:myNC}; showSettings=false; render(); };
@@ -3218,9 +3261,10 @@ function dailyBoardHTML(b,mineName){
 }
 function renderDailyResult(){
   const r=S.result, me_=r.rows.find(x=>x.id===me), d=dailyRes;
+  const streak=me_?(dailyStreak((d&&d.res&&d.res.day)||todayKey()).n||1):0;
   layer.innerHTML=`<div class="overlay"><div class="sheet" role="dialog" aria-label="${L('Daily deal','Deal van de dag')}">
     <h3>${L('Daily deal','Deal van de dag')}: <span class="hl">${me_?me_.gain:'–'}</span> ${L('points','punten')}</h3>
-    <p class="sub">${r.winner===me?L('You won the round.','Je won de ronde.'):r.caller===me&&r.falseB?L('False Balls.','Valse Balzak.'):L(`${esc(pname(S,r.winner||r.caller))} took the round.`,`${esc(pname(S,r.winner||r.caller))} pakte de ronde.`)} ${L('Lower is better.','Lager is beter.')}</p>
+    <p class="sub">${r.winner===me?L('You won the round.','Je won de ronde.'):r.caller===me&&r.falseB?L('False Balls.','Valse Balzak.'):L(`${esc(pname(S,r.winner||r.caller))} took the round.`,`${esc(pname(S,r.winner||r.caller))} pakte de ronde.`)} ${L('Lower is better.','Lager is beter.')}${streak>=2?` <b>${L(`${streak} days in a row.`,`${streak} dagen op rij.`)}</b>`:''}</p>
     <div class="res">${r.rows.map(x=>`<div class="rrow ${x.id===r.winner?'win':''}"><span class="who">${esc(pname(S,x.id))}</span><span class="gain">${x.gain>=0?'+':''}${x.gain}</span><span class="tot"></span>
       <div class="cardsline">${x.hand.map(c=>cardHTML(c,{cls:'small'})).join('')}<span class="hv">${x.v} ${L('in hand','in de hand')}</span></div></div>`).join('')}</div>
     <h4 class="sec">${L('Today','Vandaag')}</h4>
@@ -3231,6 +3275,11 @@ function renderDailyResult(){
   $('#b-home').onclick=()=>leaveTable();
   const sh=$('#b-share'); if(sh) sh.onclick=()=>shareDaily(r,me_,d);
 }
+/* daily streak: days in a row you played the daily deal (kept on this device) */
+function dailyStreak(day){ let st={}; try{ st=JSON.parse(load('balls.dstreak')||'{}'); }catch(e){}
+  if(day&&st.last!==day){ st.n=st.last===new Date(Date.parse(day)-864e5).toISOString().slice(0,10)?(st.n||0)+1:1; st.last=day; store('balls.dstreak',JSON.stringify(st)); }
+  return st; }
+const streakNow=()=>{ const st=dailyStreak(null); return st.last===todayKey()||st.last===todayKey(-1)?(st.n||0):0; };
 /* the result as a few lines of text, without the cards, so it doesn't spoil today's deal for anyone */
 async function shareDaily(r,row,d){
   const day=(d&&d.res&&d.res.day)||new Date().toISOString().slice(0,10);
@@ -3240,12 +3289,15 @@ async function shareDaily(r,row,d){
   const top=d&&d.board&&d.board.top||[], pos=acct?top.findIndex(x=>x.n===acct.name):-1;
   const text=[`${GAME()} · ${L('Daily deal','Deal van de dag')} ${day}`,
     `${mark} ${row.gain} ${L('points','punten')} · ${L(`${turns} turns`,`${turns} beurten`)} · ${what}`,
-    pos>=0?L(`#${pos+1} on today's list`,`#${pos+1} op de lijst van vandaag`):''].filter(Boolean).join('\n');
+    pos>=0?L(`#${pos+1} on today's list`,`#${pos+1} op de lijst van vandaag`):'',
+    streakNow()>=2?L(`${streakNow()} days in a row`,`${streakNow()} dagen op rij`):''].filter(Boolean).join('\n');
   const url=location.origin+location.pathname;
   try{ if(navigator.share){ await navigator.share({title:GAME(),text,url}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   try{ await navigator.clipboard.writeText(text+'\n'+url); toast(L('Result copied','Uitslag gekopieerd')); }catch(e){ toast(text); }
 }
 let revealSeen=null;
+/* the score a row hit before a reset took it down (69 → 0, 100 → 70), or null */
+const resetHit=x=>{ for(const n of x.notes||[]){ const m=/^(-?\d+) → (-?\d+)$/.exec(n); if(m) return +m[1]; } return null; };
 function renderResult(){
   const r=S.result; if(!r) return;
   if(S.tut) return renderTutResult();
@@ -3264,10 +3316,10 @@ function renderResult(){
   const head = over
     ? teamWin ? `<h3><span class="hl">${esc(teamWin)}</span> ${L('win the game!','winnen het spel!')}</h3>` : (champ&&champ.id===me ? L(`<h3><span class="hl">You</span> win the game!</h3>`,`<h3><span class="hl">Jij</span> wint het spel!</h3>`) : L(`<h3><span class="hl">${esc(champ?champ.name:'Nobody')}</span> wins the game!</h3>`,`<h3><span class="hl">${esc(champ?champ.name:'Niemand')}</span> wint het spel!</h3>`))
     : r.falseB && r.winner===null
-      ? `<h3><span class="hl">${L('False Balls!','Valse Balzak!')}</span> ${esc(caller)} ${L('called with','riep met')} ${r.cv}</h3><p class="sub">${L(`${r.beaters.length} players tied or beat it, so nobody wins the round. ${esc(caller)} takes +${RULES.falsePenalty}. Coin flip: ${esc(S.players[S.dealer].name)} deals next.`,`${r.beaters.length} spelers hadden evenveel of minder, dus niemand wint de ronde. ${esc(caller)} krijgt +${RULES.falsePenalty}. Opgooien: ${esc(S.players[S.dealer].name)} deelt de volgende ronde.`)}</p>`
+      ? `<h3><span class="hl">${L('False Balls!','Valse Balzak!')}</span> ${esc(caller)} ${L('called with','riep met')} ${r.cv}</h3><p class="sub">${L(`${r.beaters.length} players tied or beat it, so nobody wins the round. ${esc(caller)} ${caller==='You'?'take':'takes'} +${RULES.falsePenalty}. Coin flip: ${esc(S.players[S.dealer].name)} deals next.`,`${r.beaters.length} spelers hadden evenveel of minder, dus niemand wint de ronde. ${esc(caller)} krijgt +${RULES.falsePenalty}. Opgooien: ${esc(S.players[S.dealer].name)} deelt de volgende ronde.`)}</p>`
     : r.falseB
-      ? `<h3><span class="hl">${L('False Balls!','Valse Balzak!')}</span> ${esc(caller)} ${L('called with','riep met')} ${r.cv}</h3><p class="sub">${L(`${esc(win)} tied or beat it and wins the round. ${esc(caller)} takes +${RULES.falsePenalty}.`,`${esc(win)} had evenveel of minder en wint de ronde. ${esc(caller)} krijgt +${RULES.falsePenalty}.`)}</p>`
-      : L(`<h3>${esc(caller)} called <span class="hl">Balls</span> with ${r.cv}</h3><p class="sub">Lowest hand. ${esc(caller)} deals next round.</p>`,`<h3>${esc(caller)} riep <span class="hl">Balzak</span> met ${r.cv}</h3><p class="sub">Laagste hand. ${esc(caller)} deelt de volgende ronde.</p>`);
+      ? `<h3><span class="hl">${L('False Balls!','Valse Balzak!')}</span> ${esc(caller)} ${L('called with','riep met')} ${r.cv}</h3><p class="sub">${L(`${esc(win)} tied or beat it and ${win==='You'?'win':'wins'} the round. ${esc(caller)} ${caller==='You'?'take':'takes'} +${RULES.falsePenalty}.`,`${esc(win)} had evenveel of minder en wint de ronde. ${esc(caller)} krijgt +${RULES.falsePenalty}.`)}</p>`
+      : L(`<h3>${esc(caller)} called <span class="hl">Balls</span> with ${r.cv}</h3><p class="sub">Lowest hand. ${esc(caller)} ${caller==='You'?'deal':'deals'} next round.</p>`,`<h3>${esc(caller)} riep <span class="hl">Balzak</span> met ${r.cv}</h3><p class="sub">Laagste hand. ${esc(caller)} deelt de volgende ronde.</p>`);
   layer.innerHTML=`<div class="overlay"><div class="sheet" role="dialog" aria-label="${L('Round result','Uitslag van de ronde')}">
     ${head}
     ${over?`<p class="sub">${r.forfeit?(r.forfeit===me?L('You missed three turns in a row and had to leave, so the match is over.','Je miste drie beurten achter elkaar en moest het potje verlaten, dus het potje is voorbij.'):L(`${esc(pname(S,r.forfeit))} missed three turns in a row and had to leave, so the match is over.`,`${esc(pname(S,r.forfeit))} miste drie beurten achter elkaar en moest het potje verlaten, dus het potje is voorbij.`)):L(`Final round: ${esc(caller)} called ${r.falseB?'false ':''}Balls with ${r.cv}.`,`Laatste ronde: ${esc(caller)} riep ${r.falseB?'valse ':''}Balzak met ${r.cv}.`)}</p>`:''}
@@ -3275,8 +3327,8 @@ function renderResult(){
     <div class="res" ${over?'hidden':''}>${r.rows.map((x,i)=>`<div class="rrow ${x.id===r.winner?'win':''} ${x.id===r.caller?'caller':''} ${x.notes.includes('Eliminated')?'outrow':''} ${fresh?'rv':''}" style="--d:${rd(i)}ms">
       <span class="who">${rankBadge(S,x.id)} ${esc(pname(S,x.id))}${x.id===r.winner?`<span class="tagn">${L('round win','rondewinst')}</span>`:''}${x.notes.map(n=>`<span class="tagn ${n==='Eliminated'?'bad':''}">${esc(n==='Eliminated'?L('Eliminated','Uitgeschakeld'):n)}</span>`).join('')}</span>
       <span class="gain">${x.gain>=0?'+':''}${x.gain}</span>
-      <span class="tot" data-roll="rt:${esc(x.id)}" data-to="${x.after}" ${fresh?`data-from="${x.before}" data-delay="${rd(i)+300}" data-dur="650"`:''}>${x.after}</span>
-      ${x.notes.includes('Eliminated')?`<span class="stamp">${L('OUT','UIT')}</span>`:''}
+      <span class="tot" data-roll="rt:${esc(x.id)}" data-to="${x.after}" ${fresh?`data-from="${x.before}" data-delay="${rd(i)+300}" data-dur="650" ${resetHit(x)!=null?`data-mid="${resetHit(x)}"`:''}`:''}>${x.after}</span>
+      ${x.notes.includes('Eliminated')?`<span class="stamp">${L('OUT','UIT')}</span>`:resetHit(x)!=null?`<span class="stamp gold">${resetHit(x)} → ${x.after}</span>`:''}
       <div class="cardsline">${x.hand.map((c,i)=>cardHTML(c,{cls:'small'})).join('')}<span class="hv">${x.v} ${L('in hand','in de hand')}</span></div>
       ${x.notes.includes('Eliminated')?'':meterHTML(x.after,null,fresh?x.before:null).replace('<span class="meter','<span data-mk="rm:'+esc(x.id)+'" data-delay="'+(rd(i)+300)+'ms" class="meter')}
     </div>`).join('')}</div>

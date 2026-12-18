@@ -61,6 +61,7 @@ with sync_playwright() as p:
         if got:
             ok(fits(pg, '.top'), f'{skin}: the top bar fits on a phone')
             ok(pg.locator('.opp .meter').count() == pg.locator('.opp').count(), f'{skin}: every opponent has a score meter')
+            ok(pg.locator('.total .meter .ghost').count() == 1, f'{skin}: your score bar shows where you would land')
             pg.locator('.hand .card').last.click(force=True); pg.wait_for_timeout(300)
             ok(pg.locator('.total .after').count() == 1 and 'you keep' in pg.locator('.status small').inner_text(), f'{skin}: picking a card shows what you keep')
             pg.wait_for_timeout(450); pg.locator('.hand .card.sel').click(force=True); pg.wait_for_timeout(450)  # slower than a double tap, so it only unpicks
@@ -78,6 +79,8 @@ with sync_playwright() as p:
         c = pg.locator('.hand .card').first; cid = c.get_attribute('data-c'); n = pg.locator('.hand .card').count()
         c.click(force=True); pg.wait_for_timeout(120); pg.locator(f'.hand [data-c="{cid}"]').click(force=True); pg.wait_for_timeout(500)
         ok(pg.locator(f'.hand [data-c="{cid}"]').count() == 0 or pg.locator('.hand .card').count() < n, 'double-tapping a card throws it')
+        pg.locator('#b-deck').click(force=True)
+        ok(wait_turn(pg) and pg.locator('.heap .card').count() >= 1, 'thrown-away cards lie in a heap under the last throw')
         pg.click('#b-chat', force=True); pg.wait_for_timeout(250)
         ok(pg.locator('[data-quick]').count() >= 6, 'the chat has quick lines')
         pg.click('[data-quick="gg"]', force=True); pg.wait_for_timeout(300)
