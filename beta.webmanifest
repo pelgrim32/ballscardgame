@@ -1,8 +1,8 @@
 {
   "id": "./beta.html",
-  "name": "Balls! beta",
-  "short_name": "Balls! beta",
-  "description": "Get your hand to 5 or less, hold it a turn, and call Balls before anyone else.",
+  "name": "Nuts beta",
+  "short_name": "Nuts beta",
+  "description": "Get your hand to 5 or less, hold it a turn, and call Nuts before anyone else.",
   "start_url": "./beta.html",
   "scope": "./",
   "display": "standalone",

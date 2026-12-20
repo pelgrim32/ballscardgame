@@ -1,4 +1,4 @@
-# Balls! game server
+# Nuts game server
 
 Runs online tables on Cloudflare (Workers + Durable Objects, free plan), so players can't see other hands or fake moves.
 

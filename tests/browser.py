@@ -24,15 +24,15 @@ def fresh(b, vp, skin='classic', name='Giel', tut_done=True, url=URL, lang='en')
     pg = b.new_context(viewport=vp).new_page(); pg.errs = []
     pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     pg.goto(url)
-    pg.evaluate(f"localStorage.clear(); localStorage.setItem('balls.lang','{lang}'); localStorage.setItem('balls.skin','{skin}'); localStorage.setItem('balls.name','{name}')" + (";localStorage.setItem('balls.tutDone','1')" if tut_done else ''))
+    pg.evaluate(f"localStorage.clear(); localStorage.setItem('nuts.lang','{lang}'); localStorage.setItem('nuts.skin','{skin}'); localStorage.setItem('nuts.name','{name}')" + (";localStorage.setItem('nuts.tutDone','1')" if tut_done else ''))
     pg.reload(); pg.wait_for_timeout(700)
     return pg
 
 def my_turn(pg): return pg.locator('#b-throw').count() > 0 and 'Your turn' in (pg.locator('.status').inner_text() if pg.locator('.status').count() else '')
 
 def take_turn(pg):
-    """throw the last card and draw from the deck (or call Balls when the button lights up)"""
-    if pg.locator('#b-balls:not([disabled])').count(): pg.click('#b-balls', force=True); return 'balls'
+    """throw the last card and draw from the deck (or call Nuts when the button lights up)"""
+    if pg.locator('#b-call:not([disabled])').count(): pg.click('#b-call', force=True); return 'call'
     cs = pg.locator('.hand .card'); cs.nth(cs.count() - 1).click(force=True); pg.wait_for_timeout(420)
     pg.click('#b-throw', force=True); pg.wait_for_timeout(250)
     if pg.locator('#b-deck').count(): pg.click('#b-deck', force=True)
@@ -70,6 +70,14 @@ with sync_playwright() as p:
             pg.screenshot(path=str(SHOTS / f'game_{skin}.png'))
         ok(not pg.errs, f'{skin}: no page errors', pg.errs[:2])
         pg.close()
+
+    # ---- the old Balls settings carry over to the new nuts.* keys ----
+    pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); pg.goto(URL)
+    pg.evaluate("localStorage.clear(); localStorage.setItem('balls.name','Oldtimer'); localStorage.setItem('balls.skin','sketch')")
+    pg.reload(); pg.wait_for_timeout(500)
+    ok(pg.evaluate("localStorage.getItem('nuts.name')") == 'Oldtimer' and pg.evaluate("localStorage.getItem('nuts.skin')") == 'sketch', 'settings saved under the old name carry over')
+    ok(pg.evaluate("document.documentElement.classList.contains('skin-sketch')"), 'the carried-over theme is used right away')
+    pg.close()
 
     # ---- double-tap throws, two taps to quit, Esc closes windows (desktop) ----
     pg = fresh(b, {'width': 1280, 'height': 800})
@@ -116,7 +124,7 @@ with sync_playwright() as p:
     if seen:
         pg.click('#b-replay', force=True); pg.wait_for_timeout(300)
         items = pg.locator('.replay li').count()
-        ok(items >= 3 and pg.locator('.replay li.call').count() == 1, 'the replay lists the start card, every move and the Balls call', f'{items} lines')
+        ok(items >= 3 and pg.locator('.replay li.call').count() == 1, 'the replay lists the start card, every move and the Nuts call', f'{items} lines')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
         ok(pg.locator('.replay').count() == 0 and pg.locator('.res').count() >= 1, 'closing the replay goes back to the result')
     pg.evaluate("document.querySelector('#b-settings')&&0"); 

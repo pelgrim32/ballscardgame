@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Balls! Card Game",
-  "short_name": "Balls!",
-  "description": "Get your hand to 5 or less, hold it a turn, and call Balls before anyone else.",
+  "name": "Nuts Card Game",
+  "short_name": "Nuts",
+  "description": "Get your hand to 5 or less, hold it a turn, and call Nuts before anyone else.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -92,7 +92,7 @@ jobs:
           # beta.html in the repo is the beta build; without it the beta page is a copy of index.html
           src=index.html; [ -f beta.html ] && src=beta.html
           if [ -n "$SERVER_URL" ]; then
-            sed "0,/<head>/s##<head><script>window.BALLS_SERVER='$SERVER_URL';</script>#" "$src" > _site/beta.html
+            sed "0,/<head>/s##<head><script>window.NUTS_SERVER='$SERVER_URL';</script>#" "$src" > _site/beta.html
             echo "beta.html ($src) uses $SERVER_URL"
           else
             cp "$src" _site/beta.html
