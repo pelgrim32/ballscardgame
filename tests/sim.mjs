@@ -10,7 +10,7 @@ const file = process.argv[3] || (fs.existsSync(join(root, 'beta.html')) ? 'beta.
 const html = fs.readFileSync(join(root, file), 'utf8');
 const a = html.indexOf('/* ================= ENGINE ================= */'), b = html.indexOf('/* ================= HELPERS ================= */');
 const src = html.slice(a, b).replace(/^let lang=.*$/m, "let lang='en';").replace(/^applyLang\(\);\s*$/m, '');
-const E = new Function('document', 'const label=c=>c;\n' + src + '\nreturn {useRules,startRound,doThrow,doDraw,doBalls,botThrowFor,botDraw,botWantsBalls,handVal,val,rank};')({ documentElement: {}, title: '' });
+const E = new Function('document', 'const label=c=>c;\n' + src + '\nreturn {useRules,startRound,doThrow,doDraw,doCall,botThrowFor,botDraw,botWantsCall,handVal,val,rank};')({ documentElement: {}, title: '' });
 
 let pass = 0, fail = 0;
 const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + name + (extra ? '  (' + extra + ')' : '')); };
@@ -20,7 +20,7 @@ const pct = x => Math.round(x * 100) + '%';
 function beginner(s, id) {
   const h = s.hands[id];
   if (s.step === 'throw') {
-    if (E.handVal(h) <= 5 && (s.turnsTaken[id] || 0) > 0 && !E.doBalls(s, id)) return;
+    if (E.handVal(h) <= 5 && (s.turnsTaken[id] || 0) > 0 && !E.doCall(s, id)) return;
     const top = h.slice().sort((x, y) => E.val(y) - E.val(x))[0];
     if (E.doThrow(s, id, h.filter(c => E.rank(c) === E.rank(top)))) E.doThrow(s, id, [h[0]]);
   } else {
@@ -39,7 +39,7 @@ function match(levels) {
     const p = s.players[s.turn], id = p.id;
     if (p.lvl === 'human') { const st = s.step; beginner(s, id); if (st === 'draw') draws++; continue; }
     if (s.step === 'throw') {
-      if (E.botWantsBalls(s, id, p.lvl) && !E.doBalls(s, id)) continue;
+      if (E.botWantsCall(s, id, p.lvl) && !E.doCall(s, id)) continue;
       E.doThrow(s, id, E.botThrowFor(s, id, p.lvl));
     } else { const [sr, c] = E.botDraw(s, id, p.lvl); E.doDraw(s, id, sr, c); draws++; }
   }

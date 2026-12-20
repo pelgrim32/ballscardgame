@@ -1,5 +1,5 @@
 /* ===================================================================
-   Balls! game server (Cloudflare Worker + Durable Objects)
+   Nuts game server (Cloudflare Worker + Durable Objects)
    One Table object per 4-letter code runs the whole game: it shuffles,
    deals, checks every move and sends each player only their own cards.
    The rules engine above this block is copied from index.html by build.mjs,
@@ -166,7 +166,7 @@ async function route(req, env){
       if(req.headers.get('Upgrade')!=='websocket') return json({error:'Use a WebSocket to join a table.'},426);
       return env.TABLE.get(env.TABLE.idFromName(m[1])).fetch(req);
     }
-    if(url.pathname==='/'||url.pathname==='/api/health') return json({ok:true,game:'balls',version:VERSION});
+    if(url.pathname==='/'||url.pathname==='/api/health') return json({ok:true,game:'nuts',version:VERSION});
     return json({error:'not found'},404);
   }
 }
@@ -179,8 +179,8 @@ const sha256=async t=>b64u(await crypto.subtle.digest('SHA-256',enc.encode(t)));
 async function pwHash(pw,salt){ const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']); return b64u(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:100000},k,256)); }
 const NAME_RE=/^[A-Za-z0-9_-]{3,14}$/, SESSION_MS=180*864e5;
 const ACH_IDS=['a69','a69x2','a100','w0','w1','w2','w3','w4','j1','j2','j4','t3j','t4','tj','tjj','t2j','flawless',
-  'win1','balls1','quick','gotcha','oops','comeback','survivor','m10','m50',
-  's5','s10','s25','out1','vsdev','beatdev','poker','t4j','early','all'];
+  'win1','nuts1','quick','gotcha','oops','comeback','survivor','m10','m50',
+  's5','s10','s25','out1','vsdev','beatdev','poker','t4j','early','second','sudden','red','greedy','all'];
 /* poker hands to collect (best hand you hold). Jokers aren't wild: two Jokers are a pair, but they never make a straight or flush */
 /* accounts from before levels start with XP for what they already did */
 const xpOf=u=>u.xp!=null?u.xp:(u.played||0)*120+(u.wins||0)*100+Object.keys(u.ach||{}).length*XP.ach;
@@ -222,15 +222,17 @@ export class Accounts {
     const out=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json'}});
     const no=(code,status=400)=>out({error:code},status);
     const earnedOf=u=>({calls:Math.max(0,((u.st||{}).calls||0)-((u.st||{}).falseB||0)),wins:u.wins||0});
-    const pub=u=>({name:u.name,wins:u.wins||0,losses:u.losses||0,played:u.played||0,since:u.created,ach:u.ach||{},dev:u.role==='dev',streak:u.streak||0,best:u.best||0,poker:u.poker||{},log:u.log||[],st:u.st||{},xp:xpOf(u)});
-    /* unlock achievements; "all" follows once every other one is in (the dev can't play against himself) */
+    /* the achievement once called balls1 is now nuts1; the old key stays until the old page is gone */
+    const migAch=u=>{ if(u&&u.ach&&u.ach.balls1&&!u.ach.nuts1) u.ach.nuts1=u.ach.balls1; return u; };
+    const pub=u=>(migAch(u),{name:u.name,wins:u.wins||0,losses:u.losses||0,played:u.played||0,since:u.created,ach:u.ach||{},dev:u.role==='dev',streak:u.streak||0,best:u.best||0,poker:u.poker||{},log:u.log||[],st:u.st||{},xp:xpOf(u)});
+    /* unlock achievements; "all" follows once every other one is in, apart from the hidden ones about meeting giel */
     const grant=(u,ids)=>{
-      u.ach=u.ach||{}; const fr=[];
+      u.ach=u.ach||{}; migAch(u); const fr=[];
       const x0=xpOf(u);
       for(const a of ids) if(ACH_IDS.includes(a)&&a!=='all'&&!u.ach[a]){ u.ach[a]=Date.now(); fr.push(a); }
-      const need=ACH_IDS.filter(a=>a!=='all'&&!(u.role==='dev'&&(a==='vsdev'||a==='beatdev')));
+      const need=ACH_IDS.filter(a=>a!=='all'&&!ACH_HIDDEN.includes(a));
       if(!u.ach.all&&need.every(a=>u.ach[a])){ u.ach.all=Date.now(); fr.push('all'); }
-      u.xp=x0+fr.length*XP.ach;
+      u.xp=x0+fr.reduce((n,a)=>n+achXP(a),0);
       return fr;
     };
     const keyOf=n=>'u:'+String(n||'').toLowerCase();
@@ -551,7 +553,7 @@ export class Table {
     switch(m.a){
       case 'throw': { if(!Array.isArray(m.cards)) return; const cs=m.cards.map(String).slice(0,12); err=doThrow(s,id,cs); if(!err){ movedSelf(s,id); this.achThrow(id,cs); const t=((this.meta.thr=this.meta.thr||{})[id]=this.meta.thr[id]||{}); for(const c of cs){ const k=rank(c); t[k]=(t[k]||0)+1; } } break; }
       case 'draw': { err=doDraw(s,id,m.src==='avail'?'avail':'deck',String(m.card||'')); if(!err){ movedSelf(s,id); const h=s.hands[id]; this.achDraw(id,h[h.length-1]); } break; }
-      case 'balls': { const was=s.timeouts&&s.timeouts[id]; err=doBalls(s,id); if(!err&&was) movedSelf(s,id); break; }
+      case 'call': case 'balls': { const was=s.timeouts&&s.timeouts[id]; err=doCall(s,id); if(!err&&was) movedSelf(s,id); break; }
       case 'start': {
         if(!host||s.phase!=='lobby') return;
         if(s.players.length<2) err=L('You need at least 2 players.','Je hebt minstens 2 spelers nodig.');
@@ -643,8 +645,10 @@ export class Table {
     const place=placings(s), alive=s.players.filter(p=>!p.out), worst=Math.max(0,...Object.values(place));
     if(this.achOn(res.caller)){
       if((s.turnsTaken||{})[res.caller]===1) this.achGive(res.caller,'early');
-      if(res.falseB) this.achGive(res.caller,'oops');
-      else if(res.winner===res.caller){ this.achGive(res.caller,'balls1'); if((s.turnsTaken||{})[res.caller]===1) this.achGive(res.caller,'quick'); }
+      if(res.falseB){ this.achGive(res.caller,'oops');
+        const bv=(res.rows||[]).filter(r=>(res.beaters||[]).includes(r.id)).map(r=>r.v);
+        if(res.cv===5&&bv.length&&Math.min(...bv)===4) this.achGive(res.caller,'greedy'); }
+      else if(res.winner===res.caller){ this.achGive(res.caller,'nuts1'); if((s.turnsTaken||{})[res.caller]===1) this.achGive(res.caller,'quick'); }
     }
     for(const b of res.beaters||[]) this.achGive(b,'gotcha');
     for(const row of res.rows){
@@ -652,7 +656,7 @@ export class Table {
       const t=this.achT(row.id), pre=row.before+row.gain;
       if(s.phase!=='over'&&alive.length>=3&&place[row.id]===worst) t.last=true;
       if(pre===69){ t.h69++; this.achGive(row.id,'a69'); if(t.h69>=2) this.achGive(row.id,'a69x2'); }
-      if(pre===100) this.achGive(row.id,'a100');
+      if(pre===100){ this.achGive(row.id,'a100'); t.hit100=true; }
       if(res.winner!==row.id) t.lost=true;
       else if(row.v<=0&&row.v>=-4) this.achGive(row.id,'w'+(-row.v));
     }
@@ -670,6 +674,9 @@ export class Table {
       if(!t.lost) this.achGive(p.id,'flawless');
       if(t.last) this.achGive(p.id,'comeback');
       if(p.score>=90) this.achGive(p.id,'survivor');
+      if(t.hit100) this.achGive(p.id,'second');
+      if(s.sudden) this.achGive(p.id,'sudden');
+      if(p.score<0) this.achGive(p.id,'red');
     }
   }
   async achFlush(){
@@ -699,17 +706,20 @@ export class Table {
       const entry={at:Date.now(),mode:s.mode==='standard'?'standard':'custom',counted:!!s.ranked,rounds:s.round,place:place[p.id]||null,win:place[p.id]===1,score:p.score,kicked:!!p.kicked,players};
       if(s.daily) entry.daily=true;
       const t=(s.stats||{})[p.id]||{};
-      const st=this.isStd()?{calls:(t.balls||0)+(t.falseB||0),falseB:t.falseB||0,callSum:t.callSum||0,rw:t.wins||0,rounds:s.round,thr:(this.meta.thr||{})[p.id]||{}}:null;
+      const st=this.isStd()?{calls:(t.called||0)+(t.falseB||0),falseB:t.falseB||0,callSum:t.callSum||0,rw:t.wins||0,rounds:s.round,thr:(this.meta.thr||{})[p.id]||{}}:null;
       /* XP on Standard tables: rounds you played, rounds you won, good calls, finishing, winning, the daily deal */
       const played=(s.history||[]).filter(h=>h.rows&&h.rows[p.id]).length, stayed=!p.kicked&&!p.left;
-      const xp=this.isStd()?played*XP.round+(t.wins||0)*XP.roundWin+(t.balls||0)*XP.call+(stayed?XP.finish:0)+(stayed&&place[p.id]===1&&!s.daily?XP.win:0)+(s.daily?XP.daily:0):0;
-      results.push({uid:a.uid,name:a.name,win:place[p.id]===1,counted:!!s.ranked,entry,st,xp}); byUid[a.uid]=p.id; }
+      /* half XP when nobody else at the table is human, so XP can't be farmed against bots */
+      const parts=this.isStd()?{rounds:played*XP.round,roundWins:(t.wins||0)*XP.roundWin,calls:(t.called||0)*XP.call,finish:stayed?XP.finish:0,win:stayed&&place[p.id]===1&&!s.daily?XP.win:0,daily:s.daily?XP.daily:0}:null;
+      if(parts&&!s.daily&&!s.players.some(q=>q.id!==p.id&&!q.bot)){ for(const k in parts) parts[k]=Math.round(parts[k]/2); parts.half=true; }
+      const xp=parts?parts.rounds+parts.roundWins+parts.calls+parts.finish+parts.win+parts.daily:0;
+      results.push({uid:a.uid,name:a.name,win:place[p.id]===1,counted:!!s.ranked,entry,st,xp,parts}); byUid[a.uid]=p.id; }
     if(!results.length) return;
     try{
       const r=await this.acctStub().fetch('https://acct/result',{method:'POST',body:JSON.stringify({results})});
       const {users,fresh}=await r.json();
       for(const [uid,user] of Object.entries(users||{})){ const pid=byUid[uid]; const x=results.find(y=>y.uid===uid);
-        for(const w of this.sockets()) if(this.att(w).id===pid) this.sendTo(w,{t:'record',win:x.win,counted:x.counted,user,fresh:(fresh||{})[uid]||[]}); }
+        for(const w of this.sockets()) if(this.att(w).id===pid) this.sendTo(w,{t:'record',win:x.win,counted:x.counted,user,fresh:(fresh||{})[uid]||[],parts:x.parts}); }
     }catch(e){}
   }
 
@@ -782,7 +792,7 @@ export class Table {
   botStep(id,lvl){
     const s=this.s;
     if(s.step==='throw'){
-      if(botWantsBalls(s,id,lvl)) return !doBalls(s,id);
+      if(botWantsCall(s,id,lvl)) return !doCall(s,id);
       const h=s.hands[id]; const stuck=(s.turnsTaken[id]||0)>25&&Math.random()<.3;
       return !doThrow(s,id,stuck?[h[Math.floor(Math.random()*h.length)]]:botThrowFor(s,id,lvl));
     }

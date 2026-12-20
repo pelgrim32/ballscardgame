@@ -12,7 +12,7 @@ const html = fs.readFileSync(join(root, file), 'utf8');
 const a = html.indexOf('/* ================= ENGINE ================= */'), b = html.indexOf('/* ================= HELPERS ================= */');
 const src = html.slice(a, b).replace(/^let lang=.*$/m, "let lang='en';").replace(/^applyLang\(\);\s*$/m, '');
 const E = new Function('document', 'const label=c=>c;\n' + src + `
-return {useRules,startRound,doThrow,doDraw,doBalls,botThrowFor,botDraw,botWantsBalls,handVal,val,rank,fullDeck,
+return {useRules,startRound,doThrow,doDraw,doCall,botThrowFor,botDraw,botWantsCall,handVal,val,rank,fullDeck,
   timeoutMove,kickPlayer,assignTeams,canCall,scoreRound,finishPlace,placings,sidesLeft,get RULES(){return RULES;}};`)({ documentElement: {}, title: '' });
 
 let pass = 0, fail = 0; const problems = new Map();
@@ -65,9 +65,9 @@ function step(s) {
   if (r < 0.035 && s.players.filter(x => !x.out).length > 2) { lastAct='kick'; E.kickPlayer(s, pick(s.players.filter(x => !x.out)).id); return; }
   if (r < 0.10) { const o = pick(s.players); E.doThrow(s, o.id, [pick(s.deck.length ? s.deck : s.avail)]); }
   if (r < 0.15) { E.doDraw(s, id, 'avail', pick(s.deck.length ? s.deck : ['nope'])); }
-  if (r < 0.18) { E.doBalls(s, pick(s.players).id); if (s.phase !== 'play') return; }
+  if (r < 0.18) { E.doCall(s, pick(s.players).id); if (s.phase !== 'play') return; }
   if (s.step === 'throw') {
-    if (E.botWantsBalls(s, id, p.lvl)) { if (!E.doBalls(s, id)) return; }
+    if (E.botWantsCall(s, id, p.lvl)) { if (!E.doCall(s, id)) return; }
     const h = s.hands[id];
     if (Math.random() < 0.1 && h.length > 1) { const err = E.doThrow(s, id, h.slice(0, 2)); if (!err) return; }
     const e = E.doThrow(s, id, E.botThrowFor(s, id, p.lvl)); if (e) bad('a bot throw was refused', e);
@@ -120,12 +120,12 @@ if (!problems.size) ok(true, 'no lost, duplicated or stuck cards in any variant'
   ok(cardsInPlay(s).length === E.fullDeck().length, 'removing a player after they threw keeps every card in the game', cardsInPlay(s).length + ' of ' + E.fullDeck().length);
 }
 {
-  // everyone eliminated in the same round: there is still a winner
+  // everyone eliminated in the same round: sudden death, they all come back at 99 and the match goes on
   const s = newMatch(3, {}); s.players.forEach(p => p.score = 99);
   const ids = s.players.map(p => p.id); const vals = Object.fromEntries(ids.map(i => [i, 30]));
   s.turnsTaken[ids[0]] = 1; E.scoreRound(s, ids[0], vals, {});
-  const firsts = s.players.filter(p => E.finishPlace(s, p.id) === 1).length;
-  ok(s.phase === 'over' && firsts >= 1, 'when everyone goes out in the same round someone still finishes first', `phase ${s.phase}, firsts ${firsts}`);
+  const back = s.players.filter(p => !p.out && p.score === 99).length;
+  ok(s.phase === 'reveal' && back === 3 && s.sudden, 'when everyone goes out in the same round they play sudden death from 99', `phase ${s.phase}, back at 99: ${back}`);
 }
 {
   // hot potato: the joker has to be taken, and a bot can always find a legal draw
@@ -139,7 +139,7 @@ if (!problems.size) ok(true, 'no lost, duplicated or stuck cards in any variant'
 }
 
 {
-  // the round replay: a Balls call leaves the full move list, starting with the face-up card and ending with the call
+  // the round replay: a Nuts call leaves the full move list, starting with the face-up card and ending with the call
   const s = newMatch(4, {}); let g = 0;
   while (s.phase === 'play' && g++ < 5000) step(s);
   const lm = s.lastMoves;

@@ -12,7 +12,7 @@ Giel's own card game. Get your hand to 5 or less, hold it a turn, call **Nuts**.
 
 ## Giel's rules
 - **Publish to live only when Giel says "publish".** Push to beta only when he asks for beta.
-- Publish = copy `beta.html` over `index.html`, delete `beta.html`, bump the cache name in `sw.js` (`balls-<version>`), commit, push.
+- Publish = copy `beta.html` over `index.html`, delete `beta.html`, bump the cache name in `sw.js` (`nuts-<version>`), commit, push.
 - What's new (`DEVLOG` in the html) is for players: no dev/admin/server items. New versions go on top, date as DD-MM-YYYY. Entries still have `en` and `nl` lines until the Dutch text is removed.
 - Secrets only as GitHub/Cloudflare secrets, never in chat or files.
 - The game should feel original, not AI-made. Themes can be reworked and new ones added: follow the `nuts-style` skill's theme design process and show Giel three directions before building. Avoid generic AI-style copy and effects.
@@ -36,5 +36,5 @@ Giel's own card game. Get your hand to 5 or less, hold it a turn, call **Nuts**.
 - Free Cloudflare plan: keep storage writes low (Table only writes keys that changed).
 
 ## Testing
-`tests/run.sh` builds the server, runs it locally (no Cloudflare needed) and runs every check (~3 min). `tests/run.sh quick` skips the browser. See `tests/README.md`.
+`tests/run.sh` builds the server, runs it locally (no Cloudflare needed) and runs every check (~3 min), including `tests/rules.mjs`: the official test cases from the `nuts-rules` skill. `tests/run.sh quick` skips the browser. See `tests/README.md`.
 Run the tests before every beta push. Add a check to the right test file when adding a feature.

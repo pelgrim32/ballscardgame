@@ -33,7 +33,7 @@ function client(tableCode, hello) {
 }
 const player = (name) => ({ id: 'p' + uniq() + uniq(), secret: 'secret-' + uniq(), name });
 
-// plays my turns simply (call Balls when the server allows it, otherwise throw a card and draw from the deck) until the round ends
+// plays my turns simply (call Nuts when the server allows it, otherwise throw a card and draw from the deck) until the round ends
 async function playRound(c, ms = 60000) {
   const t = Date.now();
   while (Date.now() - t < ms) {
@@ -42,7 +42,7 @@ async function playRound(c, ms = 60000) {
     const cur = s && s.players[s.turn];
     if (s && cur && cur.id === c.id && Date.now() >= (s.startAt || 0)) {
       if (s.step === 'throw') {
-        const errs = c.errs.length; c.act('balls'); await wait(150);
+        const errs = c.errs.length; c.act('call'); await wait(150);
         if (c.st.phase === 'play' && c.errs.length > errs && c.st.step === 'throw') { c.act('throw', { cards: [c.st.hands[c.id][0]] }); await wait(150); }
       } else if (s.step === 'draw') { c.act('draw', { src: 'deck' }); await wait(150); }
     }
@@ -112,7 +112,7 @@ ok(Object.values(V.st.hands).every(h => h.every(c => c === 'back')), 'a watcher 
 ok(V.st.deck.every(c => c === 0), 'a watcher cannot see the deck order');
 ok(await H.until(s => s.watchers === 1), 'players see 1 watching');
 const before = JSON.stringify(H.st.players);
-V.act('balls'); V.act('leave'); V.send({ t: 'chat', k: 'm', text: 'hi from the stands' }); await wait(400);
+V.act('call'); V.act('leave'); V.send({ t: 'chat', k: 'm', text: 'hi from the stands' }); await wait(400);
 ok(JSON.stringify(H.st.players) === before && !H.chat.includes('hi from the stands'), 'watcher moves and chat are ignored');
 H.send({ t: 'chat', k: 'm', text: 'hello watcher' }); await wait(400);
 ok(V.chat.includes('hello watcher'), 'a watcher reads the chat');
