@@ -1,0 +1,6 @@
+# Command-line tools for the Roblox project, installed with Rokit: run `rokit install` in this folder.
+[tools]
+lune = "lune-org/lune@0.11.1"      # runs Luau outside Studio (the rules tests)
+stylua = "JohnnyMorganz/StyLua@2.6.0" # formatter
+selene = "Kampfkarren/selene@0.32.0"  # linter
+rojo = "rojo-rbx/rojo@7.7.1"        # optional: only if you sync with Rojo instead of Script Sync
