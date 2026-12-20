@@ -14,7 +14,7 @@ We're starting the Roblox version of Nuts. Read `roblox/CLAUDE.md`, `roblox/READ
 
 4. **Studio setup.** Walk me through these steps in Studio, one at a time:
    - Create a new Baseplate experience and save it as `roblox/Nuts.rbxl` (git ignores it).
-   - Link the code with Script Sync: right-click ReplicatedStorage, ServerScriptService and StarterPlayer → StarterPlayerScripts, choose Script Sync → Sync to…, and pick the `roblox` folder itself (Studio adds the service's name). When asked, keep the **Disk version**.
+   - Link the code with Script Sync: right-click ReplicatedStorage and ServerScriptService, choose Script Sync → Sync to…, and pick the `roblox` folder itself (Studio adds the service's name). When asked, keep the **Disk version**.
    - In the Assistant, open Manage MCP Servers, enable Studio as an MCP server, and turn on Quick connect for Claude Code. Then check that you can see the Studio tools.
 
 5. **Check that everything works.** Through the Studio MCP server: list what's in ReplicatedStorage and ServerScriptService, confirm that `Shared/Rules` is a ModuleScript and `Main` is a Script, start a playtest, and show me the Output line that starts with `[Nuts] server ready`. Then stop the playtest.

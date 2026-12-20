@@ -8,6 +8,7 @@
 	  T  throw the picked cards  D  grab from the draw pile
 	  G  grab the lowest card of the last throw
 	  C  call nuts
+	  X  cheat test: send requests the server must refuse (use it on your own turn)
 
 	Delete this file when phase 2 adds the real UI.
 ]]
@@ -106,6 +107,72 @@ local keys: { [Enum.KeyCode]: number } = {
 	[Enum.KeyCode.Six] = 6,
 }
 
+-- X: send requests a cheating client might send, one by one, slower than the rate limit.
+-- Every line should be followed by a refusal from the server and the hand must not change.
+local function cheatTest()
+	if not view or view.phase ~= "throw" or view.turn ~= view.me then
+		warn("[cheat test] start it on your own turn, before you throw")
+		return
+	end
+	local hand = table.clone(view.hand)
+	local notMine = nil
+	for _, c in Rules.newDeck() do
+		if not table.find(hand, c) then
+			notMine = c
+			break
+		end
+	end
+	local otherRank = nil
+	for _, c in hand do
+		if Rules.rank(c) ~= Rules.rank(hand[1]) then
+			otherRank = c
+			break
+		end
+	end
+	local tries: { { any } } = {
+		{ "throw a card you don't have", "throw", { notMine } },
+		{ "throw junk instead of cards", "throw", "nope" },
+		{ "throw five cards", "throw", { hand[1], hand[2], hand[3], hand[4], hand[5] } },
+		{ "throw the same card twice", "throw", { hand[1], hand[1] } },
+		{ "throw two different ranks", "throw", { hand[1], otherRank } },
+		{ "grab before throwing", "grab", "deck" },
+		{ "call before your first grab", "call" },
+		{ "deal a new round mid-round", "next" },
+		{ "start a new match mid-match", "start" },
+		{ "an unknown action", "win" },
+	}
+	task.spawn(function()
+		for i, t in tries do
+			print(("[cheat test] %d. %s"):format(i, t[1]))
+			action:FireServer(t[2], t[3], t[4])
+			task.wait(0.4)
+		end
+		print("[cheat test] 11. spam: 20 grabs at once (at most one answer expected)")
+		for _ = 1, 20 do
+			action:FireServer("grab", "deck")
+		end
+		task.wait(0.4)
+		local same = #view.hand == #hand
+		for i, c in hand do
+			same = same and view.hand[i] == c
+		end
+		print(
+			"[cheat test] hand unchanged: "
+				.. tostring(same)
+				.. ", still your turn: "
+				.. tostring(view.turn == view.me)
+		)
+		print("[cheat test] 12. out of turn: throw, draw, then throw again at once")
+		action:FireServer("throw", { view.hand[1] })
+		task.wait(0.3)
+		action:FireServer("grab", "deck")
+		task.wait(0.2)
+		action:FireServer("throw", { view.hand[1] })
+		task.wait(0.4)
+		print("[cheat test] done")
+	end)
+end
+
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if processed then
 		return
@@ -138,6 +205,8 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		action:FireServer("grab", "throw", lowest)
 	elseif k == Enum.KeyCode.C then
 		action:FireServer("call")
+	elseif k == Enum.KeyCode.X then
+		cheatTest()
 	end
 end)
 

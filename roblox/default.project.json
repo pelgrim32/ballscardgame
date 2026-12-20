@@ -8,11 +8,6 @@
     },
     "ServerScriptService": {
       "$path": "ServerScriptService"
-    },
-    "StarterPlayer": {
-      "StarterPlayerScripts": {
-        "$path": "StarterPlayerScripts"
-      }
     }
   }
 }
