@@ -92,7 +92,11 @@ end
 
 -- False call, one lower: caller 4 at 40; others 3 and 12
 do
-	local r = Rules.scoreRound("caller", { caller = 4, low = 3, high = 12 }, { caller = 40, low = 20, high = 20 })
+	local r = Rules.scoreRound(
+		"caller",
+		{ caller = 4, low = 3, high = 12 },
+		{ caller = 40, low = 20, high = 20 }
+	)
 	eq("false one lower: outcome", r.outcome, "false")
 	eq("false one lower: caller 65", r.totals.caller, 65)
 	eq("false one lower: the 3 scores 0", r.deltas.low, 0)

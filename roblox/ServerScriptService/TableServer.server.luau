@@ -117,7 +117,11 @@ function runBots()
 				break
 			end
 			task.wait(BOT_DELAY)
-			if not state or Game.currentPlayer(state) ~= id or not (state.phase == "throw" or state.phase == "grab") then
+			if
+				not state
+				or Game.currentPlayer(state) ~= id
+				or not (state.phase == "throw" or state.phase == "grab")
+			then
 				continue
 			end
 			local ok, err = Bot.play(state, id, level)

@@ -35,14 +35,46 @@ local function show()
 	end
 	local scores = {}
 	for _, p in view.players do
-		table.insert(scores, string.format("%s %d%s", names[p.id] or p.id, p.score, if p.out then " (out)" else ""))
+		table.insert(
+			scores,
+			string.format("%s %d%s", names[p.id] or p.id, p.score, if p.out then " (out)" else "")
+		)
 	end
-	print(string.format("[Nuts] round %d · %s · turn: %s%s", view.round, view.phase, names[view.turn] or view.turn, if view.turn == view.me then " (you)" else ""))
-	print(string.format("[Nuts] hand: %s  (value %d)%s", table.concat(hand, " "), view.handValue, if view.canCall then "  · you may call (C)" else ""))
-	print(string.format("[Nuts] last throw: %s · draw pile: %d · scores: %s", table.concat(view.lastThrow, " "), view.deckCount, table.concat(scores, ", ")))
+	print(
+		string.format(
+			"[Nuts] round %d · %s · turn: %s%s",
+			view.round,
+			view.phase,
+			names[view.turn] or view.turn,
+			if view.turn == view.me then " (you)" else ""
+		)
+	)
+	print(
+		string.format(
+			"[Nuts] hand: %s  (value %d)%s",
+			table.concat(hand, " "),
+			view.handValue,
+			if view.canCall then "  · you may call (C)" else ""
+		)
+	)
+	print(
+		string.format(
+			"[Nuts] last throw: %s · draw pile: %d · scores: %s",
+			table.concat(view.lastThrow, " "),
+			view.deckCount,
+			table.concat(scores, ", ")
+		)
+	)
 	if view.result and (view.phase == "reveal" or view.phase == "over") then
 		local r = view.result
-		print(string.format("[Nuts] %s called: %s nuts%s", names[r.callerId] or r.callerId, r.outcome, if r.suddenDeath then " · SUDDEN DEATH at 99" else ""))
+		print(
+			string.format(
+				"[Nuts] %s called: %s nuts%s",
+				names[r.callerId] or r.callerId,
+				r.outcome,
+				if r.suddenDeath then " · SUDDEN DEATH at 99" else ""
+			)
+		)
 	end
 	if view.winner then
 		print("[Nuts] " .. (names[view.winner] or view.winner) .. " wins the match. Press N for a new one.")
@@ -66,8 +98,12 @@ stateEvent.OnClientEvent:Connect(function(msg: any)
 end)
 
 local keys: { [Enum.KeyCode]: number } = {
-	[Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3,
-	[Enum.KeyCode.Four] = 4, [Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6,
+	[Enum.KeyCode.One] = 1,
+	[Enum.KeyCode.Two] = 2,
+	[Enum.KeyCode.Three] = 3,
+	[Enum.KeyCode.Four] = 4,
+	[Enum.KeyCode.Five] = 5,
+	[Enum.KeyCode.Six] = 6,
 }
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)

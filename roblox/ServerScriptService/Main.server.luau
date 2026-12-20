@@ -6,4 +6,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rules"))
 
-print(string.format("[Nuts] server ready: %d-card deck, call at %d or less", #Rules.newDeck(), Rules.STANDARD.callMax))
+print(
+	string.format(
+		"[Nuts] server ready: %d-card deck, call at %d or less",
+		#Rules.newDeck(),
+		Rules.STANDARD.callMax
+	)
+)
