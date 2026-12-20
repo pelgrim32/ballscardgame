@@ -7,7 +7,7 @@ The start of the Roblox version: the folder layout, the tools, the rules engine 
 - `ReplicatedStorage/Shared/Rules.luau`: the Nuts rules (card values, throws, calling, scoring, resets, elimination, sudden death) as pure Luau.
 - `ReplicatedStorage/Shared/Game.luau` and `Bot.luau`: a table from deal to match end, and bots for empty seats.
 - `ServerScriptService/TableServer.server.luau`: one table on the server, with RemoteEvents and a check on every move.
-- `StarterPlayerScripts/DebugTable.client.luau`: temporary keyboard client for testing (phase 2 replaces it).
+- `ReplicatedStorage/Client/DebugTable.client.luau`: temporary keyboard client for testing (phase 2 replaces it).
 - `tests/rules.spec.luau` (54 checks, every case from the `nuts-rules` skill) and `tests/game.spec.luau` (45 checks, including 200 full bot matches). They all pass.
 - `ServerScriptService/Main.server.luau`: prints one line when you press Play, to prove syncing works.
 - `CLAUDE.md`: instructions Claude Code follows when it works in this folder.

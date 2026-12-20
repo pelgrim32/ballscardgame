@@ -1,5 +1,6 @@
 {
   "name": "Nuts",
+  "emitLegacyScripts": false,
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
