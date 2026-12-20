@@ -63,10 +63,17 @@ do
 		check("two different ranks rejected", not (Game.throw(s, me, mixed)))
 	end
 	check("grab before throwing rejected", not (Game.grab(s, me, "deck")))
+	eq("grab before throwing says why", select(2, Game.grab(s, me, "deck")), "Throw first, then grab a card.")
+	eq("acting out of turn says why", select(2, Game.grab(s, other, "deck")), "It's not your turn.")
 	local card = s.hands[me][1]
 	check("throw one card", (Game.throw(s, me, { card })))
 	eq("hand is 4 after throwing", #s.hands[me], 4)
 	check("throwing again rejected", not (Game.throw(s, me, { s.hands[me][1] })))
+	eq(
+		"throwing again says why",
+		select(2, Game.throw(s, me, { s.hands[me][1] })),
+		"You've thrown already. Grab a card now."
+	)
 	check("grab a card that isn't in the last throw rejected", not (Game.grab(s, me, "throw", "S-99")))
 	local faceUp = s.lastThrow[1]
 	check("grab the face-up card", (Game.grab(s, me, "throw", faceUp)))

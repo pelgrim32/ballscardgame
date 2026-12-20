@@ -26,7 +26,7 @@ Client scripts go in `ReplicatedStorage/Client/`, not StarterPlayerScripts: a Ru
 ## Status
 
 - **Phase 1 (server table) is written:** `Game.luau` runs a table from deal to match end, `Bot.luau` fills empty seats, `ServerScriptService/TableServer.server.luau` runs one table with RemoteEvents (`Remotes.TableAction`, `Remotes.TableState`) and checks every request. `ReplicatedStorage/Client/DebugTable.client.luau` is a temporary keyboard client (J, N, 1-6, T, D, G, C, and X for a cheat test) that prints the table to Output; delete it in phase 2.
-- `Rules`, `Game` and `Bot` are tested outside Studio (99 checks, strict types). First Studio playtest (20-12-2026, solo Play): the server starts, a round deals correctly, a throw and a draw work and the bots play. Still to do: a full match with 2 players, and the cheating checks (KICKOFF step 7).
+- `Rules`, `Game` and `Bot` are tested outside Studio (102 checks, strict types). Studio playtest (20-12-2026, server with 2 players and 2 bots): dealing, throwing, drawing and bots work, and the X cheat test is refused on all 12 tries (cards you don't have, junk data, five cards, the same card twice, mixed ranks, grabbing before throwing, calling too early, re-dealing or restarting mid-round, unknown actions, spamming, acting out of turn). A full match to the end has only run outside Studio (200 bot matches in `game.spec`).
 - The shared modules require each other by string (`require("./Rules")`), which works in Lune, Luau and current Studio. If Studio refuses a string require, switch to `require(script.Parent.Rules)` in the module and keep the tests working with Lune's path.
 
 ## Rules that always apply

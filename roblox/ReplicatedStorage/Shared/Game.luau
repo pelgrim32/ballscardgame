@@ -185,8 +185,12 @@ function Game.canCall(state: State, id: string): boolean
 end
 
 function Game.throw(state: State, id: string, cards: { Card }): (boolean, string?)
-	if state.phase ~= "throw" or Game.currentPlayer(state) ~= id then
-		return false, "It's not your turn to throw."
+	if state.phase ~= "throw" and state.phase ~= "grab" then
+		return false, "The round is over."
+	elseif Game.currentPlayer(state) ~= id then
+		return false, "It's not your turn."
+	elseif state.phase ~= "throw" then
+		return false, "You've thrown already. Grab a card now."
 	end
 	local hand = state.hands[id]
 	local seen: { [Card]: boolean } = {}
@@ -209,8 +213,12 @@ end
 
 -- source "deck": the top of the draw pile. source "throw": `card` from the previous player's throw.
 function Game.grab(state: State, id: string, source: string, card: Card?): (boolean, string?)
-	if state.phase ~= "grab" or Game.currentPlayer(state) ~= id then
-		return false, "It's not your turn to grab."
+	if state.phase ~= "throw" and state.phase ~= "grab" then
+		return false, "The round is over."
+	elseif Game.currentPlayer(state) ~= id then
+		return false, "It's not your turn."
+	elseif state.phase ~= "grab" then
+		return false, "Throw first, then grab a card."
 	end
 	local hand = state.hands[id]
 	if source == "throw" then
