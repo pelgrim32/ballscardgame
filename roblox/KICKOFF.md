@@ -8,7 +8,7 @@ We're starting the Roblox version of Nuts. Read `roblox/CLAUDE.md`, `roblox/READ
 
 1. **Tools.** Check that Rokit is installed (`rokit --version`). If it isn't, tell me how to install it on my system and wait. Then run `rokit install` in `roblox/` and check that `lune`, `stylua`, `selene` and `rojo` all run.
 
-2. **Rules tests.** In `roblox/`, run `lune run tests/rules.spec`. All 54 checks should pass. Then run `stylua --check .` and `selene .` and fix anything they report in our own files, without changing what the code does. Run the tests again afterwards.
+2. **Rules tests.** In `roblox/`, run `lune run tests/rules.spec` (54 checks) and `lune run tests/game.spec` (45 checks). All should pass. Then run `stylua --check .` and `selene .` and fix anything they report in our own files, without changing what the code does. Run the tests again afterwards.
 
 3. **Roblox skills.** I want these skills from the MIT-licensed `TabooHarmony/roblox-brain` library: `roblox-luau`, `roblox-architecture`, `roblox-networking`, `roblox-security`, `roblox-data`, `roblox-ui`, `roblox-text`, `roblox-monetization`, `roblox-studio-mcp`, `roblox-tooling`, `roblox-debugging` and `roblox-publish-checklist`. Before installing anything, fetch each one's SKILL.md, tell me in one line what it does, and point out anything that runs commands, installs software or contacts the internet. Only after I say yes, install them into this repo's `.claude/skills/` (one folder per skill) and list what you added.
 
@@ -21,4 +21,4 @@ We're starting the Roblox version of Nuts. Read `roblox/CLAUDE.md`, `roblox/READ
 
 6. **Commit.** Commit what changed (formatting fixes, the new skills) on a new branch with a plain message, and show me the summary. Don't push to `main`.
 
-7. **Next step.** Read phase 1 of the Roblox development plan (I'll paste it or give you the link) and propose how to build the server-side table: game state, RemoteEvents and move checks. Don't write that code until I agree with the plan.
+7. **Phase 1 check.** Phase 1 (the server table) is already written but has never run in Studio. Start a local server with 2 players (Test → Clients and Servers). In each player window press J, then N in one of them, and play with the keys from `StarterPlayerScripts/DebugTable.client.luau` until the match ends. Use the Studio MCP server to read the Output of the server and both players. Fix whatever breaks, then try to cheat from a client (throw a card you don't have, act out of turn, spam requests) and confirm the server refuses it. Report what you found.

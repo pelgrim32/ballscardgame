@@ -1,11 +1,14 @@
 # Nuts on Roblox
 
-The start of the Roblox version: the folder layout, the tools, and the rules engine in Luau with its tests. There's no gameplay yet. The plan for building it is in the "Nuts – Roblox development plan" doc.
+The start of the Roblox version: the folder layout, the tools, the rules engine and a server-run table (phase 1), all in Luau with tests. There's no real UI yet: a temporary keyboard client prints the table to Output. The plan for building it is in the "Nuts – Roblox development plan" doc.
 
 ## What's here
 
 - `ReplicatedStorage/Shared/Rules.luau`: the Nuts rules (card values, throws, calling, scoring, resets, elimination, sudden death) as pure Luau.
-- `tests/rules.spec.luau`: 54 checks, including every case from the `nuts-rules` skill. They all pass.
+- `ReplicatedStorage/Shared/Game.luau` and `Bot.luau`: a table from deal to match end, and bots for empty seats.
+- `ServerScriptService/TableServer.server.luau`: one table on the server, with RemoteEvents and a check on every move.
+- `StarterPlayerScripts/DebugTable.client.luau`: temporary keyboard client for testing (phase 2 replaces it).
+- `tests/rules.spec.luau` (54 checks, every case from the `nuts-rules` skill) and `tests/game.spec.luau` (45 checks, including 200 full bot matches). They all pass.
 - `ServerScriptService/Main.server.luau`: prints one line when you press Play, to prove syncing works.
 - `CLAUDE.md`: instructions Claude Code follows when it works in this folder.
 - `KICKOFF.md`: the first prompt to give Claude Code.
