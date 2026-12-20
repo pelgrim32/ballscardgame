@@ -1573,7 +1573,7 @@ const SERVER_URL=(()=>{
   /* order: ?server= test override (kept for this browser), then the page's own setting, then the live site default */
   let u='';
   try{ const q=new URLSearchParams(location.search).get('server'); if(q!==null){ if(q) localStorage.setItem('nuts.server',q); else localStorage.removeItem('nuts.server'); } u=localStorage.getItem('nuts.server')||''; }catch(e){}
-  u=u||window.NUTS_SERVER||(/(^|\.)pelgrim32\.github\.io$/.test(location.hostname)?'https://balls-server.pelgrim32.workers.dev':'');
+  u=u||window.NUTS_SERVER||window.BALLS_SERVER||(/(^|\.)pelgrim32\.github\.io$/.test(location.hostname)?'https://balls-server.pelgrim32.workers.dev':'');
   return u.replace(/\/+$/,'');
 })();
 const serverMode=!!SERVER_URL;
